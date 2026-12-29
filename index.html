@@ -44,7 +44,6 @@
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
     }
 
-    /* Estética del mando tipo pulsadores de Buzz */
     .mando-card {
       max-width: 520px;
       padding: 16px;
@@ -70,11 +69,7 @@
       font-weight: 700;
       margin-bottom: 14px;
     }
-    .color-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .color-stack { display: flex; flex-direction: column; gap: 12px; }
     .color-bar {
       width: 100%;
       height: 76px;
@@ -84,19 +79,12 @@
       box-shadow: 0 8px 0 rgba(0, 0, 0, 0.45), 0 0 24px rgba(0, 0, 0, 0.35);
       transition: transform 0.07s ease, filter 0.12s ease;
     }
-    .color-bar:active:not(:disabled) {
-      transform: translateY(6px);
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
-    }
+    .color-bar:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
     .color-bar.seleccionado {
       border-color: #ffffff;
       box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.55), 0 8px 0 rgba(0, 0, 0, 0.45);
     }
-    .buzz-zona {
-      display: flex;
-      justify-content: center;
-      padding: 22px 0 8px;
-    }
+    .buzz-zona { display: flex; justify-content: center; padding: 22px 0 8px; }
     .buzz-round {
       width: 190px;
       height: 190px;
@@ -109,21 +97,14 @@
       letter-spacing: 2px;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow:
-        0 14px 0 #5c1111,
-        0 22px 36px rgba(239, 68, 68, 0.48),
-        inset 0 6px 14px rgba(255, 255, 255, 0.35);
+      box-shadow: 0 14px 0 #5c1111, 0 22px 36px rgba(239, 68, 68, 0.48), inset 0 6px 14px rgba(255, 255, 255, 0.35);
       transition: transform 0.07s ease, box-shadow 0.07s ease;
     }
     .buzz-round:active:not(:disabled) {
       transform: translateY(10px);
-      box-shadow:
-        0 4px 0 #5c1111,
-        0 10px 20px rgba(239, 68, 68, 0.35),
-        inset 0 4px 10px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 0 #5c1111, 0 10px 20px rgba(239, 68, 68, 0.35), inset 0 4px 10px rgba(0, 0, 0, 0.35);
     }
 
-    /* Botones y colores compartidos */
     button {
       padding: 14px 20px;
       border: 0;
@@ -144,7 +125,6 @@
     .ok { background: #15803d; color: #fff; }
     .warn { background: #d97706; color: #fff; }
 
-    /* Cabecera y plató TV */
     .tv-top {
       display: flex;
       flex-wrap: wrap;
@@ -196,12 +176,7 @@
       font-weight: 900;
       color: #ffffff;
     }
-    .opts {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-top: 14px;
-    }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
     .opt {
       padding: 18px 20px;
       border-radius: 16px;
@@ -243,10 +218,10 @@
 
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .estado-mando { text-align: center; font-size: 19px; font-weight: 800; color: var(--oro); min-height: 28px; margin-top: 8px; }
+    .nota-mando { text-align: center; font-size: 13px; color: var(--muted); margin-top: 4px; }
     .log-list { margin: 6px 0 0; padding-left: 20px; color: var(--muted); font-size: 15px; }
     code { background: #090f24; padding: 3px 8px; border-radius: 8px; color: #7dd3fc; }
 
-    /* Cortinilla de cambio de fase */
     .cortinilla {
       position: fixed;
       inset: 0;
@@ -280,6 +255,15 @@
   </div>
   <div class="card" id="app">Cargando...</div>
 
+  <script>
+    window.addEventListener("error", (ev) => {
+      const el = document.getElementById("app");
+      if (el && el.textContent.trim() === "Cargando...") {
+        el.innerHTML = `<h2>Error al cargar</h2><p><code>${ev.message || "Error de script"}</code></p>`;
+      }
+    });
+  </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, push, remove, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -294,12 +278,8 @@
       appId: "1:32698380832:web:e755defba5ffb30a2c0245"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-
     const DURACION_RONDA_S = 30;
 
-    // Base de datos de preguntas — Fase 1 (4 colores)
     const PREGUNTAS_COLORES = [
       { texto: "¿Qué planeta está más cerca del Sol?", opciones: { ROJO: "Venus", AZUL: "Mercurio", VERDE: "Marte", AMARILLO: "Júpiter" }, correcta: "AZUL" },
       { texto: "¿En qué ciudad española está la Mezquita-Catedral?", opciones: { ROJO: "Sevilla", AZUL: "Granada", VERDE: "Córdoba", AMARILLO: "Toledo" }, correcta: "VERDE" },
@@ -318,7 +298,6 @@
       { texto: "¿Cuánto es 144 ÷ 12?", opciones: { ROJO: "12", AZUL: "14", VERDE: "11", AMARILLO: "16" }, correcta: "ROJO" }
     ];
 
-    // Base de datos de preguntas — Fase 2 y Fase 3 (Robo / Final x2)
     const PREGUNTAS_BUZZER = [
       "Completa el refrán: «A quien madruga...»",
       "¿Qué metal tiene el símbolo químico Au?",
@@ -332,17 +311,11 @@
       "FINAL x2: ¿Cuántos segundos tiene un cuarto de hora?"
     ];
 
-    const params = new URLSearchParams(location.search);
-    const rol = params.get("rol") || "tv";
-    const sala = (params.get("sala") || Math.random().toString(36).slice(2, 6).toUpperCase()).toUpperCase();
-    const elApp = document.getElementById("app");
-
     const calcularRestante = (st) => {
       if (!st?.finRondaMs) return 0;
       return Math.max(0, Math.ceil((st.finRondaMs - Date.now()) / 1000));
     };
 
-    // Efectos de sonido sencillos sin archivos externos
     let audioCtx = null;
     const sonar = (tipo) => {
       try {
@@ -354,3 +327,420 @@
         const gain = audioCtx.createGain();
         osc.connect(gain);
         gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (tipo === "buzz") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.25);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.28);
+        } else if (tipo === "ok") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(784, now + 0.1);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now); osc.stop(now + 0.32);
+        } else if (tipo === "fail") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(130, now + 0.3);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now); osc.stop(now + 0.34);
+        }
+      } catch (_) {}
+    };
+
+    const mostrarCortinilla = (fase) => {
+      const cort = document.getElementById("cortinilla");
+      const tit = document.getElementById("cort-titulo");
+      const sub = document.getElementById("cort-sub");
+      if (!cort || !tit || !sub) return;
+      if (fase === 1) { tit.textContent = "FASE 1 · COLORES"; sub.textContent = "30 segundos · +100 acierto · racha 🔥"; }
+      if (fase === 2) { tit.textContent = "FASE 2 · ROBO"; sub.textContent = "Botón rojo · +200 acierto · -150 fallo"; }
+      if (fase === 3) { tit.textContent = "FASE 3 · FINAL ×2"; sub.textContent = "¡Puntos dobles hasta el final!"; }
+      cort.classList.add("activa");
+      setTimeout(() => cort.classList.remove("activa"), 1800);
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const params = new URLSearchParams(location.search);
+    const rol = params.get("rol") || "tv";
+    const sala = (params.get("sala") || Math.random().toString(36).slice(2, 6).toUpperCase()).toUpperCase();
+    const elApp = document.getElementById("app");
+
+    if (rol === "mando") {
+      const storageKey = `gatillo_apodo_${sala}`;
+      const apodoGuardado = localStorage.getItem(storageKey) || "";
+
+      elApp.classList.add("mando-card");
+      elApp.innerHTML = `
+        <div class="mando-header">
+          <h2>GATILLO</h2>
+          <code>${sala}</code>
+        </div>
+        <input id="nombre" class="apodo-input" placeholder="Tu apodo" maxlength="16" value="${apodoGuardado.replace(/"/g, "&quot;")}" />
+        <div class="color-stack">
+          <button class="color-bar rojo" data-opt="ROJO" aria-label="Color rojo"></button>
+          <button class="color-bar azul" data-opt="AZUL" aria-label="Color azul"></button>
+          <button class="color-bar verde" data-opt="VERDE" aria-label="Color verde"></button>
+          <button class="color-bar amarillo" data-opt="AMARILLO" aria-label="Color amarillo"></button>
+        </div>
+        <div class="buzz-zona">
+          <button class="buzz-round" id="buzzer">BUZZ</button>
+        </div>
+        <div class="estado-mando" id="estado">Conectando...</div>
+        <div class="nota-mando">Mantén el mismo apodo durante toda la partida.</div>
+      `;
+
+      const inputNombre = document.getElementById("nombre");
+      inputNombre.addEventListener("input", () => {
+        localStorage.setItem(storageKey, inputNombre.value.trim());
+      });
+
+      let estadoSala = { fase: 1, ronda: 0, bloqueadoPor: null, resuelta: false, finRondaMs: 0 };
+      let elegidoRonda = "";
+
+      const refrescarMando = () => {
+        const nombre = (inputNombre.value || "Jugador").trim();
+        const btnBuzz = document.getElementById("buzzer");
+        const optBtns = document.querySelectorAll("[data-opt]");
+        const restante = calcularRestante(estadoSala);
+        const tiempoAgotado = estadoSala.fase === 1 && restante <= 0;
+
+        optBtns.forEach(b => b.classList.toggle("seleccionado", b.dataset.opt === elegidoRonda));
+
+        if (estadoSala.fase === 1) {
+          btnBuzz.disabled = true;
+          optBtns.forEach(b => b.disabled = estadoSala.resuelta || tiempoAgotado);
+          if (estadoSala.resuelta) {
+            document.getElementById("estado").textContent = "Ronda cerrada";
+          } else if (tiempoAgotado) {
+            document.getElementById("estado").textContent = "Tiempo agotado";
+          } else {
+            document.getElementById("estado").textContent = elegidoRonda ? `Marcado (${restante} s)` : `Elige color (${restante} s)`;
+          }
+        } else {
+          optBtns.forEach(b => b.disabled = true);
+          if (estadoSala.bloqueadoPor && estadoSala.bloqueadoPor !== nombre) {
+            btnBuzz.disabled = true;
+            document.getElementById("estado").textContent = `Turno de ${estadoSala.bloqueadoPor}`;
+          } else if (estadoSala.bloqueadoPor === nombre) {
+            btnBuzz.disabled = true;
+            document.getElementById("estado").textContent = "¡Has disparado tú!";
+          } else {
+            btnBuzz.disabled = estadoSala.resuelta;
+            document.getElementById("estado").textContent = estadoSala.resuelta ? "Ronda resuelta" : (estadoSala.fase === 3 ? "¡FINAL ×2!" : "¡PULSA BUZZ!");
+          }
+        }
+      };
+
+      onValue(ref(db, `salas/${sala}/estado`), (snap) => {
+        const prevRonda = `${estadoSala.fase}-${estadoSala.ronda}`;
+        estadoSala = snap.val() || { fase: 1, ronda: 0, bloqueadoPor: null, resuelta: false, finRondaMs: 0 };
+        if (`${estadoSala.fase}-${estadoSala.ronda}` !== prevRonda) elegidoRonda = "";
+        refrescarMando();
+      });
+
+      setInterval(refrescarMando, 500);
+
+      const sendEvent = async (tipo, valor) => {
+        const nombre = (inputNombre.value || "Jugador").trim();
+        localStorage.setItem(storageKey, nombre);
+        if (tipo === "respuesta") elegidoRonda = valor;
+        if (tipo === "buzzer") sonar("buzz");
+        await push(ref(db, `salas/${sala}/eventos`), {
+          nombre, tipo, valor,
+          fase: estadoSala.fase || 1,
+          ronda: estadoSala.ronda || 0,
+          t: serverTimestamp()
+        });
+        refrescarMando();
+      };
+
+      document.querySelectorAll("[data-opt]").forEach(btn => {
+        btn.onclick = () => sendEvent("respuesta", btn.dataset.opt);
+      });
+      document.getElementById("buzzer").onclick = () => sendEvent("buzzer", "PULSADO");
+    } else {
+      const urlMando = `${location.origin}${location.pathname}?rol=mando&sala=${sala}`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(urlMando)}`;
+
+      elApp.innerHTML = `
+        <div class="tv-top">
+          <div>
+            <h1 class="logo-title">Dedo de Gatillo</h1>
+            <p style="margin:6px 0 0;font-size:18px;">Sala <code>${sala}</code> · Mando: <code>${urlMando}</code></p>
+            <div class="row" style="margin-top:10px;">
+              <button class="primary" id="fase-1">Fase 1: Colores</button>
+              <button class="warn" id="fase-2">Fase 2: Robo</button>
+              <button class="rojo" id="fase-3">Fase 3: Final ×2</button>
+              <button class="secondary" id="voz">Voz ES: ON</button>
+              <button class="secondary" id="reset">Reiniciar partida</button>
+            </div>
+            <div class="row" id="controles-ronda" style="margin-top:6px;"></div>
+          </div>
+          <div class="qr"><img src="${qrUrl}" alt="QR mando" /></div>
+        </div>
+        <div class="banner" id="banner">Esperando jugadores...</div>
+        <div class="pregunta-box" id="pregunta-box">Cargando...</div>
+        <h2 style="margin:18px 0 6px;font-size:26px;color:var(--oro);">Marcador</h2>
+        <ul class="ranking" id="ranking"><li><span>Sin jugadores aún</span><span>0 pts</span></li></ul>
+        <details>
+          <summary style="cursor:pointer;font-weight:700;color:var(--muted);">Últimos eventos</summary>
+          <ul class="log-list" id="log"></ul>
+        </details>
+      `;
+
+      let vozActiva = true;
+      let ultimoHablado = "";
+      const hablar = (texto) => {
+        if (!vozActiva || !("speechSynthesis" in window) || texto === ultimoHablado) return;
+        ultimoHablado = texto;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(texto);
+        u.lang = "es-ES";
+        window.speechSynthesis.speak(u);
+      };
+
+      let estado = { fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 };
+      let eventos = {};
+      let bloqueoProcesadoClave = "";
+      let ultimoEstadoControles = "";
+      let ultimaFaseVista = null;
+      let relojInicializado = false;
+
+      const guardarEstado = (patch) => set(ref(db, `salas/${sala}/estado`), { ...estado, ...patch });
+      const nuevoFinRonda = (segundos = DURACION_RONDA_S) => Date.now() + segundos * 1000;
+
+      const actualizarRelojVisual = () => {
+        const numEl = document.getElementById("timer-num");
+        const barEl = document.getElementById("bar-fill");
+        if (!numEl || !barEl) return;
+        const restante = calcularRestante(estado);
+        const pct = Math.max(0, Math.min(100, (restante / DURACION_RONDA_S) * 100));
+        numEl.textContent = `${restante} s`;
+        barEl.style.width = `${pct}%`;
+        const urgente = restante > 0 && restante <= 5;
+        numEl.classList.toggle("urgente", urgente);
+        barEl.classList.toggle("urgente", urgente);
+      };
+
+      const render = () => {
+        const fase = estado.fase || 1;
+        const ronda = estado.ronda || 0;
+        const mult = fase === 3 ? 2 : 1;
+        const lista = Object.entries(eventos).map(([id, v]) => ({ id, ...v }));
+
+        if (ultimaFaseVista !== null && ultimaFaseVista !== fase) {
+          mostrarCortinilla(fase);
+        }
+        ultimaFaseVista = fase;
+
+        if (fase === 1 && !estado.revelada && !estado.resuelta && (!estado.finRondaMs || estado.finRondaMs <= 0) && !relojInicializado) {
+          relojInicializado = true;
+          guardarEstado({ finRondaMs: nuevoFinRonda() });
+          return;
+        }
+
+        if ((fase === 2 || fase === 3) && !estado.bloqueadoPor && !estado.resuelta) {
+          const primerBuzz = lista.find(e => e.tipo === "buzzer" && e.fase === fase && e.ronda === ronda);
+          if (primerBuzz) {
+            const clave = `${fase}-${ronda}-${primerBuzz.id}`;
+            if (bloqueoProcesadoClave !== clave) {
+              bloqueoProcesadoClave = clave;
+              sonar("buzz");
+              guardarEstado({ bloqueadoPor: primerBuzz.nombre || "Jugador" });
+              hablar(`¡Turno de ${primerBuzz.nombre || "Jugador"}!`);
+            }
+          }
+        }
+
+        const ctrl = document.getElementById("controles-ronda");
+        const firmaControles = `${fase}-${Boolean(estado.bloqueadoPor)}-${Boolean(estado.resuelta)}`;
+        if (firmaControles !== ultimoEstadoControles) {
+          ultimoEstadoControles = firmaControles;
+          if (fase === 1) {
+            ctrl.innerHTML = `
+              <button class="primary" id="btn-sig">Siguiente pregunta</button>
+              <button class="secondary" id="btn-rev">Revelar respuesta</button>
+              <button class="secondary" id="btn-mas10">+10 s</button>
+            `;
+            document.getElementById("btn-sig").onclick = () => {
+              relojInicializado = false;
+              guardarEstado({
+                ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda()
+              });
+            };
+            document.getElementById("btn-rev").onclick = () => {
+              const reveladasF1 = { ...(estado.reveladasF1 || {}), [ronda]: true };
+              sonar("ok");
+              guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
+            };
+            document.getElementById("btn-mas10").onclick = () => {
+              const base = Math.max(Date.now(), estado.finRondaMs || Date.now());
+              guardarEstado({ finRondaMs: base + 10000, resuelta: false });
+            };
+          } else {
+            ctrl.innerHTML = `
+              <button class="ok" id="btn-acierto" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Acierto (+${200 * mult})</button>
+              <button class="rojo" id="btn-fallo" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Fallo (${-150 * mult})</button>
+              <button class="secondary" id="btn-liberar">Liberar / Anular</button>
+              <button class="primary" id="btn-sig">Siguiente robo</button>
+            `;
+            document.getElementById("btn-acierto")?.addEventListener("click", () => {
+              const clave = `res-${fase}-${ronda}`;
+              const ajustes = { ...(estado.ajustes || {}), [clave]: { jugador: estado.bloqueadoPor, puntos: 200 * mult } };
+              sonar("ok");
+              guardarEstado({ ajustes, resuelta: true, revelada: true });
+              hablar(`¡Acierto de ${estado.bloqueadoPor}!`);
+            });
+            document.getElementById("btn-fallo")?.addEventListener("click", () => {
+              const clave = `res-${fase}-${ronda}`;
+              const ajustes = { ...(estado.ajustes || {}), [clave]: { jugador: estado.bloqueadoPor, puntos: -150 * mult } };
+              sonar("fail");
+              guardarEstado({ ajustes, resuelta: true, revelada: true });
+              hablar(`Fallo de ${estado.bloqueadoPor}.`);
+            });
+            document.getElementById("btn-liberar")?.addEventListener("click", () => {
+              guardarEstado({ bloqueadoPor: null, resuelta: false });
+            });
+            document.getElementById("btn-sig")?.addEventListener("click", () => {
+              guardarEstado({ ronda: ronda + 1, bloqueadoPor: null, resuelta: false, revelada: false });
+            });
+          }
+        }
+
+        const box = document.getElementById("pregunta-box");
+        if (fase === 1) {
+          const p = PREGUNTAS_COLORES[ronda % PREGUNTAS_COLORES.length];
+          const restante = calcularRestante(estado);
+          box.innerHTML = `
+            <div style="font-size:18px;font-weight:800;color:#7dd3fc;">FASE 1 · RONDA ${ronda + 1}/${PREGUNTAS_COLORES.length} ${estado.revelada ? "· RESUELTA" : (restante > 0 ? "· RESPONDIENDO" : "· TIEMPO AGOTADO")}</div>
+            <div class="pregunta-texto">${p.texto}</div>
+            <div class="timer-wrap">
+              <div class="timer-head"><span>Tiempo restante</span><span class="timer-num" id="timer-num">${restante} s</span></div>
+              <div class="bar-bg"><div class="bar-fill" id="bar-fill" style="width:${(restante / DURACION_RONDA_S) * 100}%"></div></div>
+            </div>
+            <div class="opts">
+              ${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => `
+                <div class="opt ${col.toLowerCase()} ${estado.revelada && p.correcta === col ? "correcta" : ""}">
+                  ${p.opciones[col]} ${estado.revelada && p.correcta === col ? "✓" : ""}
+                </div>
+              `).join("")}
+            </div>
+          `;
+          actualizarRelojVisual();
+          hablar(p.texto);
+        } else {
+          const texto = PREGUNTAS_BUZZER[ronda % PREGUNTAS_BUZZER.length];
+          box.innerHTML = `
+            <div style="font-size:18px;font-weight:800;color:#fbbf24;">FASE ${fase} (${mult === 2 ? "FINAL ×2" : "ROBO"}) · RONDA ${ronda + 1}/${PREGUNTAS_BUZZER.length}</div>
+            <div class="pregunta-texto">${texto}</div>
+            <p style="font-size:22px;margin:6px 0 0;">${estado.bloqueadoPor ? `Pulsador bloqueado por <strong>${estado.bloqueadoPor}</strong>.` : "Esperando disparo con el pulsador BUZZ..."}</p>
+          `;
+          hablar(texto);
+        }
+
+        document.getElementById("banner").innerHTML = estado.bloqueadoPor
+          ? `Gatillo bloqueado por <strong>${estado.bloqueadoPor}</strong> · ${estado.resuelta ? "Resuelta" : "Pendiente de validar"}`
+          : `Fase ${fase} activa (multiplicador ×${mult}).`;
+
+        const jugadores = new Set(lista.map(e => e.nombre || "Jugador"));
+        const puntos = {};
+        const racha = {};
+        for (const j of jugadores) { puntos[j] = 0; racha[j] = 0; }
+
+        const reveladasF1 = estado.reveladasF1 || {};
+        const rondasReveladas = Object.keys(reveladasF1).map(Number).sort((a, b) => a - b);
+        for (const r of rondasReveladas) {
+          if (!reveladasF1[r]) continue;
+          const preg = PREGUNTAS_COLORES[r % PREGUNTAS_COLORES.length];
+          const ultima = {};
+          for (const ev of lista) {
+            if (ev.fase === 1 && ev.ronda === r && ev.tipo === "respuesta") {
+              ultima[ev.nombre || "Jugador"] = ev.valor;
+            }
+          }
+          for (const j of jugadores) {
+            if (!ultima[j]) continue;
+            if (ultima[j] === preg.correcta) {
+              puntos[j] += 100;
+              racha[j] += 1;
+              if (racha[j] % 3 === 0) puntos[j] += 50;
+            } else {
+              racha[j] = 0;
+            }
+          }
+        }
+
+        const ajustes = estado.ajustes || {};
+        for (const aj of Object.values(ajustes)) {
+          if (!aj?.jugador) continue;
+          puntos[aj.jugador] = (puntos[aj.jugador] || 0) + Number(aj.puntos || 0);
+        }
+
+        const medallas = ["🥇", "🥈", "🥉"];
+        const ordenados = Object.entries(puntos).sort((a, b) => b[1] - a[1]);
+        document.getElementById("ranking").innerHTML = ordenados.length
+          ? ordenados.map(([nom, pts], i) => `<li><span>${medallas[i] || `#${i + 1}`} <strong>${nom}</strong> ${(racha[nom] || 0) >= 3 ? "🔥" : ""}</span><strong>${pts} pts</strong></li>`).join("")
+          : `<li><span>Sin jugadores aún</span><span>0 pts</span></li>`;
+
+        document.getElementById("log").innerHTML = lista.slice(-6).reverse()
+          .map(i => `<li><strong>${i.nombre}</strong> → ${i.valor} (F${i.fase || 1} · R${(i.ronda || 0) + 1})</li>`)
+          .join("");
+      };
+
+      setInterval(() => {
+        if ((estado.fase || 1) === 1 && !estado.revelada) {
+          actualizarRelojVisual();
+          if (calcularRestante(estado) === 0 && !estado.resuelta) render();
+        }
+      }, 500);
+
+      document.getElementById("fase-1").onclick = () => {
+        relojInicializado = false;
+        guardarEstado({ fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
+      };
+      document.getElementById("fase-2").onclick = () => guardarEstado({
+        fase: 2, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0
+      });
+      document.getElementById("fase-3").onclick = () => guardarEstado({
+        fase: 3, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0
+      });
+      document.getElementById("voz").onclick = (e) => {
+        vozActiva = !vozActiva;
+        e.target.textContent = `Voz ES: ${vozActiva ? "ON" : "OFF"}`;
+        if (!vozActiva && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      };
+      document.getElementById("reset").onclick = async () => {
+        bloqueoProcesadoClave = "";
+        ultimoHablado = "";
+        relojInicializado = false;
+        await remove(ref(db, `salas/${sala}/eventos`));
+        await set(ref(db, `salas/${sala}/estado`), {
+          fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: nuevoFinRonda()
+        });
+      };
+
+      onValue(ref(db, `salas/${sala}/estado`), (snap) => {
+        estado = snap.val() || { fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 };
+        render();
+      }, (err) => {
+        elApp.innerHTML = `<h2>Error de Firebase</h2><p><code>${err.message}</code></p>`;
+      });
+
+      onValue(ref(db, `salas/${sala}/eventos`), (snap) => {
+        eventos = snap.val() || {};
+        render();
+      });
+
+      set(ref(db, `salas/${sala}/meta`), { creada: serverTimestamp() });
+    }
+  </script>
+</body>
+</html>
