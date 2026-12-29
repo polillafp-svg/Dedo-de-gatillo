@@ -7,15 +7,12 @@
   <style>
     :root {
       --bg: #070b19;
-      --panel: #121a33;
-      --panel-2: #1a2547;
       --text: #f8fafc;
       --muted: #cbd5e1;
       --rojo: #ef4444;
       --azul: #2563eb;
       --verde: #16a34a;
       --amarillo: #facc15;
-      --neon: #38bdf8;
       --oro: #fbbf24;
     }
 
@@ -30,91 +27,46 @@
         var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 18px;
+      padding: 14px;
       min-height: 100vh;
     }
 
     .card {
-      max-width: 980px;
+      max-width: 1040px;
       margin: 0 auto;
       background: linear-gradient(180deg, rgba(26, 37, 71, 0.96), rgba(14, 21, 43, 0.98));
-      padding: 24px;
+      padding: 20px 24px;
       border-radius: 24px;
       border: 2px solid rgba(56, 189, 248, 0.35);
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
     }
 
-    .mando-card {
-      max-width: 520px;
-      padding: 16px;
-      border-radius: 28px;
-      border-color: rgba(251, 191, 36, 0.45);
-    }
-    .mando-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .mando-header h2 { margin: 0; font-size: 22px; letter-spacing: 0.5px; }
+    .mando-card { max-width: 520px; padding: 16px; border-radius: 28px; border-color: rgba(251, 191, 36, 0.45); }
+    .mando-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .mando-header h2 { margin: 0; font-size: 22px; }
     .apodo-input {
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 16px;
-      border: 2px solid rgba(255, 255, 255, 0.18);
-      background: #0b1124;
-      color: #fff;
-      font-size: 19px;
-      font-weight: 700;
-      margin-bottom: 14px;
+      width: 100%; padding: 14px 16px; border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.18); background: #0b1124;
+      color: #fff; font-size: 19px; font-weight: 700; margin-bottom: 14px;
     }
     .color-stack { display: flex; flex-direction: column; gap: 12px; }
     .color-bar {
-      width: 100%;
-      height: 76px;
-      border: 3px solid rgba(255, 255, 255, 0.25);
-      border-radius: 20px;
-      cursor: pointer;
-      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.45), 0 0 24px rgba(0, 0, 0, 0.35);
-      transition: transform 0.07s ease, filter 0.12s ease;
+      width: 100%; height: 74px; border: 3px solid rgba(255, 255, 255, 0.25);
+      border-radius: 20px; cursor: pointer; box-shadow: 0 8px 0 rgba(0, 0, 0, 0.45);
     }
     .color-bar:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
-    .color-bar.seleccionado {
-      border-color: #ffffff;
-      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.55), 0 8px 0 rgba(0, 0, 0, 0.45);
-    }
-    .buzz-zona { display: flex; justify-content: center; padding: 22px 0 8px; }
+    .color-bar.seleccionado { border-color: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.65), 0 8px 0 rgba(0, 0, 0, 0.45); }
+    .color-bar.ganadora { animation: pulso 0.65s infinite alternate; border-color: #fff; }
+    .buzz-zona { display: flex; justify-content: center; padding: 20px 0 8px; }
     .buzz-round {
-      width: 190px;
-      height: 190px;
-      border-radius: 999px;
-      border: 8px solid #fecaca;
+      width: 184px; height: 184px; border-radius: 999px; border: 8px solid #fecaca;
       background: radial-gradient(circle at 35% 30%, #ff6b6b, #dc2626 62%, #7f1d1d 100%);
-      color: #ffffff;
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 14px 0 #5c1111, 0 22px 36px rgba(239, 68, 68, 0.48), inset 0 6px 14px rgba(255, 255, 255, 0.35);
-      transition: transform 0.07s ease, box-shadow 0.07s ease;
+      color: #fff; font-size: 28px; font-weight: 900; letter-spacing: 2px; cursor: pointer;
+      box-shadow: 0 14px 0 #5c1111, 0 22px 36px rgba(239, 68, 68, 0.48);
     }
-    .buzz-round:active:not(:disabled) {
-      transform: translateY(10px);
-      box-shadow: 0 4px 0 #5c1111, 0 10px 20px rgba(239, 68, 68, 0.35), inset 0 4px 10px rgba(0, 0, 0, 0.35);
-    }
+    .buzz-round:active:not(:disabled) { transform: translateY(10px); box-shadow: 0 4px 0 #5c1111; }
 
-    button {
-      padding: 14px 20px;
-      border: 0;
-      border-radius: 14px;
-      font-weight: 800;
-      font-size: 16px;
-      cursor: pointer;
-      margin: 4px;
-      letter-spacing: 0.3px;
-    }
+    button { padding: 12px 18px; border: 0; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; margin: 3px; }
     button:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.35); }
     .rojo { background: var(--rojo); color: #fff; }
     .azul { background: var(--azul); color: #fff; }
@@ -124,135 +76,70 @@
     .primary { background: #0284c7; color: #fff; }
     .ok { background: #15803d; color: #fff; }
     .warn { background: #d97706; color: #fff; }
+    .start-btn { background: linear-gradient(180deg, #facc15, #eab308); color: #090d16; font-size: 20px; padding: 16px 28px; box-shadow: 0 6px 0 #854d0e; }
 
-    .tv-top {
+    .tv-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 2px solid rgba(255,255,255,0.12); padding-bottom: 12px; }
+    .logo-title { margin: 0; font-size: clamp(28px, 4vw, 42px); font-weight: 900; text-transform: uppercase; color: var(--oro); text-shadow: 0 4px 0 #78350f; }
+    .qr { background: #fff; padding: 8px; border-radius: 14px; }
+    .qr img { display: block; width: 112px; height: 112px; }
+
+    /* Diapositiva tipo PowerPoint sin scroll */
+    .slide {
+      min-height: min(62vh, 540px);
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      border-bottom: 2px solid rgba(255, 255, 255, 0.12);
-      padding-bottom: 16px;
-    }
-    .logo-title {
-      margin: 0;
-      font-size: clamp(32px, 5vw, 48px);
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: var(--oro);
-      text-shadow: 0 4px 0 #78350f, 0 0 24px rgba(251, 191, 36, 0.35);
-    }
-    .qr {
-      background: #fff;
-      padding: 10px;
-      border-radius: 16px;
-      display: inline-block;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    }
-    .qr img { display: block; width: 148px; height: 148px; }
-
-    .banner {
-      padding: 14px 18px;
-      border-radius: 14px;
-      background: #0b132b;
-      border-left: 6px solid var(--oro);
-      margin: 16px 0;
-      font-size: 20px;
-      font-weight: 700;
-    }
-
-    .pregunta-box {
       background: #090f24;
-      padding: 24px;
-      border-radius: 20px;
-      border: 2px solid rgba(255, 255, 255, 0.14);
+      padding: 24px 28px;
+      border-radius: 22px;
+      border: 3px solid rgba(56, 189, 248, 0.35);
       margin: 14px 0;
     }
-    .pregunta-texto {
-      margin: 10px 0 14px;
-      font-size: clamp(24px, 3.6vw, 38px);
-      line-height: 1.2;
-      font-weight: 900;
-      color: #ffffff;
+    .presentador-bar {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(251, 191, 36, 0.12); border: 2px solid rgba(251, 191, 36, 0.45);
+      border-radius: 16px; padding: 12px 16px; font-size: 20px; font-weight: 800;
     }
-    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .avatar { font-size: 36px; line-height: 1; }
+    .slide-meta { font-size: 18px; font-weight: 800; color: #7dd3fc; margin-top: 10px; }
+    .pregunta-texto { margin: 10px 0 14px; font-size: clamp(26px, 3.8vw, 44px); line-height: 1.15; font-weight: 900; color: #fff; }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .opt {
-      padding: 18px 20px;
-      border-radius: 16px;
-      font-size: clamp(18px, 2.4vw, 25px);
-      font-weight: 900;
-      border: 3px solid rgba(255, 255, 255, 0.18);
+      padding: 20px; border-radius: 16px; font-size: clamp(20px, 2.5vw, 28px); font-weight: 900;
+      border: 3px solid rgba(255, 255, 255, 0.18); transition: all 0.2s ease;
     }
-    .correcta {
-      border-color: #ffffff;
-      box-shadow: 0 0 0 4px #ffffff, 0 0 28px rgba(255, 255, 255, 0.45);
-      transform: scale(1.02);
+    .opt.atenuada { opacity: 0.32; }
+    .opt.correcta {
+      opacity: 1; border-color: #ffffff;
+      box-shadow: 0 0 0 5px #ffffff, 0 0 36px rgba(255, 255, 255, 0.75);
+      animation: pulso 0.6s infinite alternate;
     }
+    @keyframes pulso { from { transform: scale(1); } to { transform: scale(1.03); } }
 
-    .timer-wrap { margin: 12px 0 6px; }
-    .timer-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 18px; font-weight: 700; }
-    .timer-num { font-size: 36px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--oro); }
+    .timer-wrap { margin: 10px 0 14px; }
+    .timer-head { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .timer-num { font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--oro); }
     .timer-num.urgente { color: #ff6b6b; }
     .bar-bg { width: 100%; height: 14px; background: #1e293b; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #fbbf24); transition: width 0.25s linear; }
     .bar-fill.urgente { background: #ef4444; }
 
-    .ranking { list-style: none; padding: 0; margin: 10px 0 18px; }
-    .ranking li {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0b132b;
-      padding: 14px 18px;
-      border-radius: 14px;
-      margin-bottom: 10px;
-      font-size: 22px;
-      font-weight: 800;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .ranking li:first-child {
-      border-color: var(--oro);
-      background: linear-gradient(90deg, rgba(251, 191, 36, 0.2), #0b132b);
-    }
+    .lobby-players { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .chip { background: #172554; border: 2px solid #38bdf8; padding: 10px 16px; border-radius: 999px; font-size: 20px; font-weight: 800; }
 
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .estado-mando { text-align: center; font-size: 19px; font-weight: 800; color: var(--oro); min-height: 28px; margin-top: 8px; }
-    .nota-mando { text-align: center; font-size: 13px; color: var(--muted); margin-top: 4px; }
-    .log-list { margin: 6px 0 0; padding-left: 20px; color: var(--muted); font-size: 15px; }
+    .ranking-compact { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 8px 0 0; }
+    .ranking-compact li {
+      background: #0b132b; border: 1px solid rgba(255,255,255,0.16);
+      padding: 10px 16px; border-radius: 12px; font-size: 19px; font-weight: 800;
+    }
+    .ranking-compact li:first-child { border-color: var(--oro); color: var(--oro); }
+
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .estado-mando { text-align: center; font-size: 19px; font-weight: 800; color: var(--oro); min-height: 28px; margin-top: 10px; }
     code { background: #090f24; padding: 3px 8px; border-radius: 8px; color: #7dd3fc; }
-
-    .cortinilla {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 7, 18, 0.92);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 999;
-      padding: 24px;
-    }
-    .cortinilla.activa { display: flex; }
-    .cortinilla-box {
-      text-align: center;
-      max-width: 680px;
-      padding: 36px;
-      border-radius: 28px;
-      background: linear-gradient(180deg, #1e293b, #0f172a);
-      border: 4px solid var(--oro);
-      box-shadow: 0 0 60px rgba(251, 191, 36, 0.35);
-    }
-    .cortinilla-box h2 { margin: 0 0 10px; font-size: 46px; color: var(--oro); text-transform: uppercase; }
-    .cortinilla-box p { margin: 0; font-size: 24px; color: #f8fafc; }
   </style>
 </head>
 <body>
-  <div class="cortinilla" id="cortinilla">
-    <div class="cortinilla-box">
-      <h2 id="cort-titulo">FASE 1</h2>
-      <p id="cort-sub">¡Calentamos motores!</p>
-    </div>
-  </div>
   <div class="card" id="app">Cargando...</div>
 
   <script>
@@ -279,6 +166,7 @@
     };
 
     const DURACION_RONDA_S = 30;
+    const SEGUNDOS_AVANCE_AUTO = 5;
 
     const PREGUNTAS_COLORES = [
       { texto: "¿Qué planeta está más cerca del Sol?", opciones: { ROJO: "Venus", AZUL: "Mercurio", VERDE: "Marte", AMARILLO: "Júpiter" }, correcta: "AZUL" },
@@ -290,12 +178,7 @@
       { texto: "¿En qué año llegó el ser humano a la Luna?", opciones: { ROJO: "1969", AZUL: "1965", VERDE: "1972", AMARILLO: "1959" }, correcta: "ROJO" },
       { texto: "¿Qué instrumento musical tiene 88 teclas en su versión estándar?", opciones: { ROJO: "Órgano", AZUL: "Clave", VERDE: "Acordeón", AMARILLO: "Piano" }, correcta: "AMARILLO" },
       { texto: "¿Qué país ganó el Mundial de fútbol de 2010?", opciones: { ROJO: "Países Bajos", AZUL: "España", VERDE: "Alemania", AMARILLO: "Brasil" }, correcta: "AZUL" },
-      { texto: "¿Cuál es el océano más grande del planeta?", opciones: { ROJO: "Atlántico", AZUL: "Índico", VERDE: "Pacífico", AMARILLO: "Ártico" }, correcta: "VERDE" },
-      { texto: "¿Cuántos lados tiene un hexágono?", opciones: { ROJO: "6", AZUL: "5", VERDE: "7", AMARILLO: "8" }, correcta: "ROJO" },
-      { texto: "¿Qué elemento químico tiene el símbolo Fe?", opciones: { ROJO: "Flúor", AZUL: "Fósforo", VERDE: "Fermio", AMARILLO: "Hierro" }, correcta: "AMARILLO" },
-      { texto: "¿En qué provincia andaluza se encuentra Cabo de Gata?", opciones: { ROJO: "Huelva", AZUL: "Almería", VERDE: "Cádiz", AMARILLO: "Jaén" }, correcta: "AZUL" },
-      { texto: "¿Qué idioma es el más hablado como lengua materna en el mundo?", opciones: { ROJO: "Inglés", AZUL: "Español", VERDE: "Chino mandarín", AMARILLO: "Hindi" }, correcta: "VERDE" },
-      { texto: "¿Cuánto es 144 ÷ 12?", opciones: { ROJO: "12", AZUL: "14", VERDE: "11", AMARILLO: "16" }, correcta: "ROJO" }
+      { texto: "¿Cuál es el océano más grande del planeta?", opciones: { ROJO: "Atlántico", AZUL: "Índico", VERDE: "Pacífico", AMARILLO: "Ártico" }, correcta: "VERDE" }
     ];
 
     const PREGUNTAS_BUZZER = [
@@ -304,10 +187,6 @@
       "Capital de Portugal.",
       "¿En qué deporte se usan los términos «ace» y «deuce»?",
       "¿Cuántos minutos tiene un día entero?",
-      "¿Qué satélite natural orbita la Tierra?",
-      "¿En qué continente está Egipto principalmente?",
-      "Autor de Don Quijote de la Mancha.",
-      "¿De qué color es la esmeralda?",
       "FINAL x2: ¿Cuántos segundos tiene un cuarto de hora?"
     ];
 
@@ -317,52 +196,63 @@
     };
 
     let audioCtx = null;
-    const sonar = (tipo) => {
+    let audioHabilitado = false;
+    const habilitarAudio = () => {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         audioCtx = audioCtx || new AC();
         if (audioCtx.state === "suspended") audioCtx.resume();
+        audioHabilitado = true;
+      } catch (_) {}
+    };
+
+    const sonar = (tipo) => {
+      if (!audioHabilitado) return;
+      try {
+        const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        const now = audioCtx.currentTime;
-        if (tipo === "buzz") {
+        if (tipo === "start") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(659, now + 0.12);
+          osc.frequency.setValueAtTime(880, now + 0.24);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now); osc.stop(now + 0.45);
+        } else if (tipo === "tick") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(920, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now); osc.stop(now + 0.08);
+        } else if (tipo === "buzz") {
           osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(190, now + 0.25);
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-          osc.start(now); osc.stop(now + 0.28);
+          osc.frequency.setValueAtTime(560, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.28);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
         } else if (tipo === "ok") {
           osc.type = "triangle";
           osc.frequency.setValueAtTime(523, now);
-          osc.frequency.setValueAtTime(784, now + 0.1);
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-          osc.start(now); osc.stop(now + 0.32);
+          osc.frequency.setValueAtTime(784, now + 0.12);
+          osc.frequency.setValueAtTime(1046, now + 0.24);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now); osc.stop(now + 0.45);
         } else if (tipo === "fail") {
           osc.type = "square";
           osc.frequency.setValueAtTime(220, now);
-          osc.frequency.linearRampToValueAtTime(130, now + 0.3);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-          osc.start(now); osc.stop(now + 0.34);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.32);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now); osc.stop(now + 0.35);
         }
       } catch (_) {}
-    };
-
-    const mostrarCortinilla = (fase) => {
-      const cort = document.getElementById("cortinilla");
-      const tit = document.getElementById("cort-titulo");
-      const sub = document.getElementById("cort-sub");
-      if (!cort || !tit || !sub) return;
-      if (fase === 1) { tit.textContent = "FASE 1 · COLORES"; sub.textContent = "30 segundos · +100 acierto · racha 🔥"; }
-      if (fase === 2) { tit.textContent = "FASE 2 · ROBO"; sub.textContent = "Botón rojo · +200 acierto · -150 fallo"; }
-      if (fase === 3) { tit.textContent = "FASE 3 · FINAL ×2"; sub.textContent = "¡Puntos dobles hasta el final!"; }
-      cort.classList.add("activa");
-      setTimeout(() => cort.classList.remove("activa"), 1800);
     };
 
     const app = initializeApp(firebaseConfig);
@@ -379,10 +269,7 @@
 
       elApp.classList.add("mando-card");
       elApp.innerHTML = `
-        <div class="mando-header">
-          <h2>GATILLO</h2>
-          <code>${sala}</code>
-        </div>
+        <div class="mando-header"><h2>GATILLO</h2><code>${sala}</code></div>
         <input id="nombre" class="apodo-input" placeholder="Tu apodo" maxlength="16" value="${apodoGuardado.replace(/"/g, "&quot;")}" />
         <div class="color-stack">
           <button class="color-bar rojo" data-opt="ROJO" aria-label="Color rojo"></button>
@@ -390,19 +277,24 @@
           <button class="color-bar verde" data-opt="VERDE" aria-label="Color verde"></button>
           <button class="color-bar amarillo" data-opt="AMARILLO" aria-label="Color amarillo"></button>
         </div>
-        <div class="buzz-zona">
-          <button class="buzz-round" id="buzzer">BUZZ</button>
-        </div>
+        <div class="buzz-zona"><button class="buzz-round" id="buzzer">BUZZ</button></div>
         <div class="estado-mando" id="estado">Conectando...</div>
-        <div class="nota-mando">Mantén el mismo apodo durante toda la partida.</div>
       `;
 
       const inputNombre = document.getElementById("nombre");
-      inputNombre.addEventListener("input", () => {
-        localStorage.setItem(storageKey, inputNombre.value.trim());
-      });
+      let ultimoRegistroPresencia = "";
+      const anunciarPresencia = async () => {
+        const nom = inputNombre.value.trim();
+        localStorage.setItem(storageKey, nom);
+        if (!nom || nom === ultimoRegistroPresencia) return;
+        ultimoRegistroPresencia = nom;
+        await set(ref(db, `salas/${sala}/jugadores/${encodeURIComponent(nom)}`), { nombre: nom, visto: serverTimestamp() });
+      };
+      inputNombre.addEventListener("change", anunciarPresencia);
+      inputNombre.addEventListener("blur", anunciarPresencia);
+      if (apodoGuardado.trim()) anunciarPresencia();
 
-      let estadoSala = { fase: 1, ronda: 0, bloqueadoPor: null, resuelta: false, finRondaMs: 0 };
+      let estadoSala = { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 };
       let elegidoRonda = "";
 
       const refrescarMando = () => {
@@ -410,17 +302,27 @@
         const btnBuzz = document.getElementById("buzzer");
         const optBtns = document.querySelectorAll("[data-opt]");
         const restante = calcularRestante(estadoSala);
-        const tiempoAgotado = estadoSala.fase === 1 && restante <= 0;
+        const pregActual = PREGUNTAS_COLORES[(estadoSala.ronda || 0) % PREGUNTAS_COLORES.length];
 
-        optBtns.forEach(b => b.classList.toggle("seleccionado", b.dataset.opt === elegidoRonda));
+        optBtns.forEach(b => {
+          b.classList.toggle("seleccionado", b.dataset.opt === elegidoRonda);
+          b.classList.toggle("ganadora", Boolean(estadoSala.revelada && estadoSala.fase === 1 && b.dataset.opt === pregActual.correcta));
+        });
+
+        if (!estadoSala.iniciada) {
+          optBtns.forEach(b => b.disabled = true);
+          btnBuzz.disabled = true;
+          document.getElementById("estado").textContent = "Sala de espera: espera a que el presentador inicie.";
+          return;
+        }
 
         if (estadoSala.fase === 1) {
           btnBuzz.disabled = true;
-          optBtns.forEach(b => b.disabled = estadoSala.resuelta || tiempoAgotado);
-          if (estadoSala.resuelta) {
-            document.getElementById("estado").textContent = "Ronda cerrada";
-          } else if (tiempoAgotado) {
-            document.getElementById("estado").textContent = "Tiempo agotado";
+          const bloqueado = estadoSala.revelada || restante <= 0;
+          optBtns.forEach(b => b.disabled = bloqueado);
+          if (estadoSala.revelada) {
+            const acerto = elegidoRonda === pregActual.correcta;
+            document.getElementById("estado").textContent = acerto ? "¡CORRECTO!" : `Correcta: ${pregActual.correcta}`;
           } else {
             document.getElementById("estado").textContent = elegidoRonda ? `Marcado (${restante} s)` : `Elige color (${restante} s)`;
           }
@@ -441,59 +343,49 @@
 
       onValue(ref(db, `salas/${sala}/estado`), (snap) => {
         const prevRonda = `${estadoSala.fase}-${estadoSala.ronda}`;
-        estadoSala = snap.val() || { fase: 1, ronda: 0, bloqueadoPor: null, resuelta: false, finRondaMs: 0 };
+        estadoSala = snap.val() || { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 };
         if (`${estadoSala.fase}-${estadoSala.ronda}` !== prevRonda) elegidoRonda = "";
         refrescarMando();
       });
-
-      setInterval(refrescarMando, 500);
+      setInterval(refrescarMando, 400);
 
       const sendEvent = async (tipo, valor) => {
-        const nombre = (inputNombre.value || "Jugador").trim();
-        localStorage.setItem(storageKey, nombre);
+        habilitarAudio();
+        const nombre = (inputNombre.value || "Jugador").trim() || "Jugador";
+        await anunciarPresencia();
         if (tipo === "respuesta") elegidoRonda = valor;
         if (tipo === "buzzer") sonar("buzz");
         await push(ref(db, `salas/${sala}/eventos`), {
-          nombre, tipo, valor,
-          fase: estadoSala.fase || 1,
-          ronda: estadoSala.ronda || 0,
-          t: serverTimestamp()
+          nombre, tipo, valor, fase: estadoSala.fase || 1, ronda: estadoSala.ronda || 0, t: serverTimestamp()
         });
         refrescarMando();
       };
 
-      document.querySelectorAll("[data-opt]").forEach(btn => {
-        btn.onclick = () => sendEvent("respuesta", btn.dataset.opt);
-      });
+      document.querySelectorAll("[data-opt]").forEach(btn => btn.onclick = () => sendEvent("respuesta", btn.dataset.opt));
       document.getElementById("buzzer").onclick = () => sendEvent("buzzer", "PULSADO");
     } else {
       const urlMando = `${location.origin}${location.pathname}?rol=mando&sala=${sala}`;
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(urlMando)}`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(urlMando)}`;
 
       elApp.innerHTML = `
         <div class="tv-top">
           <div>
             <h1 class="logo-title">Dedo de Gatillo</h1>
-            <p style="margin:6px 0 0;font-size:18px;">Sala <code>${sala}</code> · Mando: <code>${urlMando}</code></p>
-            <div class="row" style="margin-top:10px;">
-              <button class="primary" id="fase-1">Fase 1: Colores</button>
-              <button class="warn" id="fase-2">Fase 2: Robo</button>
-              <button class="rojo" id="fase-3">Fase 3: Final ×2</button>
+            <p style="margin:4px 0 0;font-size:16px;">Sala <code>${sala}</code> · Mando: <code>${urlMando}</code></p>
+            <div class="row" style="margin-top:8px;">
+              <button class="start-btn" id="btn-iniciar">Iniciar partida</button>
+              <button class="primary" id="fase-1">Fase 1</button>
+              <button class="warn" id="fase-2">Fase 2</button>
+              <button class="rojo" id="fase-3">Final ×2</button>
               <button class="secondary" id="voz">Voz ES: ON</button>
-              <button class="secondary" id="reset">Reiniciar partida</button>
+              <button class="secondary" id="reset">Reiniciar</button>
             </div>
             <div class="row" id="controles-ronda" style="margin-top:6px;"></div>
           </div>
           <div class="qr"><img src="${qrUrl}" alt="QR mando" /></div>
         </div>
-        <div class="banner" id="banner">Esperando jugadores...</div>
-        <div class="pregunta-box" id="pregunta-box">Cargando...</div>
-        <h2 style="margin:18px 0 6px;font-size:26px;color:var(--oro);">Marcador</h2>
-        <ul class="ranking" id="ranking"><li><span>Sin jugadores aún</span><span>0 pts</span></li></ul>
-        <details>
-          <summary style="cursor:pointer;font-weight:700;color:var(--muted);">Últimos eventos</summary>
-          <ul class="log-list" id="log"></ul>
-        </details>
+        <div class="slide" id="slide">Cargando diapositiva...</div>
+        <ul class="ranking-compact" id="ranking"></ul>
       `;
 
       let vozActiva = true;
@@ -504,240 +396,250 @@
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(texto);
         u.lang = "es-ES";
+        u.rate = 1.05;
         window.speechSynthesis.speak(u);
       };
 
-      let estado = { fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 };
+      let estado = { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 };
       let eventos = {};
+      let jugadoresSala = {};
       let bloqueoProcesadoClave = "";
-      let ultimoEstadoControles = "";
-      let ultimaFaseVista = null;
-      let relojInicializado = false;
+      let ultimoUltimoSegTick = null;
+      let autoAvanceTimer = null;
+      let ultimoAutoReveladoClave = "";
 
       const guardarEstado = (patch) => set(ref(db, `salas/${sala}/estado`), { ...estado, ...patch });
       const nuevoFinRonda = (segundos = DURACION_RONDA_S) => Date.now() + segundos * 1000;
 
-      const actualizarRelojVisual = () => {
-        const numEl = document.getElementById("timer-num");
-        const barEl = document.getElementById("bar-fill");
-        if (!numEl || !barEl) return;
-        const restante = calcularRestante(estado);
-        const pct = Math.max(0, Math.min(100, (restante / DURACION_RONDA_S) * 100));
-        numEl.textContent = `${restante} s`;
-        barEl.style.width = `${pct}%`;
-        const urgente = restante > 0 && restante <= 5;
-        numEl.classList.toggle("urgente", urgente);
-        barEl.classList.toggle("urgente", urgente);
+      const programarAutoAvance = (fase, ronda) => {
+        clearTimeout(autoAvanceTimer);
+        const clave = `${fase}-${ronda}`;
+        if (ultimoAutoReveladoClave === clave) return;
+        ultimoAutoReveladoClave = clave;
+        autoAvanceTimer = setTimeout(() => {
+          if (estado.iniciada && estado.fase === 1 && estado.ronda === ronda && estado.revelada) {
+            guardarEstado({
+              ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda()
+            });
+          }
+        }, SEGUNDOS_AVANCE_AUTO * 1000);
       };
 
       const render = () => {
-        const fase = estado.fase || 1;
-        const ronda = estado.ronda || 0;
-        const mult = fase === 3 ? 2 : 1;
         const lista = Object.entries(eventos).map(([id, v]) => ({ id, ...v }));
+        const slide = document.getElementById("slide");
+        const ctrl = document.getElementById("controles-ronda");
 
-        if (ultimaFaseVista !== null && ultimaFaseVista !== fase) {
-          mostrarCortinilla(fase);
-        }
-        ultimaFaseVista = fase;
+        if (!estado.iniciada) {
+          ctrl.innerHTML = "";
+          const conectadas = Array.from(new Set([
+            ...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean),
+            ...lista.map(e => e.nombre).filter(Boolean)
+          ]));
+          slide.innerHTML = `
+            <div class="presentador-bar"><span class="avatar">🎙️</span><span>Presentador: «Escanead el QR y poned vuestro apodo. Cuando estéis todos, pulso Iniciar partida.»</span></div>
+            <div>
+              <h2 style="font-size:34px;color:var(--oro);margin:0 0 8px;">SALA DE ESPERA</h2>
+              <p style="font-size:20px;margin:0;color:var(--muted);">Jugadores listos (${conectadas.length}):</p>
+              <div class="lobby-players">
+                ${conectadas.length ? conectadas.map(n => `<span class="chip">🎮 ${n}</span>`).join("") : `<span class="chip">Aún no ha entrado nadie</span>`}
+              </div>
+            </div>
+            <div style="font-size:18px;color:#7dd3fc;">Fase 1: Colores (30 s) · Fase 2: Robo (+200/-150) · Fase 3: Final ×2</div>
+          `;
+          hablar("Bienvenidos a Dedo de Gatillo. Escanead el código QR para entrar en la sala.");
+        } else {
+          const fase = estado.fase || 1;
+          const ronda = estado.ronda || 0;
+          const mult = fase === 3 ? 2 : 1;
 
-        if (fase === 1 && !estado.revelada && !estado.resuelta && (!estado.finRondaMs || estado.finRondaMs <= 0) && !relojInicializado) {
-          relojInicializado = true;
-          guardarEstado({ finRondaMs: nuevoFinRonda() });
-          return;
-        }
-
-        if ((fase === 2 || fase === 3) && !estado.bloqueadoPor && !estado.resuelta) {
-          const primerBuzz = lista.find(e => e.tipo === "buzzer" && e.fase === fase && e.ronda === ronda);
-          if (primerBuzz) {
-            const clave = `${fase}-${ronda}-${primerBuzz.id}`;
-            if (bloqueoProcesadoClave !== clave) {
-              bloqueoProcesadoClave = clave;
-              sonar("buzz");
-              guardarEstado({ bloqueadoPor: primerBuzz.nombre || "Jugador" });
-              hablar(`¡Turno de ${primerBuzz.nombre || "Jugador"}!`);
+          if ((fase === 2 || fase === 3) && !estado.bloqueadoPor && !estado.resuelta) {
+            const primerBuzz = lista.find(e => e.tipo === "buzzer" && e.fase === fase && e.ronda === ronda);
+            if (primerBuzz) {
+              const clave = `${fase}-${ronda}-${primerBuzz.id}`;
+              if (bloqueoProcesadoClave !== clave) {
+                bloqueoProcesadoClave = clave;
+                sonar("buzz");
+                guardarEstado({ bloqueadoPor: primerBuzz.nombre || "Jugador" });
+                hablar(`¡Gatillo bloqueado por ${primerBuzz.nombre || "Jugador"}!`);
+              }
             }
           }
-        }
 
-        const ctrl = document.getElementById("controles-ronda");
-        const firmaControles = `${fase}-${Boolean(estado.bloqueadoPor)}-${Boolean(estado.resuelta)}`;
-        if (firmaControles !== ultimoEstadoControles) {
-          ultimoEstadoControles = firmaControles;
           if (fase === 1) {
+            const p = PREGUNTAS_COLORES[ronda % PREGUNTAS_COLORES.length];
+            const restante = calcularRestante(estado);
             ctrl.innerHTML = `
-              <button class="primary" id="btn-sig">Siguiente pregunta</button>
-              <button class="secondary" id="btn-rev">Revelar respuesta</button>
+              <button class="primary" id="btn-sig">Pasar ya</button>
+              <button class="secondary" id="btn-rev">Revelar ahora</button>
               <button class="secondary" id="btn-mas10">+10 s</button>
             `;
             document.getElementById("btn-sig").onclick = () => {
-              relojInicializado = false;
-              guardarEstado({
-                ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda()
-              });
+              clearTimeout(autoAvanceTimer);
+              guardarEstado({ ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
             };
             document.getElementById("btn-rev").onclick = () => {
               const reveladasF1 = { ...(estado.reveladasF1 || {}), [ronda]: true };
               sonar("ok");
               guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
+              hablar(`La respuesta correcta es ${p.correcta}: ${p.opciones[p.correcta]}.`);
+              programarAutoAvance(fase, ronda);
             };
             document.getElementById("btn-mas10").onclick = () => {
+              clearTimeout(autoAvanceTimer);
               const base = Math.max(Date.now(), estado.finRondaMs || Date.now());
-              guardarEstado({ finRondaMs: base + 10000, resuelta: false });
+              guardarEstado({ finRondaMs: base + 10000, revelada: false, resuelta: false });
             };
+
+            const locutorMsg = estado.revelada
+              ? `¡Correcta: ${p.correcta} (${p.opciones[p.correcta]})! Siguiente diapositiva en ${SEGUNDOS_AVANCE_AUTO} s...`
+              : (estado.bloqueadoPor ? `Turno de ${estado.bloqueadoPor}` : `Presentador: «¡Tenéis 30 segundos para elegir color!»`);
+
+            slide.innerHTML = `
+              <div class="presentador-bar"><span class="avatar">${estado.revelada ? "🎉" : "🎙️"}</span><span>${locutorMsg}</span></div>
+              <div>
+                <div class="slide-meta">DIAPOSITIVA ${ronda + 1}/${PREGUNTAS_COLORES.length} · FASE 1 COLORES</div>
+                <div class="pregunta-texto">${p.texto}</div>
+                <div class="timer-wrap">
+                  <div class="timer-head"><span>Reloj</span><span class="timer-num ${restante <= 5 && !estado.revelada ? "urgente" : ""}" id="timer-num">${restante} s</span></div>
+                  <div class="bar-bg"><div class="bar-fill ${restante <= 5 && !estado.revelada ? "urgente" : ""}" id="bar-fill" style="width:${(restante / DURACION_RONDA_S) * 100}%"></div></div>
+                </div>
+              </div>
+              <div class="opts">
+                ${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => {
+                  const esCorrecta = estado.revelada && p.correcta === col;
+                  const claseExtra = estado.revelada ? (esCorrecta ? "correcta" : "atenuada") : "";
+                  return `<div class="opt ${col.toLowerCase()} ${claseExtra}">${esCorrecta ? "⭐ " : ""}${p.opciones[col]} ${esCorrecta ? "✓" : ""}</div>`;
+                }).join("")}
+              </div>
+            `;
+            hablar(estado.revelada ? `Respuesta correcta: ${p.opciones[p.correcta]}` : p.texto);
           } else {
+            const texto = PREGUNTAS_BUZZER[ronda % PREGUNTAS_BUZZER.length];
             ctrl.innerHTML = `
               <button class="ok" id="btn-acierto" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Acierto (+${200 * mult})</button>
               <button class="rojo" id="btn-fallo" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Fallo (${-150 * mult})</button>
-              <button class="secondary" id="btn-liberar">Liberar / Anular</button>
+              <button class="secondary" id="btn-liberar">Liberar</button>
               <button class="primary" id="btn-sig">Siguiente robo</button>
             `;
             document.getElementById("btn-acierto")?.addEventListener("click", () => {
-              const clave = `res-${fase}-${ronda}`;
-              const ajustes = { ...(estado.ajustes || {}), [clave]: { jugador: estado.bloqueadoPor, puntos: 200 * mult } };
+              const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: 200 * mult } };
               sonar("ok");
               guardarEstado({ ajustes, resuelta: true, revelada: true });
               hablar(`¡Acierto de ${estado.bloqueadoPor}!`);
             });
             document.getElementById("btn-fallo")?.addEventListener("click", () => {
-              const clave = `res-${fase}-${ronda}`;
-              const ajustes = { ...(estado.ajustes || {}), [clave]: { jugador: estado.bloqueadoPor, puntos: -150 * mult } };
+              const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: -150 * mult } };
               sonar("fail");
               guardarEstado({ ajustes, resuelta: true, revelada: true });
               hablar(`Fallo de ${estado.bloqueadoPor}.`);
             });
-            document.getElementById("btn-liberar")?.addEventListener("click", () => {
-              guardarEstado({ bloqueadoPor: null, resuelta: false });
-            });
-            document.getElementById("btn-sig")?.addEventListener("click", () => {
-              guardarEstado({ ronda: ronda + 1, bloqueadoPor: null, resuelta: false, revelada: false });
-            });
+            document.getElementById("btn-liberar")?.addEventListener("click", () => guardarEstado({ bloqueadoPor: null, resuelta: false }));
+            document.getElementById("btn-sig")?.addEventListener("click", () => guardarEstado({ ronda: ronda + 1, bloqueadoPor: null, resuelta: false, revelada: false }));
+
+            slide.innerHTML = `
+              <div class="presentador-bar"><span class="avatar">🔥</span><span>${estado.bloqueadoPor ? `¡${estado.bloqueadoPor} ha pulsado BUZZ!` : `Fase ${fase} (×${mult}): ¡El primero en pulsar se lleva el turno!`}</span></div>
+              <div>
+                <div class="slide-meta">DIAPOSITIVA ${ronda + 1}/${PREGUNTAS_BUZZER.length} · ${mult === 2 ? "FINAL ×2" : "ROBO BUZZ"}</div>
+                <div class="pregunta-texto">${texto}</div>
+              </div>
+              <div style="font-size:26px;font-weight:900;color:var(--oro);">${estado.bloqueadoPor ? `Esperando validación de ${estado.bloqueadoPor}...` : "Pulsadores listos..."}</div>
+            `;
+            hablar(texto);
           }
         }
 
-        const box = document.getElementById("pregunta-box");
-        if (fase === 1) {
-          const p = PREGUNTAS_COLORES[ronda % PREGUNTAS_COLORES.length];
-          const restante = calcularRestante(estado);
-          box.innerHTML = `
-            <div style="font-size:18px;font-weight:800;color:#7dd3fc;">FASE 1 · RONDA ${ronda + 1}/${PREGUNTAS_COLORES.length} ${estado.revelada ? "· RESUELTA" : (restante > 0 ? "· RESPONDIENDO" : "· TIEMPO AGOTADO")}</div>
-            <div class="pregunta-texto">${p.texto}</div>
-            <div class="timer-wrap">
-              <div class="timer-head"><span>Tiempo restante</span><span class="timer-num" id="timer-num">${restante} s</span></div>
-              <div class="bar-bg"><div class="bar-fill" id="bar-fill" style="width:${(restante / DURACION_RONDA_S) * 100}%"></div></div>
-            </div>
-            <div class="opts">
-              ${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => `
-                <div class="opt ${col.toLowerCase()} ${estado.revelada && p.correcta === col ? "correcta" : ""}">
-                  ${p.opciones[col]} ${estado.revelada && p.correcta === col ? "✓" : ""}
-                </div>
-              `).join("")}
-            </div>
-          `;
-          actualizarRelojVisual();
-          hablar(p.texto);
-        } else {
-          const texto = PREGUNTAS_BUZZER[ronda % PREGUNTAS_BUZZER.length];
-          box.innerHTML = `
-            <div style="font-size:18px;font-weight:800;color:#fbbf24;">FASE ${fase} (${mult === 2 ? "FINAL ×2" : "ROBO"}) · RONDA ${ronda + 1}/${PREGUNTAS_BUZZER.length}</div>
-            <div class="pregunta-texto">${texto}</div>
-            <p style="font-size:22px;margin:6px 0 0;">${estado.bloqueadoPor ? `Pulsador bloqueado por <strong>${estado.bloqueadoPor}</strong>.` : "Esperando disparo con el pulsador BUZZ..."}</p>
-          `;
-          hablar(texto);
-        }
-
-        document.getElementById("banner").innerHTML = estado.bloqueadoPor
-          ? `Gatillo bloqueado por <strong>${estado.bloqueadoPor}</strong> · ${estado.resuelta ? "Resuelta" : "Pendiente de validar"}`
-          : `Fase ${fase} activa (multiplicador ×${mult}).`;
-
-        const jugadores = new Set(lista.map(e => e.nombre || "Jugador"));
+        // Marcador compacto abajo (sin scroll de página)
+        const jugadores = new Set([
+          ...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean),
+          ...lista.map(e => e.nombre || "Jugador")
+        ]);
         const puntos = {};
         const racha = {};
         for (const j of jugadores) { puntos[j] = 0; racha[j] = 0; }
-
         const reveladasF1 = estado.reveladasF1 || {};
-        const rondasReveladas = Object.keys(reveladasF1).map(Number).sort((a, b) => a - b);
-        for (const r of rondasReveladas) {
+        for (const r of Object.keys(reveladasF1).map(Number).sort((a, b) => a - b)) {
           if (!reveladasF1[r]) continue;
           const preg = PREGUNTAS_COLORES[r % PREGUNTAS_COLORES.length];
           const ultima = {};
-          for (const ev of lista) {
-            if (ev.fase === 1 && ev.ronda === r && ev.tipo === "respuesta") {
-              ultima[ev.nombre || "Jugador"] = ev.valor;
-            }
-          }
+          for (const ev of lista) if (ev.fase === 1 && ev.ronda === r && ev.tipo === "respuesta") ultima[ev.nombre || "Jugador"] = ev.valor;
           for (const j of jugadores) {
             if (!ultima[j]) continue;
             if (ultima[j] === preg.correcta) {
-              puntos[j] += 100;
-              racha[j] += 1;
+              puntos[j] += 100; racha[j] += 1;
               if (racha[j] % 3 === 0) puntos[j] += 50;
-            } else {
-              racha[j] = 0;
-            }
+            } else racha[j] = 0;
           }
         }
-
-        const ajustes = estado.ajustes || {};
-        for (const aj of Object.values(ajustes)) {
-          if (!aj?.jugador) continue;
-          puntos[aj.jugador] = (puntos[aj.jugador] || 0) + Number(aj.puntos || 0);
+        for (const aj of Object.values(estado.ajustes || {})) {
+          if (aj?.jugador) puntos[aj.jugador] = (puntos[aj.jugador] || 0) + Number(aj.puntos || 0);
         }
-
         const medallas = ["🥇", "🥈", "🥉"];
         const ordenados = Object.entries(puntos).sort((a, b) => b[1] - a[1]);
         document.getElementById("ranking").innerHTML = ordenados.length
-          ? ordenados.map(([nom, pts], i) => `<li><span>${medallas[i] || `#${i + 1}`} <strong>${nom}</strong> ${(racha[nom] || 0) >= 3 ? "🔥" : ""}</span><strong>${pts} pts</strong></li>`).join("")
-          : `<li><span>Sin jugadores aún</span><span>0 pts</span></li>`;
-
-        document.getElementById("log").innerHTML = lista.slice(-6).reverse()
-          .map(i => `<li><strong>${i.nombre}</strong> → ${i.valor} (F${i.fase || 1} · R${(i.ronda || 0) + 1})</li>`)
-          .join("");
+          ? ordenados.map(([nom, pts], i) => `<li>${medallas[i] || `#${i + 1}`} ${nom} ${(racha[nom] || 0) >= 3 ? "🔥" : ""} · <strong>${pts}</strong></li>`).join("")
+          : `<li>Sin jugadores aún · <strong>0</strong></li>`;
       };
 
       setInterval(() => {
-        if ((estado.fase || 1) === 1 && !estado.revelada) {
-          actualizarRelojVisual();
-          if (calcularRestante(estado) === 0 && !estado.resuelta) render();
+        if (!estado.iniciada || (estado.fase || 1) !== 1 || estado.revelada) return;
+        const restante = calcularRestante(estado);
+        const numEl = document.getElementById("timer-num");
+        const barEl = document.getElementById("bar-fill");
+        if (numEl && barEl) {
+          numEl.textContent = `${restante} s`;
+          barEl.style.width = `${(restante / DURACION_RONDA_S) * 100}%`;
+          const urgente = restante > 0 && restante <= 5;
+          numEl.classList.toggle("urgente", urgente);
+          barEl.classList.toggle("urgente", urgente);
+          if (urgente && restante !== ultimoUltimoSegTick) {
+            ultimoUltimoSegTick = restante;
+            sonar("tick");
+          }
         }
-      }, 500);
+        if (restante <= 0 && !estado.resuelta) {
+          const ronda = estado.ronda || 0;
+          const p = PREGUNTAS_COLORES[ronda % PREGUNTAS_COLORES.length];
+          const reveladasF1 = { ...(estado.reveladasF1 || {}), [ronda]: true };
+          sonar("ok");
+          guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
+          hablar(`¡Tiempo! La correcta era ${p.opciones[p.correcta]}.`);
+          programarAutoAvance(1, ronda);
+        }
+      }, 400);
 
-      document.getElementById("fase-1").onclick = () => {
-        relojInicializado = false;
-        guardarEstado({ fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
+      document.getElementById("btn-iniciar").onclick = () => {
+        habilitarAudio();
+        sonar("start");
+        ultimoHablado = "";
+        ultimoAutoReveladoClave = "";
+        guardarEstado({
+          iniciada: true, fase: 1, ronda: 0, revelada: false, resuelta: false,
+          bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: nuevoFinRonda()
+        });
       };
-      document.getElementById("fase-2").onclick = () => guardarEstado({
-        fase: 2, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0
-      });
-      document.getElementById("fase-3").onclick = () => guardarEstado({
-        fase: 3, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0
-      });
+      document.getElementById("fase-1").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() }); };
+      document.getElementById("fase-2").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 2, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 }); };
+      document.getElementById("fase-3").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 3, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 }); };
       document.getElementById("voz").onclick = (e) => {
+        habilitarAudio();
         vozActiva = !vozActiva;
         e.target.textContent = `Voz ES: ${vozActiva ? "ON" : "OFF"}`;
         if (!vozActiva && "speechSynthesis" in window) window.speechSynthesis.cancel();
       };
       document.getElementById("reset").onclick = async () => {
-        bloqueoProcesadoClave = "";
-        ultimoHablado = "";
-        relojInicializado = false;
+        clearTimeout(autoAvanceTimer);
+        bloqueoProcesadoClave = ""; ultimoHablado = ""; ultimoAutoReveladoClave = "";
         await remove(ref(db, `salas/${sala}/eventos`));
-        await set(ref(db, `salas/${sala}/estado`), {
-          fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: nuevoFinRonda()
-        });
+        await set(ref(db, `salas/${sala}/estado`), { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 });
       };
 
+      onValue(ref(db, `salas/${sala}/jugadores`), (snap) => { jugadoresSala = snap.val() || {}; render(); });
       onValue(ref(db, `salas/${sala}/estado`), (snap) => {
-        estado = snap.val() || { fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 };
-        render();
-      }, (err) => {
-        elApp.innerHTML = `<h2>Error de Firebase</h2><p><code>${err.message}</code></p>`;
-      });
-
-      onValue(ref(db, `salas/${sala}/eventos`), (snap) => {
-        eventos = snap.val() || {};
+        estado = snap.val() || { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 };
         render();
       });
+      onValue(ref(db, `salas/${sala}/eventos`), (snap) => { eventos = snap.val() || {}; render(); });
 
       set(ref(db, `salas/${sala}/meta`), { creada: serverTimestamp() });
     }
