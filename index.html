@@ -1,12 +1,98 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dedo de Gatillo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #111827; color: #f9fafb; margin: 0; padding: 24px; }
+    .card { max-width: 720px; margin: 0 auto; background: #1f2937; padding: 24px; border-radius: 16px; }
+    button { padding: 14px 18px; border: 0; border-radius: 12px; font-weight: 700; cursor: pointer; margin: 6px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .rojo { background: #dc2626; color: #fff; }
+    .azul { background: #2563eb; color: #fff; }
+    .verde { background: #16a34a; color: #fff; }
+    .amarillo { background: #eab308; color: #111; }
+    .buzzer { width: 100%; padding: 24px; font-size: 20px; background: #ef4444; color: #fff; margin-top: 16px; }
+    .qr { background: #fff; padding: 12px; border-radius: 12px; display: inline-block; margin-top: 12px; }
+    code { background: #111827; padding: 2px 6px; border-radius: 6px; }
+  </style>
 </head>
 <body>
-  <h1>Dedo de Gatillo: El concurso donde los reflejos valen más que las neuronas</h1>
-  <p>Base local lista para añadir el modo TV, el mando móvil (?rol=mando&amp;sala=XXXX) y Firebase.</p>
+  <div class="card" id="app">Cargando...</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBvQntKU9VDdb0TYSueqlrq0x0GTmif00g",
+      authDomain: "dedo-de-gatillo.firebaseapp.com",
+      databaseURL: "https://dedo-de-gatillo-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "dedo-de-gatillo",
+      storageBucket: "dedo-de-gatillo.firebasestorage.app",
+      messagingSenderId: "32698380832",
+      appId: "1:32698380832:web:e755defba5ffb30a2c0245"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const params = new URLSearchParams(location.search);
+    const rol = params.get("rol") || "tv";
+    const sala = (params.get("sala") || Math.random().toString(36).slice(2, 6).toUpperCase()).toUpperCase();
+    const elApp = document.getElementById("app");
+
+    if (rol === "mando") {
+      elApp.innerHTML = `
+        <h2>Mando — Sala <code>${sala}</code></h2>
+        <input id="nombre" placeholder="Tu apodo" style="padding:12px;border-radius:10px;border:0;width:100%;box-sizing:border-box;" />
+        <div class="grid">
+          <button class="rojo" data-opt="ROJO">ROJO</button>
+          <button class="azul" data-opt="AZUL">AZUL</button>
+          <button class="verde" data-opt="VERDE">VERDE</button>
+          <button class="amarillo" data-opt="AMARILLO">AMARILLO</button>
+        </div>
+        <button class="buzzer" id="buzzer">BOTÓN ROJO (REFLEJOS)</button>
+        <p id="estado">Listo para conectar.</p>
+      `;
+
+      const sendEvent = async (tipo, valor) => {
+        const nombre = (document.getElementById("nombre").value || "Jugador").trim();
+        await push(ref(db, `salas/${sala}/eventos`), {
+          nombre, tipo, valor, t: serverTimestamp()
+        });
+        document.getElementById("estado").textContent = `Enviado: ${valor} (${nombre})`;
+      };
+
+      document.querySelectorAll("[data-opt]").forEach(btn => {
+        btn.onclick = () => sendEvent("respuesta", btn.dataset.opt);
+      });
+      document.getElementById("buzzer").onclick = () => sendEvent("buzzer", "PULSADO");
+    } else {
+      const urlMando = `${location.origin}${location.pathname}?rol=mando&sala=${sala}`;
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(urlMando)}`;
+
+      elApp.innerHTML = `
+        <h1>Dedo de Gatillo</h1>
+        <p>Sala: <code>${sala}</code></p>
+        <p>Abre este enlace en los móviles o escanea el QR: <br/><code>${urlMando}</code></p>
+        <div class="qr"><img src="${qrUrl}" alt="QR mando" /></div>
+        <h3>Eventos en vivo</h3>
+        <ul id="log"></ul>
+      `;
+
+      onValue(ref(db, `salas/${sala}/eventos`), (snap) => {
+        const data = snap.val() || {};
+        const items = Object.values(data).slice(-8).reverse();
+        document.getElementById("log").innerHTML = items
+          .map(i => `<li><strong>${i.nombre}</strong> → ${i.valor} (${i.tipo})</li>`)
+          .join("");
+      });
+
+      set(ref(db, `salas/${sala}/meta`), { creada: serverTimestamp() });
+    }
+  </script>
 </body>
 </html>
+Si en tu Bloc de notas tenías algún carácter distinto en `apiKey` o `appId` respecto a la captura[cite: 8], revísalo de pasada, pero en principio ya va listo. ¿Te carga la sala y el QR al refrescar?
