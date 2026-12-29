@@ -6,7 +6,7 @@
   <title>Dedo de Gatillo</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #111827; color: #f9fafb; margin: 0; padding: 24px; }
-    .card { max-width: 720px; margin: 0 auto; background: #1f2937; padding: 24px; border-radius: 16px; }
+    .card { max-width: 760px; margin: 0 auto; background: #1f2937; padding: 24px; border-radius: 16px; }
     button { padding: 14px 18px; border: 0; border-radius: 12px; font-weight: 700; cursor: pointer; margin: 6px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
     .rojo { background: #dc2626; color: #fff; }
@@ -15,6 +15,9 @@
     .amarillo { background: #eab308; color: #111; }
     .buzzer { width: 100%; padding: 24px; font-size: 20px; background: #ef4444; color: #fff; margin-top: 16px; }
     .qr { background: #fff; padding: 12px; border-radius: 12px; display: inline-block; margin-top: 12px; }
+    .ranking { list-style: none; padding: 0; margin: 12px 0; }
+    .ranking li { display: flex; justify-content: space-between; background: #111827; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; }
+    .secondary { background: #374151; color: #f9fafb; }
     code { background: #111827; padding: 2px 6px; border-radius: 6px; }
   </style>
 </head>
@@ -23,7 +26,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, push, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, set, push, remove, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBvQntKU9VDdb0TYSueqlrq0x0GTmif00g",
@@ -78,14 +81,35 @@
         <p>Sala: <code>${sala}</code></p>
         <p>Abre este enlace en los móviles o escanea el QR: <br/><code>${urlMando}</code></p>
         <div class="qr"><img src="${qrUrl}" alt="QR mando" /></div>
+        <button class="secondary" id="reset">Reiniciar sala (borrar eventos)</button>
+        <h3>Marcador (prueba v1.1)</h3>
+        <ul class="ranking" id="ranking"><li><span>Sin jugadores aún</span><span>0 pts</span></li></ul>
         <h3>Eventos en vivo</h3>
         <ul id="log"></ul>
       `;
 
+      document.getElementById("reset").onclick = async () => {
+        await remove(ref(db, `salas/${sala}/eventos`));
+      };
+
       onValue(ref(db, `salas/${sala}/eventos`), (snap) => {
         const data = snap.val() || {};
-        const items = Object.values(data).slice(-8).reverse();
-        document.getElementById("log").innerHTML = items
+        const lista = Object.values(data);
+
+        const puntos = {};
+        for (const ev of lista) {
+          const nombre = ev.nombre || "Jugador";
+          const suma = ev.tipo === "buzzer" ? 200 : 100;
+          puntos[nombre] = (puntos[nombre] || 0) + suma;
+        }
+
+        const ordenados = Object.entries(puntos).sort((a, b) => b[1] - a[1]);
+        document.getElementById("ranking").innerHTML = ordenados.length
+          ? ordenados.map(([nom, pts], i) => `<li><span>#${i + 1} <strong>${nom}</strong></span><strong>${pts} pts</strong></li>`).join("")
+          : `<li><span>Sin jugadores aún</span><span>0 pts</span></li>`;
+
+        const ultimos = lista.slice(-8).reverse();
+        document.getElementById("log").innerHTML = ultimos
           .map(i => `<li><strong>${i.nombre}</strong> → ${i.valor} (${i.tipo})</li>`)
           .join("");
       });
