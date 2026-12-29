@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Dedo de Gatillo — Plató</title>
   <style>
     :root {
@@ -141,16 +144,29 @@
   </style>
 </head>
 <body>
-  <div class="card" id="app">Cargando...</div>
+  <div class="card" id="app">Preparando plató...</div>
 
   <script>
+    (async () => {
+      try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (_) {}
+    })();
+
     const mostrarErrorCarga = (msg) => {
       const el = document.getElementById("app");
       if (!el) return;
       el.innerHTML = `
         <h2>Error al iniciar la sala</h2>
         <p><code>${String(msg || "Error desconocido")}</code></p>
-        <button class="primary" onclick="location.reload()">Reintentar</button>
+        <button class="primary" onclick="location.replace(location.pathname + '?v=' + Date.now())">Recarga limpia</button>
       `;
     };
     window.addEventListener("error", (ev) => mostrarErrorCarga(ev.message || "Error de script"));
@@ -163,15 +179,14 @@
     const rol = params.get("rol") || "tv";
     const sala = (params.get("sala") || Math.random().toString(36).slice(2, 6).toUpperCase()).toUpperCase();
 
-    const DURACION_RONDA_S = 30;
-    const SEGUNDOS_AVANCE_AUTO = 5;
+    const DURACION_RONDA_S = 10;
+    const SEGUNDOS_AVANCE_AUTO = 4;
 
-    const FRASES_ESPERA_COMICAS = [
-      "Atención, plató: los móviles ya están calentando y algunos dedos ya piden baja laboral.",
-      "Escanead el QR sin miedo, que el sofá no muerde… aunque el botón rojo sí castiga.",
-      "Recordatorio amistoso: si decís «yo no he sido», el marcador tiene mejor memoria que vosotros.",
-      "Id eligiendo apodo, que luego las remontadas épicas quedan fatal con «Jugador 1».",
-      "Aquí no hace falta ser enciclopedia, solo tener más reflejos que el cuñado de al lado."
+    const CHISTES_GATILLO = [
+      "Bienvenidos a Dedo de Gatillo. Aquí el gatillo no dispara balas, pero sí deja mudos a los que dudan.",
+      "Bienvenidos a Dedo de Gatillo: el único concurso donde el sofá es el plató y el dedo más rápido manda.",
+      "Arrancamos motores en Dedo de Gatillo. Avisad al cuñado: hoy no vale decir «yo la sabía» después de ver el color.",
+      "Sala de espera de Dedo de Gatillo. Id afinando reflejos, que el botón rojo huele el miedo a kilómetros."
     ];
 
     const PREGUNTAS_COLORES = [
@@ -223,23 +238,23 @@
         gain.connect(audioCtx.destination);
         if (tipo === "start") {
           osc.type = "triangle"; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(659, now + 0.12); osc.frequency.setValueAtTime(880, now + 0.24);
-          gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-          osc.start(now); osc.stop(now + 0.45);
+          gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now); osc.stop(now + 0.42);
         } else if (tipo === "tick") {
           osc.type = "sine"; osc.frequency.setValueAtTime(920, now);
-          gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
           osc.start(now); osc.stop(now + 0.08);
         } else if (tipo === "buzz") {
           osc.type = "sawtooth"; osc.frequency.setValueAtTime(560, now); osc.frequency.exponentialRampToValueAtTime(180, now + 0.28);
-          gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
           osc.start(now); osc.stop(now + 0.3);
         } else if (tipo === "ok") {
           osc.type = "triangle"; osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(784, now + 0.12); osc.frequency.setValueAtTime(1046, now + 0.24);
-          gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-          osc.start(now); osc.stop(now + 0.45);
+          gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now); osc.stop(now + 0.42);
         } else if (tipo === "fail") {
           osc.type = "square"; osc.frequency.setValueAtTime(220, now); osc.frequency.linearRampToValueAtTime(110, now + 0.32);
-          gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
           osc.start(now); osc.stop(now + 0.35);
         }
       } catch (_) {}
@@ -255,18 +270,23 @@
       appId: "1:32698380832:web:e755defba5ffb30a2c0245"
     };
 
-    const cargaTimeout = setTimeout(() => {
-      if (elApp.textContent.trim() === "Cargando...") {
-        mostrarErrorCarga("Tiempo de espera agotado al cargar Firebase.");
+    let db = null;
+    let fbOps = null;
+    const cargarFirebase = async () => {
+      if (db && fbOps) return true;
+      try {
+        const [{ initializeApp }, rtdb] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js")
+        ]);
+        const app = initializeApp(firebaseConfig);
+        db = rtdb.getDatabase(app);
+        fbOps = rtdb;
+        return true;
+      } catch (_) {
+        return false;
       }
-    }, 8000);
-
-    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-    const { getDatabase, ref, set, push, remove, onValue, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
-    clearTimeout(cargaTimeout);
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    };
 
     if (rol === "mando") {
       const storageKey = `gatillo_apodo_${sala}`;
@@ -286,23 +306,9 @@
         <div class="estado-mando" id="estado">Conectando...</div>
       `;
 
-      const inputNombre = document.getElementById("nombre");
-      let ultimoRegistroPresencia = "";
-      const anunciarPresencia = async () => {
-        const nom = inputNombre.value.trim();
-        localStorage.setItem(storageKey, nom);
-        if (!nom || nom === ultimoRegistroPresencia) return;
-        ultimoRegistroPresencia = nom;
-        try {
-          await set(ref(db, `salas/${sala}/jugadores/${encodeURIComponent(nom)}`), { nombre: nom, visto: serverTimestamp() });
-        } catch (_) {}
-      };
-      inputNombre.addEventListener("change", anunciarPresencia);
-      inputNombre.addEventListener("blur", anunciarPresencia);
-      if (apodoGuardado.trim()) anunciarPresencia();
-
       let estadoSala = { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 };
       let elegidoRonda = "";
+      const inputNombre = document.getElementById("nombre");
 
       const refrescarMando = () => {
         const nombre = (inputNombre.value || "Jugador").trim();
@@ -322,63 +328,62 @@
           document.getElementById("estado").textContent = "Sala de espera: espera a que el presentador inicie.";
           return;
         }
-
         if (estadoSala.fase === 1) {
           btnBuzz.disabled = true;
           const bloqueado = estadoSala.revelada || restante <= 0;
           optBtns.forEach(b => b.disabled = bloqueado);
-          if (estadoSala.revelada) {
-            const acerto = elegidoRonda === pregActual.correcta;
-            document.getElementById("estado").textContent = acerto ? "¡CORRECTO!" : `Correcta: ${pregActual.correcta}`;
-          } else {
-            document.getElementById("estado").textContent = elegidoRonda ? `Marcado (${restante} s)` : `Elige color (${restante} s)`;
-          }
+          document.getElementById("estado").textContent = estadoSala.revelada
+            ? (elegidoRonda === pregActual.correcta ? "¡CORRECTO!" : `Correcta: ${pregActual.correcta}`)
+            : (elegidoRonda ? `Marcado (${restante} s)` : `Elige color (${restante} s)`);
         } else {
           optBtns.forEach(b => b.disabled = true);
-          if (estadoSala.bloqueadoPor && estadoSala.bloqueadoPor !== nombre) {
-            btnBuzz.disabled = true;
-            document.getElementById("estado").textContent = `Turno de ${estadoSala.bloqueadoPor}`;
-          } else if (estadoSala.bloqueadoPor === nombre) {
-            btnBuzz.disabled = true;
-            document.getElementById("estado").textContent = "¡Has disparado tú!";
-          } else {
-            btnBuzz.disabled = estadoSala.resuelta;
-            document.getElementById("estado").textContent = estadoSala.resuelta ? "Ronda resuelta" : (estadoSala.fase === 3 ? "¡FINAL ×2!" : "¡PULSA BUZZ!");
-          }
+          btnBuzz.disabled = Boolean(estadoSala.bloqueadoPor || estadoSala.resuelta);
+          document.getElementById("estado").textContent = estadoSala.bloqueadoPor
+            ? (estadoSala.bloqueadoPor === nombre ? "¡Has disparado tú!" : `Turno de ${estadoSala.bloqueadoPor}`)
+            : (estadoSala.fase === 3 ? "¡FINAL ×2!" : "¡PULSA BUZZ!");
         }
       };
 
-      onValue(ref(db, `salas/${sala}/estado`), (snap) => {
-        const prevRonda = `${estadoSala.fase}-${estadoSala.ronda}`;
-        const raw = snap.val();
-        estadoSala = {
-          iniciada: Boolean(raw?.iniciada),
-          fase: raw?.fase || 1,
-          ronda: raw?.ronda || 0,
-          revelada: Boolean(raw?.revelada),
-          resuelta: Boolean(raw?.resuelta),
-          bloqueadoPor: raw?.bloqueadoPor || null,
-          finRondaMs: raw?.finRondaMs || 0
-        };
-        if (`${estadoSala.fase}-${estadoSala.ronda}` !== prevRonda) elegidoRonda = "";
-        refrescarMando();
-      }, (err) => mostrarErrorCarga(err.message));
-      setInterval(refrescarMando, 400);
+      const anunciarPresencia = async () => {
+        const nom = inputNombre.value.trim();
+        localStorage.setItem(storageKey, nom);
+        if (!nom || !(await cargarFirebase())) return;
+        await fbOps.set(fbOps.ref(db, `salas/${sala}/jugadores/${encodeURIComponent(nom)}`), { nombre: nom, visto: fbOps.serverTimestamp() }).catch(() => {});
+      };
+      inputNombre.addEventListener("change", anunciarPresencia);
+      inputNombre.addEventListener("blur", anunciarPresencia);
+      if (apodoGuardado.trim()) anunciarPresencia();
 
       const sendEvent = async (tipo, valor) => {
         habilitarAudio();
         const nombre = (inputNombre.value || "Jugador").trim() || "Jugador";
-        await anunciarPresencia();
         if (tipo === "respuesta") elegidoRonda = valor;
         if (tipo === "buzzer") sonar("buzz");
-        await push(ref(db, `salas/${sala}/eventos`), {
-          nombre, tipo, valor, fase: estadoSala.fase || 1, ronda: estadoSala.ronda || 0, t: serverTimestamp()
-        });
         refrescarMando();
+        if (!(await cargarFirebase())) return;
+        await anunciarPresencia();
+        await fbOps.push(fbOps.ref(db, `salas/${sala}/eventos`), {
+          nombre, tipo, valor, fase: estadoSala.fase || 1, ronda: estadoSala.ronda || 0, t: fbOps.serverTimestamp()
+        }).catch(() => {});
       };
 
       document.querySelectorAll("[data-opt]").forEach(btn => btn.onclick = () => sendEvent("respuesta", btn.dataset.opt));
       document.getElementById("buzzer").onclick = () => sendEvent("buzzer", "PULSADO");
+      setInterval(refrescarMando, 400);
+
+      if (await cargarFirebase()) {
+        fbOps.onValue(fbOps.ref(db, `salas/${sala}/estado`), (snap) => {
+          const prev = `${estadoSala.fase}-${estadoSala.ronda}`;
+          const raw = snap.val();
+          estadoSala = {
+            iniciada: Boolean(raw?.iniciada), fase: raw?.fase || 1, ronda: raw?.ronda || 0,
+            revelada: Boolean(raw?.revelada), resuelta: Boolean(raw?.resuelta),
+            bloqueadoPor: raw?.bloqueadoPor || null, finRondaMs: raw?.finRondaMs || 0
+          };
+          if (`${estadoSala.fase}-${estadoSala.ronda}` !== prev) elegidoRonda = "";
+          refrescarMando();
+        });
+      }
     } else {
       const urlMando = `${location.origin}${location.pathname}?rol=mando&sala=${sala}`;
       const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(urlMando)}`;
@@ -390,14 +395,14 @@
             <p style="margin:4px 0 0;font-size:16px;">Sala <code>${sala}</code> · Mando: <code>${urlMando}</code></p>
             <div class="row" style="margin-top:8px;">
               <button class="start-btn" id="btn-iniciar">▶ INICIAR PARTIDA</button>
-              <button class="secondary" id="btn-chiste">🎙️ Chiste de espera</button>
+              <button class="primary" id="btn-hablar-ya">🔊 Hablar ahora</button>
+              <button class="secondary" id="btn-chiste">🎙️ Chiste de gatillo</button>
               <span class="row hidden" id="grupo-fases">
                 <button class="primary" id="fase-1">Fase 1</button>
                 <button class="warn" id="fase-2">Fase 2</button>
                 <button class="rojo" id="fase-3">Final ×2</button>
                 <button class="secondary" id="btn-lobby">Sala de espera</button>
               </span>
-              <button class="secondary" id="btn-test-voz">🔊 Probar locutor</button>
               <button class="secondary" id="voz">Voz ES: ON</button>
               <button class="secondary" id="reset">Reiniciar</button>
             </div>
@@ -405,33 +410,37 @@
           </div>
           <div class="qr"><img src="${qrUrl}" alt="QR mando" /></div>
         </div>
-        <div class="slide" id="slide">Cargando diapositiva...</div>
+        <div class="slide" id="slide"></div>
         <ul class="ranking-compact" id="ranking"></ul>
       `;
 
       let vozActiva = true;
       let claveVozActual = "";
-      let vocesCargadas = [];
-      let vozElegidaNombre = "Voz española por defecto";
+      let vozElegidaNombre = "Voz natural del navegador";
       let indiceChiste = 0;
-      let ultimoConteoJugadoresLobby = -1;
+      let ultimoConteoLobby = -1;
 
-      const seleccionarVozMasculina = () => {
+      const seleccionarVozNatural = () => {
         if (!("speechSynthesis" in window)) return null;
-        vocesCargadas = window.speechSynthesis.getVoices() || [];
-        const candidatosEs = vocesCargadas.filter(v => /^es(-|_)?/i.test(v.lang));
-        const masculinas = candidatosEs.filter(v =>
-          /(jorge|enrique|diego|alonso|pablo|raúl|raul|carlos|mateo|alejandro|male|masculino|es-es-x-eef)/i.test(v.name)
-        );
-        const elegida = masculinas[0] || candidatosEs[0] || vocesCargadas[0] || null;
-        vozElegidaNombre = elegida ? `${elegida.name} (${elegida.lang})` : "Sintetizador del navegador";
+        const voces = window.speechSynthesis.getVoices() || [];
+        const es = voces.filter(v => /^es(-|_)?/i.test(v.lang));
+        const puntuar = (v) => {
+          let s = 0;
+          if (/es-ES/i.test(v.lang)) s += 30;
+          if (/natural|neural|online|enhanced|google/i.test(v.name)) s += 25;
+          if (/jorge|enrique|diego|alonso|pablo|raúl|raul|carlos|mateo|alejandro|male/i.test(v.name)) s += 20;
+          if (v.localService === false) s += 8;
+          return s;
+        };
+        const elegida = [...es].sort((a, b) => puntuar(b) - puntuar(a))[0] || voces[0] || null;
+        vozElegidaNombre = elegida ? `${elegida.name} (${elegida.lang})` : "Sintetizador del sistema";
         return elegida;
       };
 
-      seleccionarVozMasculina();
+      seleccionarVozNatural();
       if ("speechSynthesis" in window) {
         window.speechSynthesis.onvoiceschanged = () => {
-          seleccionarVozMasculina();
+          seleccionarVozNatural();
           const tag = document.getElementById("voz-tag");
           if (tag) tag.textContent = `Locutor: ${vozElegidaNombre}`;
         };
@@ -442,13 +451,13 @@
         if (!forzar && clave === claveVozActual) return;
         claveVozActual = clave;
         try {
-          window.speechSynthesis.cancel();
+          if (window.speechSynthesis.speaking && forzar) window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(texto);
-          const voz = seleccionarVozMasculina();
+          const voz = seleccionarVozNatural();
           if (voz) { u.voice = voz; u.lang = voz.lang; } else { u.lang = "es-ES"; }
-          const esMasculina = voz && /(jorge|enrique|diego|alonso|pablo|raúl|raul|carlos|mateo|alejandro|male|masculino)/i.test(voz.name);
-          u.rate = 1.0;
-          u.pitch = esMasculina ? 0.98 : 0.86;
+          const esNatural = voz && /natural|neural|online|enhanced|google/i.test(voz.name);
+          u.rate = esNatural ? 1.0 : 0.96;
+          u.pitch = esNatural ? 0.98 : 0.9;
           window.speechSynthesis.speak(u);
         } catch (_) {}
       };
@@ -461,7 +470,13 @@
       let autoAvanceTimer = null;
       let ultimoAutoReveladoClave = "";
 
-      const guardarEstado = (patch) => set(ref(db, `salas/${sala}/estado`), { ...estado, ...patch }).catch(() => {});
+      const guardarEstado = async (patch) => {
+        estado = { ...estado, ...patch };
+        render();
+        if (await cargarFirebase()) {
+          await fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
+        }
+      };
       const nuevoFinRonda = (segundos = DURACION_RONDA_S) => Date.now() + segundos * 1000;
 
       const programarAutoAvance = (fase, ronda) => {
@@ -483,17 +498,19 @@
         const grupoFases = document.getElementById("grupo-fases");
         const btnIniciar = document.getElementById("btn-iniciar");
         const btnChiste = document.getElementById("btn-chiste");
+        const btnHablar = document.getElementById("btn-hablar-ya");
 
         if (!estado.iniciada) {
           grupoFases.classList.add("hidden");
           btnIniciar.classList.remove("hidden");
           btnChiste.classList.remove("hidden");
+          btnHablar.classList.remove("hidden");
           ctrl.innerHTML = "";
           const conectadas = Array.from(new Set([
             ...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean),
             ...lista.map(e => e.nombre).filter(Boolean)
           ]));
-          const fraseActual = FRASES_ESPERA_COMICAS[indiceChiste % FRASES_ESPERA_COMICAS.length];
+          const fraseActual = CHISTES_GATILLO[indiceChiste % CHISTES_GATILLO.length];
 
           slide.innerHTML = `
             <div class="presentador-bar">
@@ -504,29 +521,29 @@
               </div>
             </div>
             <div>
-              <h2 style="font-size:36px;color:var(--oro);margin:0 0 8px;">SALA DE ESPERA (NO INICIADA)</h2>
+              <h2 style="font-size:36px;color:var(--oro);margin:0 0 8px;">SALA DE ESPERA · DEDO DE GATILLO</h2>
               <p style="font-size:20px;margin:0;color:var(--muted);">Jugadores conectados (${conectadas.length}):</p>
               <div class="lobby-players">
                 ${conectadas.length ? conectadas.map(n => `<span class="chip">🎮 ${n}</span>`).join("") : `<span class="chip">Esperando jugadores...</span>`}
               </div>
             </div>
-            <div style="font-size:18px;color:#7dd3fc;">Pulsa <strong>▶ INICIAR PARTIDA</strong> cuando estéis todos.</div>
+            <div style="font-size:18px;color:#7dd3fc;">Pulsa <strong>▶ INICIAR PARTIDA</strong> cuando estéis listos.</div>
           `;
 
-          if (conectadas.length !== ultimoConteoJugadoresLobby) {
-            const previo = ultimoConteoJugadoresLobby;
-            ultimoConteoJugadoresLobby = conectadas.length;
-            if (previo !== -1 && conectadas.length > previo) {
-              const ultimoJugador = conectadas[conectadas.length - 1];
-              hablar(`entrada-${conectadas.length}`, `¡Ojo, que acaba de entrar ${ultimoJugador}! Ya somos ${conectadas.length} en el plató.`, true);
+          if (conectadas.length !== ultimoConteoLobby) {
+            const prev = ultimoConteoLobby;
+            ultimoConteoLobby = conectadas.length;
+            if (prev !== -1 && conectadas.length > prev) {
+              hablar(`entrada-${conectadas.length}`, `¡Ojo, que acaba de entrar ${conectadas[conectadas.length - 1]}! Ya somos ${conectadas.length} con el dedo en el gatillo.`, true);
             } else {
-              hablar(`lobby-${indiceChiste}`, `Bienvenidos a Dedo de Gatillo. ${fraseActual}`);
+              hablar(`lobby-${indiceChiste}`, fraseActual);
             }
           }
         } else {
           grupoFases.classList.remove("hidden");
           btnIniciar.classList.add("hidden");
           btnChiste.classList.add("hidden");
+          btnHablar.classList.add("hidden");
           const fase = estado.fase || 1;
           const ronda = estado.ronda || 0;
           const mult = fase === 3 ? 2 : 1;
@@ -560,27 +577,22 @@
               const reveladasF1 = { ...(estado.reveladasF1 || {}), [ronda]: true };
               sonar("ok");
               guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
-              hablar(`rev-1-${ronda}`, `La respuesta correcta es ${p.opciones[p.correcta]}.`, true);
+              hablar(`rev-1-${ronda}`, `La correcta es ${p.opciones[p.correcta]}.`, true);
               programarAutoAvance(fase, ronda);
             };
             document.getElementById("btn-mas10").onclick = () => {
               clearTimeout(autoAvanceTimer);
-              const base = Math.max(Date.now(), estado.finRondaMs || Date.now());
-              guardarEstado({ finRondaMs: base + 10000, revelada: false, resuelta: false });
+              guardarEstado({ finRondaMs: Math.max(Date.now(), estado.finRondaMs || Date.now()) + 10000, revelada: false, resuelta: false });
             };
 
-            const locutorMsg = estado.revelada
-              ? `¡Correcta: ${p.opciones[p.correcta]}! Siguiente diapositiva en ${SEGUNDOS_AVANCE_AUTO} s...`
-              : `Presentador: «¡Tenéis 30 segundos para elegir color!»`;
-
             slide.innerHTML = `
-              <div class="presentador-bar"><span class="avatar">${estado.revelada ? "🎉" : "🎙️"}</span><span>${locutorMsg}</span></div>
+              <div class="presentador-bar"><span class="avatar">${estado.revelada ? "🎉" : "🎙️"}</span><span>${estado.revelada ? `¡Correcta: ${p.opciones[p.correcta]}!` : `¡Diez segundos para disparar color!`}</span></div>
               <div>
-                <div class="slide-meta">DIAPOSITIVA ${ronda + 1}/${PREGUNTAS_COLORES.length} · FASE 1 COLORES</div>
+                <div class="slide-meta">DIAPOSITIVA ${ronda + 1}/${PREGUNTAS_COLORES.length} · FASE 1 (${DURACION_RONDA_S} s)</div>
                 <div class="pregunta-texto">${p.texto}</div>
                 <div class="timer-wrap">
-                  <div class="timer-head"><span>Reloj</span><span class="timer-num ${restante <= 5 && !estado.revelada ? "urgente" : ""}" id="timer-num">${restante} s</span></div>
-                  <div class="bar-bg"><div class="bar-fill ${restante <= 5 && !estado.revelada ? "urgente" : ""}" id="bar-fill" style="width:${(restante / DURACION_RONDA_S) * 100}%"></div></div>
+                  <div class="timer-head"><span>Reloj</span><span class="timer-num ${restante <= 4 && !estado.revelada ? "urgente" : ""}" id="timer-num">${restante} s</span></div>
+                  <div class="bar-bg"><div class="bar-fill ${restante <= 4 && !estado.revelada ? "urgente" : ""}" id="bar-fill" style="width:${(restante / DURACION_RONDA_S) * 100}%"></div></div>
                 </div>
               </div>
               <div class="opts">
@@ -591,11 +603,8 @@
                 }).join("")}
               </div>
             `;
-            if (estado.revelada) {
-              hablar(`rev-1-${ronda}`, `Respuesta correcta: ${p.opciones[p.correcta]}`);
-            } else {
-              hablar(`preg-1-${ronda}`, p.texto);
-            }
+            if (estado.revelada) hablar(`rev-1-${ronda}`, `Correcta: ${p.opciones[p.correcta]}`);
+            else hablar(`preg-1-${ronda}`, p.texto);
           } else {
             const texto = PREGUNTAS_BUZZER[ronda % PREGUNTAS_BUZZER.length];
             ctrl.innerHTML = `
@@ -631,12 +640,8 @@
           }
         }
 
-        const jugadores = new Set([
-          ...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean),
-          ...lista.map(e => e.nombre || "Jugador")
-        ]);
-        const puntos = {};
-        const racha = {};
+        const jugadores = new Set([...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean), ...lista.map(e => e.nombre || "Jugador")]);
+        const puntos = {}, racha = {};
         for (const j of jugadores) { puntos[j] = 0; racha[j] = 0; }
         const reveladasF1 = estado.reveladasF1 || {};
         for (const r of Object.keys(reveladasF1).map(Number).sort((a, b) => a - b)) {
@@ -646,15 +651,10 @@
           for (const ev of lista) if (ev.fase === 1 && ev.ronda === r && ev.tipo === "respuesta") ultima[ev.nombre || "Jugador"] = ev.valor;
           for (const j of jugadores) {
             if (!ultima[j]) continue;
-            if (ultima[j] === preg.correcta) {
-              puntos[j] += 100; racha[j] += 1;
-              if (racha[j] % 3 === 0) puntos[j] += 50;
-            } else racha[j] = 0;
+            if (ultima[j] === preg.correcta) { puntos[j] += 100; racha[j] += 1; if (racha[j] % 3 === 0) puntos[j] += 50; } else racha[j] = 0;
           }
         }
-        for (const aj of Object.values(estado.ajustes || {})) {
-          if (aj?.jugador) puntos[aj.jugador] = (puntos[aj.jugador] || 0) + Number(aj.puntos || 0);
-        }
+        for (const aj of Object.values(estado.ajustes || {})) if (aj?.jugador) puntos[aj.jugador] = (puntos[aj.jugador] || 0) + Number(aj.puntos || 0);
         const medallas = ["🥇", "🥈", "🥉"];
         const ordenados = Object.entries(puntos).sort((a, b) => b[1] - a[1]);
         document.getElementById("ranking").innerHTML = ordenados.length
@@ -662,16 +662,16 @@
           : `<li>Sin jugadores aún · <strong>0</strong></li>`;
       };
 
-      // Pintado inmediato de la sala de espera antes de depender de Firebase
       render();
+      hablar("inicio-sala", CHISTES_GATILLO[0]);
 
       setInterval(() => {
         if (!estado.iniciada && audioHabilitado) {
-          indiceChiste = (indiceChiste + 1) % FRASES_ESPERA_COMICAS.length;
+          indiceChiste = (indiceChiste + 1) % CHISTES_GATILLO.length;
           render();
-          hablar(`chiste-auto-${indiceChiste}`, FRASES_ESPERA_COMICAS[indiceChiste], true);
+          hablar(`chiste-auto-${indiceChiste}`, CHISTES_GATILLO[indiceChiste], true);
         }
-      }, 14000);
+      }, 15000);
 
       setInterval(() => {
         if (!estado.iniciada || (estado.fase || 1) !== 1 || estado.revelada) return;
@@ -681,13 +681,10 @@
         if (numEl && barEl) {
           numEl.textContent = `${restante} s`;
           barEl.style.width = `${(restante / DURACION_RONDA_S) * 100}%`;
-          const urgente = restante > 0 && restante <= 5;
+          const urgente = restante > 0 && restante <= 4;
           numEl.classList.toggle("urgente", urgente);
           barEl.classList.toggle("urgente", urgente);
-          if (urgente && restante !== ultimoUltimoSegTick) {
-            ultimoUltimoSegTick = restante;
-            sonar("tick");
-          }
+          if (urgente && restante !== ultimoUltimoSegTick) { ultimoUltimoSegTick = restante; sonar("tick"); }
         }
         if (restante <= 0 && !estado.resuelta) {
           const ronda = estado.ronda || 0;
@@ -698,41 +695,33 @@
           hablar(`auto-rev-1-${ronda}`, `¡Tiempo! La correcta era ${p.opciones[p.correcta]}.`, true);
           programarAutoAvance(1, ronda);
         }
-      }, 400);
+      }, 350);
 
+      document.getElementById("btn-hablar-ya").onclick = () => {
+        habilitarAudio();
+        seleccionarVozNatural();
+        sonar("start");
+        hablar(`saludo-${Date.now()}`, CHISTES_GATILLO[indiceChiste % CHISTES_GATILLO.length], true);
+      };
       document.getElementById("btn-chiste").onclick = () => {
         habilitarAudio();
-        indiceChiste = (indiceChiste + 1) % FRASES_ESPERA_COMICAS.length;
+        indiceChiste = (indiceChiste + 1) % CHISTES_GATILLO.length;
         render();
-        hablar(`chiste-btn-${indiceChiste}-${Date.now()}`, FRASES_ESPERA_COMICAS[indiceChiste], true);
+        hablar(`chiste-${indiceChiste}-${Date.now()}`, CHISTES_GATILLO[indiceChiste], true);
       };
-
       document.getElementById("btn-iniciar").onclick = async () => {
         habilitarAudio();
-        seleccionarVozMasculina();
+        seleccionarVozNatural();
         sonar("start");
         clearTimeout(autoAvanceTimer);
         bloqueoProcesadoClave = ""; claveVozActual = ""; ultimoAutoReveladoClave = "";
-        const nuevoEstado = {
+        await guardarEstado({
           iniciada: true, fase: 1, ronda: 0, revelada: false, resuelta: false,
           bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: nuevoFinRonda()
-        };
-        estado = nuevoEstado;
-        render();
-        await set(ref(db, `salas/${sala}/estado`), nuevoEstado).catch(() => {});
-        hablar("inicio-1-0", `¡Ya es oficial, se cierra el bar y arranca Dedo de Gatillo! Primera pregunta: ${PREGUNTAS_COLORES[0].texto}`, true);
+        });
+        hablar("arranque-1-0", `¡Arranca Dedo de Gatillo! Diez segundos para la primera: ${PREGUNTAS_COLORES[0].texto}`, true);
       };
-      document.getElementById("btn-lobby").onclick = () => {
-        clearTimeout(autoAvanceTimer);
-        ultimoConteoJugadoresLobby = -1;
-        guardarEstado({ iniciada: false, bloqueadoPor: null });
-      };
-      document.getElementById("btn-test-voz").onclick = () => {
-        habilitarAudio();
-        seleccionarVozMasculina();
-        sonar("start");
-        hablar(`test-${Date.now()}`, "Hola, soy tu locutor. Prometo no hacer trampas con el marcador.", true);
-      };
+      document.getElementById("btn-lobby").onclick = () => { clearTimeout(autoAvanceTimer); ultimoConteoLobby = -1; guardarEstado({ iniciada: false, bloqueadoPor: null }); };
       document.getElementById("fase-1").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() }); };
       document.getElementById("fase-2").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 2, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 }); };
       document.getElementById("fase-3").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 3, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 }); };
@@ -744,33 +733,26 @@
       };
       document.getElementById("reset").onclick = async () => {
         clearTimeout(autoAvanceTimer);
-        bloqueoProcesadoClave = ""; claveVozActual = ""; ultimoAutoReveladoClave = ""; ultimoConteoJugadoresLobby = -1;
-        await remove(ref(db, `salas/${sala}/eventos`)).catch(() => {});
-        const estadoLimpio = { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 };
-        estado = estadoLimpio;
-        render();
-        await set(ref(db, `salas/${sala}/estado`), estadoLimpio).catch(() => {});
+        bloqueoProcesadoClave = ""; claveVozActual = ""; ultimoAutoReveladoClave = ""; ultimoConteoLobby = -1;
+        if (await cargarFirebase()) await fbOps.remove(fbOps.ref(db, `salas/${sala}/eventos`)).catch(() => {});
+        await guardarEstado({ iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 });
       };
 
-      onValue(ref(db, `salas/${sala}/jugadores`), (snap) => { jugadoresSala = snap.val() || {}; render(); }, () => {});
-      onValue(ref(db, `salas/${sala}/estado`), (snap) => {
-        const raw = snap.val();
-        estado = {
-          iniciada: Boolean(raw?.iniciada),
-          fase: raw?.fase || 1,
-          ronda: raw?.ronda || 0,
-          revelada: Boolean(raw?.revelada),
-          resuelta: Boolean(raw?.resuelta),
-          bloqueadoPor: raw?.bloqueadoPor || null,
-          ajustes: raw?.ajustes || {},
-          reveladasF1: raw?.reveladasF1 || {},
-          finRondaMs: raw?.finRondaMs || 0
-        };
-        render();
-      }, (err) => mostrarErrorCarga(err.message));
-      onValue(ref(db, `salas/${sala}/eventos`), (snap) => { eventos = snap.val() || {}; render(); }, () => {});
-
-      set(ref(db, `salas/${sala}/meta`), { creada: serverTimestamp() }).catch(() => {});
+      if (await cargarFirebase()) {
+        fbOps.onValue(fbOps.ref(db, `salas/${sala}/jugadores`), (snap) => { jugadoresSala = snap.val() || {}; render(); });
+        fbOps.onValue(fbOps.ref(db, `salas/${sala}/estado`), (snap) => {
+          const raw = snap.val();
+          estado = {
+            iniciada: Boolean(raw?.iniciada), fase: raw?.fase || 1, ronda: raw?.ronda || 0,
+            revelada: Boolean(raw?.revelada), resuelta: Boolean(raw?.resuelta),
+            bloqueadoPor: raw?.bloqueadoPor || null, ajustes: raw?.ajustes || {},
+            reveladasF1: raw?.reveladasF1 || {}, finRondaMs: raw?.finRondaMs || 0
+          };
+          render();
+        });
+        fbOps.onValue(fbOps.ref(db, `salas/${sala}/eventos`), (snap) => { eventos = snap.val() || {}; render(); });
+        fbOps.set(fbOps.ref(db, `salas/${sala}/meta`), { creada: fbOps.serverTimestamp() }).catch(() => {});
+      }
     }
   </script>
 </body>
