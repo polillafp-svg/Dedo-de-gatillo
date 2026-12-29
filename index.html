@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Dedo de Gatillo — Plató</title>
+  <title>Dedo de Gatillo — Plató v3.0</title>
   <style>
     :root {
       --bg: #070b19;
@@ -68,6 +68,8 @@
       box-shadow: 0 14px 0 #5c1111, 0 22px 36px rgba(239, 68, 68, 0.48);
     }
     .buzz-round:active:not(:disabled) { transform: translateY(10px); box-shadow: 0 4px 0 #5c1111; }
+    .buzz-round.listo { animation: pulsoBuzz 0.85s infinite alternate; }
+    @keyframes pulsoBuzz { from { transform: scale(1); } to { transform: scale(1.06); } }
 
     button { padding: 12px 18px; border: 0; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; margin: 3px; }
     button:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.35); }
@@ -79,7 +81,7 @@
     .primary { background: #0284c7; color: #fff; }
     .ok { background: #15803d; color: #fff; }
     .warn { background: #d97706; color: #fff; }
-    .start-btn { background: linear-gradient(180deg, #facc15, #eab308); color: #090d16; font-size: 21px; padding: 16px 30px; box-shadow: 0 6px 0 #854d0e; }
+    .start-btn { background: linear-gradient(180deg, #facc15, #eab308); color: #090d16; font-size: 20px; padding: 14px 26px; box-shadow: 0 6px 0 #854d0e; }
 
     .tv-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 2px solid rgba(255,255,255,0.12); padding-bottom: 12px; }
     .logo-title { margin: 0; font-size: clamp(28px, 4vw, 42px); font-weight: 900; text-transform: uppercase; color: var(--oro); text-shadow: 0 4px 0 #78350f; }
@@ -105,10 +107,10 @@
     .avatar { font-size: 36px; line-height: 1; }
     .voz-tag { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .slide-meta { font-size: 18px; font-weight: 800; color: #7dd3fc; margin-top: 10px; }
-    .pregunta-texto { margin: 10px 0 14px; font-size: clamp(26px, 3.8vw, 44px); line-height: 1.15; font-weight: 900; color: #fff; }
+    .pregunta-texto { margin: 10px 0 14px; font-size: clamp(25px, 3.6vw, 42px); line-height: 1.15; font-weight: 900; color: #fff; }
     .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .opt {
-      padding: 20px; border-radius: 16px; font-size: clamp(20px, 2.5vw, 28px); font-weight: 900;
+      padding: 20px; border-radius: 16px; font-size: clamp(20px, 2.4vw, 27px); font-weight: 900;
       border: 3px solid rgba(255, 255, 255, 0.18); transition: all 0.2s ease;
     }
     .opt.atenuada { opacity: 0.32; }
@@ -118,6 +120,10 @@
       animation: pulso 0.6s infinite alternate;
     }
     @keyframes pulso { from { transform: scale(1); } to { transform: scale(1.03); } }
+
+    .buzz-banner { padding: 12px 18px; border-radius: 16px; font-size: 23px; font-weight: 900; text-align: center; margin: 6px 0 12px; }
+    .buzz-banner.abierto { background: rgba(239, 68, 68, 0.22); border: 3px solid #f87171; color: #fecaca; }
+    .buzz-banner.turno { background: rgba(250, 204, 21, 0.22); border: 3px solid var(--oro); color: var(--oro); }
 
     .timer-wrap { margin: 10px 0 14px; }
     .timer-head { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
@@ -131,11 +137,15 @@
     .chip { background: #172554; border: 2px solid #38bdf8; padding: 10px 16px; border-radius: 999px; font-size: 20px; font-weight: 800; }
 
     .ranking-compact { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 8px 0 0; }
-    .ranking-compact li {
-      background: #0b132b; border: 1px solid rgba(255,255,255,0.16);
-      padding: 10px 16px; border-radius: 12px; font-size: 19px; font-weight: 800;
-    }
+    .ranking-compact li { background: #0b132b; border: 1px solid rgba(255,255,255,0.16); padding: 10px 16px; border-radius: 12px; font-size: 19px; font-weight: 800; }
     .ranking-compact li:first-child { border-color: var(--oro); color: var(--oro); }
+
+    .overlay-voz {
+      position: fixed; inset: 0; background: rgba(7, 11, 25, 0.92); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+    }
+    .overlay-voz h2 { font-size: clamp(32px, 5vw, 52px); color: var(--oro); margin: 0 0 12px; text-transform: uppercase; }
+    .overlay-voz p { font-size: 20px; color: var(--muted); max-width: 600px; margin: 0 0 24px; }
 
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .estado-mando { text-align: center; font-size: 19px; font-weight: 800; color: var(--oro); min-height: 28px; margin-top: 10px; }
@@ -147,19 +157,6 @@
   <div class="card" id="app">Preparando plató...</div>
 
   <script>
-    (async () => {
-      try {
-        if ("serviceWorker" in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.unregister()));
-        }
-        if ("caches" in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-      } catch (_) {}
-    })();
-
     const mostrarErrorCarga = (msg) => {
       const el = document.getElementById("app");
       if (!el) return;
@@ -180,16 +177,19 @@
     const sala = (params.get("sala") || Math.random().toString(36).slice(2, 6).toUpperCase()).toUpperCase();
 
     const DURACION_RONDA_S = 10;
+    const PREGUNTAS_F1 = 10;
+    const PREGUNTAS_F2 = 10;
     const SEGUNDOS_AVANCE_AUTO = 4;
 
     const CHISTES_GATILLO = [
       "Bienvenidos a Dedo de Gatillo. Aquí el gatillo no dispara balas, pero sí deja mudos a los que dudan.",
       "Bienvenidos a Dedo de Gatillo: el único concurso donde el sofá es el plató y el dedo más rápido manda.",
-      "Arrancamos motores en Dedo de Gatillo. Avisad al cuñado: hoy no vale decir «yo la sabía» después de ver el color.",
+      "Arrancamos motores en Dedo de Gatillo. Avisad al cuñado: hoy no vale decir yo la sabía después de ver el color.",
       "Sala de espera de Dedo de Gatillo. Id afinando reflejos, que el botón rojo huele el miedo a kilómetros."
     ];
 
-    const PREGUNTAS_COLORES = [
+    // Banco unificado de 100 preguntas tipo test (sirven para cualquier fase)
+    const BANCO_100 = [
       { texto: "¿Qué planeta está más cerca del Sol?", opciones: { ROJO: "Venus", AZUL: "Mercurio", VERDE: "Marte", AMARILLO: "Júpiter" }, correcta: "AZUL" },
       { texto: "¿En qué ciudad española está la Mezquita-Catedral?", opciones: { ROJO: "Sevilla", AZUL: "Granada", VERDE: "Córdoba", AMARILLO: "Toledo" }, correcta: "VERDE" },
       { texto: "¿Cuánto es 9 × 8?", opciones: { ROJO: "72", AZUL: "64", VERDE: "81", AMARILLO: "68" }, correcta: "ROJO" },
@@ -197,23 +197,119 @@
       { texto: "¿Quién pintó Las Meninas?", opciones: { ROJO: "Goya", AZUL: "Velázquez", VERDE: "Murillo", AMARILLO: "Dalí" }, correcta: "AZUL" },
       { texto: "¿Cuál es el río más largo de la península ibérica?", opciones: { ROJO: "Ebro", AZUL: "Guadalquivir", VERDE: "Tajo", AMARILLO: "Duero" }, correcta: "VERDE" },
       { texto: "¿En qué año llegó el ser humano a la Luna?", opciones: { ROJO: "1969", AZUL: "1965", VERDE: "1972", AMARILLO: "1959" }, correcta: "ROJO" },
-      { texto: "¿Qué instrumento musical tiene 88 teclas en su versión estándar?", opciones: { ROJO: "Órgano", AZUL: "Clave", VERDE: "Acordeón", AMARILLO: "Piano" }, correcta: "AMARILLO" },
+      { texto: "¿Qué instrumento musical tiene 88 teclas?", opciones: { ROJO: "Órgano", AZUL: "Clave", VERDE: "Acordeón", AMARILLO: "Piano" }, correcta: "AMARILLO" },
       { texto: "¿Qué país ganó el Mundial de fútbol de 2010?", opciones: { ROJO: "Países Bajos", AZUL: "España", VERDE: "Alemania", AMARILLO: "Brasil" }, correcta: "AZUL" },
-      { texto: "¿Cuál es el océano más grande del planeta?", opciones: { ROJO: "Atlántico", AZUL: "Índico", VERDE: "Pacífico", AMARILLO: "Ártico" }, correcta: "VERDE" }
+      { texto: "¿Cuál es el océano más grande del planeta?", opciones: { ROJO: "Atlántico", AZUL: "Índico", VERDE: "Pacífico", AMARILLO: "Ártico" }, correcta: "VERDE" },
+      { texto: "¿Cuántos lados tiene un hexágono?", opciones: { ROJO: "6", AZUL: "5", VERDE: "8", AMARILLO: "7" }, correcta: "ROJO" },
+      { texto: "¿En qué continente está Egipto?", opciones: { ROJO: "Asia", AZUL: "Europa", VERDE: "África", AMARILLO: "Oceanía" }, correcta: "VERDE" },
+      { texto: "¿Qué elemento químico tiene el símbolo O?", opciones: { ROJO: "Oro", AZUL: "Osmio", VERDE: "Oganesón", AMARILLO: "Oxígeno" }, correcta: "AMARILLO" },
+      { texto: "¿Quién escribió Don Quijote de la Mancha?", opciones: { ROJO: "Lope de Vega", AZUL: "Cervantes", VERDE: "Quevedo", AMARILLO: "Calderón" }, correcta: "AZUL" },
+      { texto: "¿Cuál es la capital de Japón?", opciones: { ROJO: "Kioto", AZUL: "Osaka", VERDE: "Tokio", AMARILLO: "Seúl" }, correcta: "VERDE" },
+      { texto: "¿Cuánto es 12 × 12?", opciones: { ROJO: "144", AZUL: "124", VERDE: "132", AMARILLO: "148" }, correcta: "ROJO" },
+      { texto: "¿Qué idioma tiene más hablantes nativos?", opciones: { ROJO: "Inglés", AZUL: "Español", VERDE: "Hindi", AMARILLO: "Chino mandarín" }, correcta: "AMARILLO" },
+      { texto: "¿Qué metal es líquido a temperatura ambiente?", opciones: { ROJO: "Galio", AZUL: "Mercurio", VERDE: "Plomo", AMARILLO: "Estaño" }, correcta: "AZUL" },
+      { texto: "¿En qué país está la Torre Eiffel?", opciones: { ROJO: "Italia", AZUL: "Bélgica", VERDE: "Francia", AMARILLO: "Suiza" }, correcta: "VERDE" },
+      { texto: "¿Cuántos huesos tiene un adulto humano?", opciones: { ROJO: "206", AZUL: "186", VERDE: "256", AMARILLO: "156" }, correcta: "ROJO" },
+      { texto: "¿Qué planeta tiene los anillos más visibles?", opciones: { ROJO: "Urano", AZUL: "Neptuno", VERDE: "Júpiter", AMARILLO: "Saturno" }, correcta: "AMARILLO" },
+      { texto: "¿Cuál es la moneda de Reino Unido?", opciones: { ROJO: "Euro", AZUL: "Libra esterlina", VERDE: "Franco", AMARILLO: "Corona" }, correcta: "AZUL" },
+      { texto: "¿En qué mar desemboca el río Nilo?", opciones: { ROJO: "Mar Rojo", AZUL: "Mar Caspio", VERDE: "Mediterráneo", AMARILLO: "Mar Negro" }, correcta: "VERDE" },
+      { texto: "¿Cuánto es la raíz cuadrada de 81?", opciones: { ROJO: "9", AZUL: "7", VERDE: "8", AMARILLO: "11" }, correcta: "ROJO" },
+      { texto: "Completa el refrán: «A quien madruga...»", opciones: { ROJO: "Dios le ayuda", AZUL: "más duerme", VERDE: "no desayuna", AMARILLO: "pierde el tren" }, correcta: "ROJO" },
+      { texto: "¿Qué metal tiene el símbolo químico Au?", opciones: { ROJO: "Plata", AZUL: "Oro", VERDE: "Aluminio", AMARILLO: "Cobre" }, correcta: "AZUL" },
+      { texto: "¿Cuál es la capital de Portugal?", opciones: { ROJO: "Oporto", AZUL: "Faro", VERDE: "Lisboa", AMARILLO: "Coímbra" }, correcta: "VERDE" },
+      { texto: "¿En qué deporte se usan «ace» y «deuce»?", opciones: { ROJO: "Golf", AZUL: "Remo", VERDE: "Bádminton", AMARILLO: "Tenis" }, correcta: "AMARILLO" },
+      { texto: "¿Cuántos minutos tiene un día entero?", opciones: { ROJO: "1200", AZUL: "1440", VERDE: "1080", AMARILLO: "1600" }, correcta: "AZUL" },
+      { texto: "¿Cuántos segundos tiene un cuarto de hora?", opciones: { ROJO: "600", AZUL: "450", VERDE: "900", AMARILLO: "300" }, correcta: "VERDE" },
+      { texto: "¿Qué órgano bombea la sangre?", opciones: { ROJO: "El corazón", AZUL: "El hígado", VERDE: "El bazo", AMARILLO: "El estómago" }, correcta: "ROJO" },
+      { texto: "¿En qué ciudad nació Pablo Picasso?", opciones: { ROJO: "Madrid", AZUL: "Barcelona", VERDE: "Bilbao", AMARILLO: "Málaga" }, correcta: "AMARILLO" },
+      { texto: "¿Cuántos colores tiene el arcoíris tradicional?", opciones: { ROJO: "5", AZUL: "7", VERDE: "6", AMARILLO: "8" }, correcta: "AZUL" },
+      { texto: "¿Qué gas necesitan las plantas para la fotosíntesis?", opciones: { ROJO: "Helio", AZUL: "Argón", VERDE: "CO₂", AMARILLO: "Neón" }, correcta: "VERDE" },
+      { texto: "¿Cuál es el país más grande del mundo?", opciones: { ROJO: "Rusia", AZUL: "Canadá", VERDE: "China", AMARILLO: "Brasil" }, correcta: "ROJO" },
+      { texto: "¿Qué nota musical va después de «sol»?", opciones: { ROJO: "Fa", AZUL: "Re", VERDE: "Mi", AMARILLO: "La" }, correcta: "AMARILLO" },
+      { texto: "¿Cuál es la capital de Italia?", opciones: { ROJO: "Milán", AZUL: "Roma", VERDE: "Nápoles", AMARILLO: "Turín" }, correcta: "AZUL" },
+      { texto: "¿Cuál es la capital de Alemania?", opciones: { ROJO: "Múnich", AZUL: "Hamburgo", VERDE: "Berlín", AMARILLO: "Colonia" }, correcta: "VERDE" },
+      { texto: "¿Cuál es el animal terrestre más rápido?", opciones: { ROJO: "Guepardo", AZUL: "León", VERDE: "Antílope", AMARILLO: "Caballo" }, correcta: "ROJO" },
+      { texto: "¿Cuántas provincias tiene España?", opciones: { ROJO: "48", AZUL: "52", VERDE: "45", AMARILLO: "50" }, correcta: "AMARILLO" },
+      { texto: "¿Qué planeta es conocido como el planeta rojo?", opciones: { ROJO: "Venus", AZUL: "Marte", VERDE: "Mercurio", AMARILLO: "Saturno" }, correcta: "AZUL" },
+      { texto: "¿En qué año empezó la Segunda Guerra Mundial?", opciones: { ROJO: "1941", AZUL: "1936", VERDE: "1939", AMARILLO: "1945" }, correcta: "VERDE" },
+      { texto: "¿Cuál es el metal más abundante en la corteza terrestre?", opciones: { ROJO: "Aluminio", AZUL: "Hierro", VERDE: "Cobre", AMARILLO: "Plata" }, correcta: "ROJO" },
+      { texto: "¿Qué ciudad es famosa por su Sagrada Familia?", opciones: { ROJO: "Valencia", AZUL: "Bilbao", VERDE: "Málaga", AMARILLO: "Barcelona" }, correcta: "AMARILLO" },
+      { texto: "¿Cuántos jugadores hay por equipo en baloncesto en pista?", opciones: { ROJO: "6", AZUL: "5", VERDE: "7", AMARILLO: "4" }, correcta: "AZUL" },
+      { texto: "¿Qué montaña es la más alta del mundo?", opciones: { ROJO: "K2", AZUL: "Aconcagua", VERDE: "Everest", AMARILLO: "Kilimanjaro" }, correcta: "VERDE" },
+      { texto: "¿Cuál es el símbolo químico de la plata?", opciones: { ROJO: "Ag", AZUL: "Pt", VERDE: "Pb", AMARILLO: "Sn" }, correcta: "ROJO" },
+      { texto: "¿Quién pintó La noche estrellada?", opciones: { ROJO: "Monet", AZUL: "Picasso", VERDE: "Miró", AMARILLO: "Van Gogh" }, correcta: "AMARILLO" },
+      { texto: "¿Cuál es la capital de Argentina?", opciones: { ROJO: "Córdoba", AZUL: "Buenos Aires", VERDE: "Rosario", AMARILLO: "Mendoza" }, correcta: "AZUL" },
+      { texto: "¿En qué país nació el flamenco?", opciones: { ROJO: "Portugal", AZUL: "México", VERDE: "España", AMARILLO: "Argentina" }, correcta: "VERDE" },
+      { texto: "¿Cuántos días tiene un año bisiesto?", opciones: { ROJO: "366", AZUL: "365", VERDE: "364", AMARILLO: "367" }, correcta: "ROJO" },
+      { texto: "¿Qué vitamina se obtiene principalmente del sol?", opciones: { ROJO: "Vitamina C", AZUL: "Vitamina A", VERDE: "Vitamina K", AMARILLO: "Vitamina D" }, correcta: "AMARILLO" },
+      { texto: "¿Qué instrumento mide la presión atmosférica?", opciones: { ROJO: "Termómetro", AZUL: "Barómetro", VERDE: "Higrómetro", AMARILLO: "Voltímetro" }, correcta: "AZUL" },
+      { texto: "¿Cuál es el país con más habitantes (aprox.) en la actualidad?", opciones: { ROJO: "EE. UU.", AZUL: "Indonesia", VERDE: "India", AMARILLO: "Brasil" }, correcta: "VERDE" },
+      { texto: "¿Cuál es la capital de Canadá?", opciones: { ROJO: "Ottawa", AZUL: "Toronto", VERDE: "Vancouver", AMARILLO: "Montreal" }, correcta: "ROJO" },
+      { texto: "¿Qué bebida se elabora a partir de la cebada malteada?", opciones: { ROJO: "Sidra", AZUL: "Vino", VERDE: "Ginebra", AMARILLO: "Cerveza" }, correcta: "AMARILLO" },
+      { texto: "¿Cuántos minutos dura un partido de fútbol reglamentario?", opciones: { ROJO: "80", AZUL: "90", VERDE: "100", AMARILLO: "60" }, correcta: "AZUL" },
+      { texto: "¿Cuál es el lago más grande de España?", opciones: { ROJO: "Bañolas", AZUL: "Gallocanta", VERDE: "Sanabria", AMARILLO: "Albufera" }, correcta: "VERDE" },
+      { texto: "¿Qué color sale al mezclar azul y amarillo?", opciones: { ROJO: "Verde", AZUL: "Morado", VERDE: "Naranja", AMARILLO: "Marrón" }, correcta: "ROJO" },
+      { texto: "¿Cuántos corazones tiene un pulpo?", opciones: { ROJO: "1", AZUL: "2", VERDE: "4", AMARILLO: "3" }, correcta: "AMARILLO" },
+      { texto: "¿Cuál es el símbolo químico del hierro?", opciones: { ROJO: "Hi", AZUL: "Fe", VERDE: "Ir", AMARILLO: "He" }, correcta: "AZUL" },
+      { texto: "¿Qué ciudad española acoge la Alhambra?", opciones: { ROJO: "Córdoba", AZUL: "Cádiz", VERDE: "Granada", AMARILLO: "Jaén" }, correcta: "VERDE" },
+      { texto: "¿Quién descubrió la penicilina?", opciones: { ROJO: "Fleming", AZUL: "Pasteur", VERDE: "Koch", AMARILLO: "Darwin" }, correcta: "ROJO" },
+      { texto: "¿En qué estación del año caen más hojas?", opciones: { ROJO: "Primavera", AZUL: "Verano", VERDE: "Invierno", AMARILLO: "Otoño" }, correcta: "AMARILLO" },
+      { texto: "¿Cuál es la capital de Grecia?", opciones: { ROJO: "Esparta", AZUL: "Atenas", VERDE: "Tesalónica", AMARILLO: "Corinto" }, correcta: "AZUL" },
+      { texto: "¿Cuántos milímetros tiene un centímetro?", opciones: { ROJO: "100", AZUL: "5", VERDE: "10", AMARILLO: "1000" }, correcta: "VERDE" },
+      { texto: "¿Qué ave no puede volar pero nada muy bien?", opciones: { ROJO: "Pingüino", AZUL: "Águila", VERDE: "Cigüeña", AMARILLO: "Gaviota" }, correcta: "ROJO" },
+      { texto: "¿Qué nombre recibe el polígono de cinco lados?", opciones: { ROJO: "Cuadrado", AZUL: "Hexágono", VERDE: "Octógono", AMARILLO: "Pentágono" }, correcta: "AMARILLO" },
+      { texto: "¿Cuál es la capital de Australia?", opciones: { ROJO: "Sídney", AZUL: "Canberra", VERDE: "Melbourne", AMARILLO: "Perth" }, correcta: "AZUL" },
+      { texto: "¿Cuántas cuerdas tiene una guitarra española clásica?", opciones: { ROJO: "4", AZUL: "5", VERDE: "6", AMARILLO: "7" }, correcta: "VERDE" },
+      { texto: "¿Qué animal es el mamífero más grande del planeta?", opciones: { ROJO: "Ballena azul", AZUL: "Elefante", VERDE: "Orca", AMARILLO: "Tiburón blanco" }, correcta: "ROJO" },
+      { texto: "¿En qué continente se encuentra Perú?", opciones: { ROJO: "África", AZUL: "Europa", VERDE: "Asia", AMARILLO: "América del Sur" }, correcta: "AMARILLO" },
+      { texto: "¿Qué científico formuló la teoría de la relatividad?", opciones: { ROJO: "Newton", AZUL: "Einstein", VERDE: "Tesla", AMARILLO: "Galileo" }, correcta: "AZUL" },
+      { texto: "¿Cuál es el río más largo de España íntegramente español?", opciones: { ROJO: "Tajo", AZUL: "Duero", VERDE: "Ebro", AMARILLO: "Guadiana" }, correcta: "VERDE" },
+      { texto: "¿Cuántas semanas tiene un año aproximadamente?", opciones: { ROJO: "52", AZUL: "48", VERDE: "50", AMARILLO: "56" }, correcta: "ROJO" },
+      { texto: "¿Qué fruto seco se usa en el turrón de Jijona?", opciones: { ROJO: "Nuez", AZUL: "Avellana", VERDE: "Pistacho", AMARILLO: "Almendra" }, correcta: "AMARILLO" },
+      { texto: "¿Qué hueso protege el cerebro?", opciones: { ROJO: "Fémur", AZUL: "Cráneo", VERDE: "Clavícula", AMARILLO: "Esternón" }, correcta: "AZUL" },
+      { texto: "¿Cuál es la capital de México?", opciones: { ROJO: "Guadalajara", AZUL: "Monterrey", VERDE: "Ciudad de México", AMARILLO: "Cancún" }, correcta: "VERDE" },
+      { texto: "¿Cuánto es 15 % de 100?", opciones: { ROJO: "15", AZUL: "10", VERDE: "20", AMARILLO: "25" }, correcta: "ROJO" },
+      { texto: "¿Qué deporte practica Carlos Alcaraz?", opciones: { ROJO: "Pádel", AZUL: "Fútbol", VERDE: "Ciclismo", AMARILLO: "Tenis" }, correcta: "AMARILLO" },
+      { texto: "¿Qué planeta es el más grande del sistema solar?", opciones: { ROJO: "Saturno", AZUL: "Júpiter", VERDE: "Neptuno", AMARILLO: "Tierra" }, correcta: "AZUL" },
+      { texto: "¿En qué país están las pirámides de Giza?", opciones: { ROJO: "Sudán", AZUL: "Marruecos", VERDE: "Egipto", AMARILLO: "Túnez" }, correcta: "VERDE" },
+      { texto: "¿Cuántas letras tiene el alfabeto español oficial?", opciones: { ROJO: "27", AZUL: "26", VERDE: "28", AMARILLO: "25" }, correcta: "ROJO" },
+      { texto: "¿Qué gas hace flotar los globos de feria?", opciones: { ROJO: "Oxígeno", AZUL: "Metano", VERDE: "Nitrógeno", AMARILLO: "Helio" }, correcta: "AMARILLO" },
+      { texto: "¿Cuál es el pico más alto de España?", opciones: { ROJO: "Mulhacén", AZUL: "Teide", VERDE: "Aneto", AMARILLO: "Veleta" }, correcta: "AZUL" },
+      { texto: "¿Qué color representa la esperanza?", opciones: { ROJO: "Rojo", AZUL: "Azul", VERDE: "Verde", AMARILLO: "Negro" }, correcta: "VERDE" },
+      { texto: "¿Cuánto es 7 × 7?", opciones: { ROJO: "49", AZUL: "42", VERDE: "56", AMARILLO: "47" }, correcta: "ROJO" },
+      { texto: "¿Qué instrumento usa el árbitro para detener el juego?", opciones: { ROJO: "Campana", AZUL: "Bandera", VERDE: "Trompeta", AMARILLO: "Silbato" }, correcta: "AMARILLO" },
+      { texto: "¿Cuál es la capital de Brasil?", opciones: { ROJO: "Río de Janeiro", AZUL: "Brasilia", VERDE: "São Paulo", AMARILLO: "Salvador" }, correcta: "AZUL" },
+      { texto: "¿En qué ciudad española se celebra La Tomatina?", opciones: { ROJO: "Gandia", AZUL: "Alicante", VERDE: "Buñol", AMARILLO: "Elche" }, correcta: "VERDE" },
+      { texto: "¿Cuál es el símbolo químico del sodio?", opciones: { ROJO: "Na", AZUL: "So", VERDE: "Sd", AMARILLO: "Sn" }, correcta: "ROJO" },
+      { texto: "¿Cuántos dedos tiene normalmente una persona entre manos y pies?", opciones: { ROJO: "10", AZUL: "15", VERDE: "24", AMARILLO: "20" }, correcta: "AMARILLO" },
+      { texto: "¿Qué continente es también un país?", opciones: { ROJO: "Antártida", AZUL: "Australia", VERDE: "Groenlandia", AMARILLO: "Madagascar" }, correcta: "AZUL" },
+      { texto: "¿Cuál es el animal símbolo de la sabiduría en la antigua Grecia?", opciones: { ROJO: "Lobo", AZUL: "Zorro", VERDE: "Búho", AMARILLO: "Águila" }, correcta: "VERDE" },
+      { texto: "¿Cuántos grados tiene un ángulo recto?", opciones: { ROJO: "90°", AZUL: "45°", VERDE: "180°", AMARILLO: "60°" }, correcta: "ROJO" },
+      { texto: "¿Qué país inventó la pizza moderna?", opciones: { ROJO: "España", AZUL: "Francia", VERDE: "Grecia", AMARILLO: "Italia" }, correcta: "AMARILLO" },
+      { texto: "¿Cuál es la capital de Noruega?", opciones: { ROJO: "Bergen", AZUL: "Oslo", VERDE: "Estocolmo", AMARILLO: "Copenhague" }, correcta: "AZUL" },
+      { texto: "¿En qué año terminó la Primera Guerra Mundial?", opciones: { ROJO: "1914", AZUL: "1920", VERDE: "1918", AMARILLO: "1916" }, correcta: "VERDE" },
+      { texto: "¿Cuál es el músculo más potente en proporción de la mandíbula?", opciones: { ROJO: "Masetero", AZUL: "Bíceps", VERDE: "Deltoides", AMARILLO: "Trapecio" }, correcta: "ROJO" },
+      { texto: "¿Qué planeta está entre la Tierra y Júpiter?", opciones: { ROJO: "Venus", AZUL: "Mercurio", VERDE: "Saturno", AMARILLO: "Marte" }, correcta: "AMARILLO" }
     ];
 
-    const PREGUNTAS_BUZZER = [
-      "Completa el refrán: «A quien madruga...»",
-      "¿Qué metal tiene el símbolo químico Au?",
-      "Capital de Portugal.",
-      "¿En qué deporte se usan los términos «ace» y «deuce»?",
-      "¿Cuántos minutos tiene un día entero?",
-      "FINAL x2: ¿Cuántos segundos tiene un cuarto de hora?"
-    ];
+    const barajarIndices = (total) => {
+      const arr = Array.from({ length: total }, (_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    };
 
-    const calcularRestante = (st) => {
-      if (!st?.finRondaMs) return 0;
-      return Math.max(0, Math.ceil((st.finRondaMs - Date.now()) / 1000));
+    const calcularRestante = (st) => (!st?.finRondaMs ? 0 : Math.max(0, Math.ceil((st.finRondaMs - Date.now()) / 1000)));
+
+    // Offset global en el mazo único de 100 para que ninguna fase repita preguntas
+    const obtenerPregunta = (st, fase, ronda) => {
+      const orden = Array.isArray(st?.orden) && st.orden.length === BANCO_100.length ? st.orden : null;
+      const offset = fase === 1 ? 0 : (fase === 2 ? PREGUNTAS_F1 : PREGUNTAS_F1 + PREGUNTAS_F2);
+      const pos = (offset + ronda) % BANCO_100.length;
+      const idx = orden ? orden[pos] : pos;
+      return BANCO_100[idx];
     };
 
     let audioCtx = null;
@@ -234,8 +330,7 @@
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        osc.connect(gain); gain.connect(audioCtx.destination);
         if (tipo === "start") {
           osc.type = "triangle"; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(659, now + 0.12); osc.frequency.setValueAtTime(880, now + 0.24);
           gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
@@ -270,8 +365,7 @@
       appId: "1:32698380832:web:e755defba5ffb30a2c0245"
     };
 
-    let db = null;
-    let fbOps = null;
+    let db = null, fbOps = null;
     const cargarFirebase = async () => {
       if (db && fbOps) return true;
       try {
@@ -279,13 +373,10 @@
           import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
           import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js")
         ]);
-        const app = initializeApp(firebaseConfig);
-        db = rtdb.getDatabase(app);
+        db = rtdb.getDatabase(initializeApp(firebaseConfig));
         fbOps = rtdb;
         return true;
-      } catch (_) {
-        return false;
-      }
+      } catch (_) { return false; }
     };
 
     if (rol === "mando") {
@@ -306,7 +397,7 @@
         <div class="estado-mando" id="estado">Conectando...</div>
       `;
 
-      let estadoSala = { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 };
+      let estadoSala = { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0, orden: [] };
       let elegidoRonda = "";
       const inputNombre = document.getElementById("nombre");
 
@@ -315,17 +406,18 @@
         const btnBuzz = document.getElementById("buzzer");
         const optBtns = document.querySelectorAll("[data-opt]");
         const restante = calcularRestante(estadoSala);
-        const pregActual = PREGUNTAS_COLORES[(estadoSala.ronda || 0) % PREGUNTAS_COLORES.length];
+        const pregActual = obtenerPregunta(estadoSala, estadoSala.fase || 1, estadoSala.ronda || 0);
 
         optBtns.forEach(b => {
           b.classList.toggle("seleccionado", b.dataset.opt === elegidoRonda);
-          b.classList.toggle("ganadora", Boolean(estadoSala.iniciada && estadoSala.revelada && estadoSala.fase === 1 && b.dataset.opt === pregActual.correcta));
+          b.classList.toggle("ganadora", Boolean(estadoSala.iniciada && estadoSala.revelada && b.dataset.opt === pregActual.correcta));
         });
+        btnBuzz.classList.remove("listo");
 
         if (!estadoSala.iniciada) {
           optBtns.forEach(b => b.disabled = true);
           btnBuzz.disabled = true;
-          document.getElementById("estado").textContent = "Sala de espera: espera a que el presentador inicie.";
+          document.getElementById("estado").textContent = "Sala de espera: espera al presentador.";
           return;
         }
         if (estadoSala.fase === 1) {
@@ -336,11 +428,14 @@
             ? (elegidoRonda === pregActual.correcta ? "¡CORRECTO!" : `Correcta: ${pregActual.correcta}`)
             : (elegidoRonda ? `Marcado (${restante} s)` : `Elige color (${restante} s)`);
         } else {
-          optBtns.forEach(b => b.disabled = true);
-          btnBuzz.disabled = Boolean(estadoSala.bloqueadoPor || estadoSala.resuelta);
-          document.getElementById("estado").textContent = estadoSala.bloqueadoPor
-            ? (estadoSala.bloqueadoPor === nombre ? "¡Has disparado tú!" : `Turno de ${estadoSala.bloqueadoPor}`)
-            : (estadoSala.fase === 3 ? "¡FINAL ×2!" : "¡PULSA BUZZ!");
+          const esMiTurno = estadoSala.bloqueadoPor === nombre;
+          const puedeBuzz = !estadoSala.bloqueadoPor && !estadoSala.resuelta;
+          btnBuzz.disabled = !puedeBuzz;
+          btnBuzz.classList.toggle("listo", puedeBuzz);
+          optBtns.forEach(b => b.disabled = !esMiTurno || estadoSala.resuelta);
+          document.getElementById("estado").textContent = puedeBuzz
+            ? (estadoSala.fase === 3 ? "¡FINAL ×2! ¡PULSA BUZZ!" : "¡YA PUEDES PULSAR BUZZ!")
+            : (esMiTurno ? (estadoSala.resuelta ? "Respuesta validada" : "¡TE TOCA RESPONDER!") : `Turno de ${estadoSala.bloqueadoPor || "otro jugador"}`);
         }
       };
 
@@ -369,7 +464,7 @@
 
       document.querySelectorAll("[data-opt]").forEach(btn => btn.onclick = () => sendEvent("respuesta", btn.dataset.opt));
       document.getElementById("buzzer").onclick = () => sendEvent("buzzer", "PULSADO");
-      setInterval(refrescarMando, 400);
+      setInterval(refrescarMando, 350);
 
       if (await cargarFirebase()) {
         fbOps.onValue(fbOps.ref(db, `salas/${sala}/estado`), (snap) => {
@@ -378,7 +473,8 @@
           estadoSala = {
             iniciada: Boolean(raw?.iniciada), fase: raw?.fase || 1, ronda: raw?.ronda || 0,
             revelada: Boolean(raw?.revelada), resuelta: Boolean(raw?.resuelta),
-            bloqueadoPor: raw?.bloqueadoPor || null, finRondaMs: raw?.finRondaMs || 0
+            bloqueadoPor: raw?.bloqueadoPor || null, finRondaMs: raw?.finRondaMs || 0,
+            orden: raw?.orden || []
           };
           if (`${estadoSala.fase}-${estadoSala.ronda}` !== prev) elegidoRonda = "";
           refrescarMando();
@@ -388,14 +484,23 @@
       const urlMando = `${location.origin}${location.pathname}?rol=mando&sala=${sala}`;
       const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(urlMando)}`;
 
+      const overlay = document.createElement("div");
+      overlay.className = "overlay-voz";
+      overlay.id = "overlay-voz";
+      overlay.innerHTML = `
+        <h2>🎙️ Dedo de Gatillo</h2>
+        <p>Los navegadores bloquean la voz automática hasta el primer clic. Pulsa para entrar al plató con el locutor activo.</p>
+        <button class="start-btn" id="btn-desbloquear-plato">🔊 ENTRAR AL PLATÓ</button>
+      `;
+      document.body.appendChild(overlay);
+
       elApp.innerHTML = `
         <div class="tv-top">
           <div>
             <h1 class="logo-title">Dedo de Gatillo</h1>
-            <p style="margin:4px 0 0;font-size:16px;">Sala <code>${sala}</code> · Mando: <code>${urlMando}</code></p>
+            <p style="margin:4px 0 0;font-size:16px;">Sala <code>${sala}</code> · Banco: <strong>100 preguntas</strong> · Mando: <code>${urlMando}</code></p>
             <div class="row" style="margin-top:8px;">
               <button class="start-btn" id="btn-iniciar">▶ INICIAR PARTIDA</button>
-              <button class="primary" id="btn-hablar-ya">🔊 Hablar ahora</button>
               <button class="secondary" id="btn-chiste">🎙️ Chiste de gatillo</button>
               <span class="row hidden" id="grupo-fases">
                 <button class="primary" id="fase-1">Fase 1</button>
@@ -415,10 +520,10 @@
       `;
 
       let vozActiva = true;
-      let claveVozActual = "";
       let vozElegidaNombre = "Voz natural del navegador";
       let indiceChiste = 0;
       let ultimoConteoLobby = -1;
+      const anunciosHechos = new Set();
 
       const seleccionarVozNatural = () => {
         if (!("speechSynthesis" in window)) return null;
@@ -427,7 +532,7 @@
         const puntuar = (v) => {
           let s = 0;
           if (/es-ES/i.test(v.lang)) s += 30;
-          if (/natural|neural|online|enhanced|google/i.test(v.name)) s += 25;
+          if (/natural|neural|online|enhanced|google/i.test(v.name)) s += 35;
           if (/jorge|enrique|diego|alonso|pablo|raúl|raul|carlos|mateo|alejandro|male/i.test(v.name)) s += 20;
           if (v.localService === false) s += 8;
           return s;
@@ -446,48 +551,56 @@
         };
       }
 
-      const hablar = (clave, texto, forzar = false) => {
+      const hablarUnaVez = (clave, texto, permitirRepetir = false) => {
         if (!vozActiva || !("speechSynthesis" in window)) return;
-        if (!forzar && clave === claveVozActual) return;
-        claveVozActual = clave;
+        if (!permitirRepetir && anunciosHechos.has(clave)) return;
+        anunciosHechos.add(clave);
         try {
-          if (window.speechSynthesis.speaking && forzar) window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(texto);
+          window.speechSynthesis.cancel();
           const voz = seleccionarVozNatural();
-          if (voz) { u.voice = voz; u.lang = voz.lang; } else { u.lang = "es-ES"; }
           const esNatural = voz && /natural|neural|online|enhanced|google/i.test(voz.name);
-          u.rate = esNatural ? 1.0 : 0.96;
-          u.pitch = esNatural ? 0.98 : 0.9;
-          window.speechSynthesis.speak(u);
+          const fragmentos = String(texto).split(/(?<=[.!?…])\s+/).map(s => s.trim()).filter(Boolean);
+          (fragmentos.length ? fragmentos : [texto]).forEach((frag) => {
+            const u = new SpeechSynthesisUtterance(frag);
+            if (voz) { u.voice = voz; u.lang = voz.lang; } else { u.lang = "es-ES"; }
+            u.rate = esNatural ? 1.03 : 0.98;
+            u.pitch = esNatural ? 1.0 : 0.92;
+            window.speechSynthesis.speak(u);
+          });
         } catch (_) {}
       };
 
-      let estado = { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 };
+      let estado = {
+        iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false,
+        bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0,
+        orden: barajarIndices(BANCO_100.length), partidaId: Date.now()
+      };
       let eventos = {};
       let jugadoresSala = {};
       let bloqueoProcesadoClave = "";
       let ultimoUltimoSegTick = null;
       let autoAvanceTimer = null;
-      let ultimoAutoReveladoClave = "";
 
       const guardarEstado = async (patch) => {
         estado = { ...estado, ...patch };
         render();
-        if (await cargarFirebase()) {
-          await fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
-        }
+        if (await cargarFirebase()) await fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
       };
       const nuevoFinRonda = (segundos = DURACION_RONDA_S) => Date.now() + segundos * 1000;
 
+      const pasarAFase2 = () => {
+        clearTimeout(autoAvanceTimer);
+        bloqueoProcesadoClave = "";
+        guardarEstado({ iniciada: true, fase: 2, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 });
+        hablarUnaVez(`${estado.partidaId}-f2-inicio`, "¡Se acabó la Fase 1! Pasamos a Fase 2. ¡Ya podéis pulsar BUZZ!");
+      };
+
       const programarAutoAvance = (fase, ronda) => {
         clearTimeout(autoAvanceTimer);
-        const clave = `${fase}-${ronda}`;
-        if (ultimoAutoReveladoClave === clave) return;
-        ultimoAutoReveladoClave = clave;
         autoAvanceTimer = setTimeout(() => {
-          if (estado.iniciada && estado.fase === 1 && estado.ronda === ronda && estado.revelada) {
-            guardarEstado({ ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
-          }
+          if (!estado.iniciada || estado.fase !== 1 || estado.ronda !== ronda || !estado.revelada) return;
+          if (ronda + 1 >= PREGUNTAS_F1) pasarAFase2();
+          else guardarEstado({ ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
         }, SEGUNDOS_AVANCE_AUTO * 1000);
       };
 
@@ -498,71 +611,59 @@
         const grupoFases = document.getElementById("grupo-fases");
         const btnIniciar = document.getElementById("btn-iniciar");
         const btnChiste = document.getElementById("btn-chiste");
-        const btnHablar = document.getElementById("btn-hablar-ya");
 
         if (!estado.iniciada) {
           grupoFases.classList.add("hidden");
           btnIniciar.classList.remove("hidden");
           btnChiste.classList.remove("hidden");
-          btnHablar.classList.remove("hidden");
           ctrl.innerHTML = "";
-          const conectadas = Array.from(new Set([
-            ...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean),
-            ...lista.map(e => e.nombre).filter(Boolean)
-          ]));
+          const conectadas = Array.from(new Set([...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean), ...lista.map(e => e.nombre).filter(Boolean)]));
           const fraseActual = CHISTES_GATILLO[indiceChiste % CHISTES_GATILLO.length];
 
           slide.innerHTML = `
             <div class="presentador-bar">
               <span class="avatar">🎙️</span>
-              <div>
-                <div>«${fraseActual}»</div>
-                <div class="voz-tag" id="voz-tag">Locutor: ${vozElegidaNombre}</div>
-              </div>
+              <div><div>«${fraseActual}»</div><div class="voz-tag" id="voz-tag">Locutor: ${vozElegidaNombre}</div></div>
             </div>
             <div>
               <h2 style="font-size:36px;color:var(--oro);margin:0 0 8px;">SALA DE ESPERA · DEDO DE GATILLO</h2>
               <p style="font-size:20px;margin:0;color:var(--muted);">Jugadores conectados (${conectadas.length}):</p>
-              <div class="lobby-players">
-                ${conectadas.length ? conectadas.map(n => `<span class="chip">🎮 ${n}</span>`).join("") : `<span class="chip">Esperando jugadores...</span>`}
-              </div>
+              <div class="lobby-players">${conectadas.length ? conectadas.map(n => `<span class="chip">🎮 ${n}</span>`).join("") : `<span class="chip">Esperando jugadores...</span>`}</div>
             </div>
-            <div style="font-size:18px;color:#7dd3fc;">Pulsa <strong>▶ INICIAR PARTIDA</strong> cuando estéis listos.</div>
+            <div style="font-size:18px;color:#7dd3fc;">Pulsa <strong>▶ INICIAR PARTIDA</strong> para barajar las 100 preguntas y arrancar.</div>
           `;
 
           if (conectadas.length !== ultimoConteoLobby) {
             const prev = ultimoConteoLobby;
             ultimoConteoLobby = conectadas.length;
             if (prev !== -1 && conectadas.length > prev) {
-              hablar(`entrada-${conectadas.length}`, `¡Ojo, que acaba de entrar ${conectadas[conectadas.length - 1]}! Ya somos ${conectadas.length} con el dedo en el gatillo.`, true);
-            } else {
-              hablar(`lobby-${indiceChiste}`, fraseActual);
+              hablarUnaVez(`join-${conectadas.length}`, `¡Ojo, que acaba de entrar ${conectadas[conectadas.length - 1]}! Ya somos ${conectadas.length} en Dedo de Gatillo.`, true);
             }
           }
         } else {
           grupoFases.classList.remove("hidden");
           btnIniciar.classList.add("hidden");
           btnChiste.classList.add("hidden");
-          btnHablar.classList.add("hidden");
           const fase = estado.fase || 1;
           const ronda = estado.ronda || 0;
           const mult = fase === 3 ? 2 : 1;
+          const p = obtenerPregunta(estado, fase, ronda);
 
           if ((fase === 2 || fase === 3) && !estado.bloqueadoPor && !estado.resuelta) {
             const primerBuzz = lista.find(e => e.tipo === "buzzer" && e.fase === fase && e.ronda === ronda);
             if (primerBuzz) {
-              const clave = `${fase}-${ronda}-${primerBuzz.id}`;
+              const clave = `${estado.partidaId}-${fase}-${ronda}-${primerBuzz.id}`;
               if (bloqueoProcesadoClave !== clave) {
                 bloqueoProcesadoClave = clave;
+                const quien = primerBuzz.nombre || "Jugador";
                 sonar("buzz");
-                guardarEstado({ bloqueadoPor: primerBuzz.nombre || "Jugador" });
-                hablar(`buzz-${clave}`, `¡Gatillo bloqueado por ${primerBuzz.nombre || "Jugador"}!`, true);
+                guardarEstado({ bloqueadoPor: quien });
+                hablarUnaVez(`buzz-${clave}`, `¡Gatillo pulsado! Turno de ${quien}. Responde ${quien}.`);
               }
             }
           }
 
           if (fase === 1) {
-            const p = PREGUNTAS_COLORES[ronda % PREGUNTAS_COLORES.length];
             const restante = calcularRestante(estado);
             ctrl.innerHTML = `
               <button class="primary" id="btn-sig">Pasar ya</button>
@@ -571,13 +672,14 @@
             `;
             document.getElementById("btn-sig").onclick = () => {
               clearTimeout(autoAvanceTimer);
-              guardarEstado({ ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
+              if (ronda + 1 >= PREGUNTAS_F1) pasarAFase2();
+              else guardarEstado({ ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
             };
             document.getElementById("btn-rev").onclick = () => {
               const reveladasF1 = { ...(estado.reveladasF1 || {}), [ronda]: true };
               sonar("ok");
               guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
-              hablar(`rev-1-${ronda}`, `La correcta es ${p.opciones[p.correcta]}.`, true);
+              hablarUnaVez(`${estado.partidaId}-rev-1-${ronda}`, `La respuesta correcta es ${p.opciones[p.correcta]}.`);
               programarAutoAvance(fase, ronda);
             };
             document.getElementById("btn-mas10").onclick = () => {
@@ -588,7 +690,7 @@
             slide.innerHTML = `
               <div class="presentador-bar"><span class="avatar">${estado.revelada ? "🎉" : "🎙️"}</span><span>${estado.revelada ? `¡Correcta: ${p.opciones[p.correcta]}!` : `¡Diez segundos para disparar color!`}</span></div>
               <div>
-                <div class="slide-meta">DIAPOSITIVA ${ronda + 1}/${PREGUNTAS_COLORES.length} · FASE 1 (${DURACION_RONDA_S} s)</div>
+                <div class="slide-meta">PREGUNTA ${ronda + 1}/${PREGUNTAS_F1} · FASE 1 (${DURACION_RONDA_S} s)</div>
                 <div class="pregunta-texto">${p.texto}</div>
                 <div class="timer-wrap">
                   <div class="timer-head"><span>Reloj</span><span class="timer-num ${restante <= 4 && !estado.revelada ? "urgente" : ""}" id="timer-num">${restante} s</span></div>
@@ -603,40 +705,50 @@
                 }).join("")}
               </div>
             `;
-            if (estado.revelada) hablar(`rev-1-${ronda}`, `Correcta: ${p.opciones[p.correcta]}`);
-            else hablar(`preg-1-${ronda}`, p.texto);
+            if (!estado.revelada) hablarUnaVez(`${estado.partidaId}-preg-1-${ronda}`, p.texto);
           } else {
-            const texto = PREGUNTAS_BUZZER[ronda % PREGUNTAS_BUZZER.length];
+            const respJugador = [...lista].reverse().find(e => e.tipo === "respuesta" && e.fase === fase && e.ronda === ronda && e.nombre === estado.bloqueadoPor);
             ctrl.innerHTML = `
               <button class="ok" id="btn-acierto" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Acierto (+${200 * mult})</button>
               <button class="rojo" id="btn-fallo" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Fallo (${-150 * mult})</button>
-              <button class="secondary" id="btn-liberar">Liberar</button>
+              <button class="secondary" id="btn-liberar">Liberar BUZZ</button>
               <button class="primary" id="btn-sig">Siguiente robo</button>
             `;
             document.getElementById("btn-acierto")?.addEventListener("click", () => {
               const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: 200 * mult } };
               sonar("ok");
               guardarEstado({ ajustes, resuelta: true, revelada: true });
-              hablar(`ok-${fase}-${ronda}`, `¡Acierto de ${estado.bloqueadoPor}!`, true);
+              hablarUnaVez(`${estado.partidaId}-ok-${fase}-${ronda}`, `¡Acierto de ${estado.bloqueadoPor}!`);
             });
             document.getElementById("btn-fallo")?.addEventListener("click", () => {
               const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: -150 * mult } };
               sonar("fail");
               guardarEstado({ ajustes, resuelta: true, revelada: true });
-              hablar(`fail-${fase}-${ronda}`, `Fallo de ${estado.bloqueadoPor}.`, true);
+              hablarUnaVez(`${estado.partidaId}-fail-${fase}-${ronda}`, `Fallo de ${estado.bloqueadoPor}. La correcta era ${p.opciones[p.correcta]}.`);
             });
-            document.getElementById("btn-liberar")?.addEventListener("click", () => guardarEstado({ bloqueadoPor: null, resuelta: false }));
-            document.getElementById("btn-sig")?.addEventListener("click", () => guardarEstado({ ronda: ronda + 1, bloqueadoPor: null, resuelta: false, revelada: false }));
+            document.getElementById("btn-liberar")?.addEventListener("click", () => { bloqueoProcesadoClave = ""; guardarEstado({ bloqueadoPor: null, resuelta: false, revelada: false }); });
+            document.getElementById("btn-sig")?.addEventListener("click", () => { bloqueoProcesadoClave = ""; guardarEstado({ ronda: ronda + 1, bloqueadoPor: null, resuelta: false, revelada: false }); });
+
+            const bannerHtml = estado.bloqueadoPor
+              ? `<div class="buzz-banner turno">🎯 TURNO DE ${estado.bloqueadoPor.toUpperCase()} — Responde ${estado.bloqueadoPor}${respJugador ? ` (marcó ${respJugador.valor})` : ""}</div>`
+              : `<div class="buzz-banner abierto">🚨 ¡YA SE PUEDE PULSAR BUZZ! El más rápido responde</div>`;
 
             slide.innerHTML = `
-              <div class="presentador-bar"><span class="avatar">🔥</span><span>${estado.bloqueadoPor ? `¡${estado.bloqueadoPor} ha pulsado BUZZ!` : `Fase ${fase} (×${mult}): ¡El primero en pulsar se lleva el turno!`}</span></div>
+              <div class="presentador-bar"><span class="avatar">🔥</span><span>Fase ${fase} (×${mult}) tipo test: ${estado.bloqueadoPor ? `Responde ${estado.bloqueadoPor}` : "¡Pulsa BUZZ en tu mando!"}</span></div>
               <div>
-                <div class="slide-meta">DIAPOSITIVA ${ronda + 1}/${PREGUNTAS_BUZZER.length} · ${mult === 2 ? "FINAL ×2" : "ROBO BUZZ"}</div>
-                <div class="pregunta-texto">${texto}</div>
+                <div class="slide-meta">PREGUNTA ${ronda + 1} · ${mult === 2 ? "FINAL ×2" : "FASE 2 BUZZ"}</div>
+                <div class="pregunta-texto">${p.texto}</div>
+                ${bannerHtml}
               </div>
-              <div style="font-size:26px;font-weight:900;color:var(--oro);">${estado.bloqueadoPor ? `Esperando validación de ${estado.bloqueadoPor}...` : "Pulsadores listos..."}</div>
+              <div class="opts">
+                ${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => {
+                  const esCorrecta = estado.revelada && p.correcta === col;
+                  const claseExtra = estado.revelada ? (esCorrecta ? "correcta" : "atenuada") : "";
+                  return `<div class="opt ${col.toLowerCase()} ${claseExtra}">${esCorrecta ? "⭐ " : ""}${p.opciones[col]} ${esCorrecta ? "✓" : ""}</div>`;
+                }).join("")}
+              </div>
             `;
-            hablar(`preg-${fase}-${ronda}`, texto);
+            if (!estado.bloqueadoPor && !estado.revelada) hablarUnaVez(`${estado.partidaId}-preg-${fase}-${ronda}`, p.texto);
           }
         }
 
@@ -646,7 +758,7 @@
         const reveladasF1 = estado.reveladasF1 || {};
         for (const r of Object.keys(reveladasF1).map(Number).sort((a, b) => a - b)) {
           if (!reveladasF1[r]) continue;
-          const preg = PREGUNTAS_COLORES[r % PREGUNTAS_COLORES.length];
+          const preg = obtenerPregunta(estado, 1, r);
           const ultima = {};
           for (const ev of lista) if (ev.fase === 1 && ev.ronda === r && ev.tipo === "respuesta") ultima[ev.nombre || "Jugador"] = ev.valor;
           for (const j of jugadores) {
@@ -663,15 +775,14 @@
       };
 
       render();
-      hablar("inicio-sala", CHISTES_GATILLO[0]);
 
-      setInterval(() => {
-        if (!estado.iniciada && audioHabilitado) {
-          indiceChiste = (indiceChiste + 1) % CHISTES_GATILLO.length;
-          render();
-          hablar(`chiste-auto-${indiceChiste}`, CHISTES_GATILLO[indiceChiste], true);
-        }
-      }, 15000);
+      document.getElementById("btn-desbloquear-plato").onclick = () => {
+        habilitarAudio();
+        seleccionarVozNatural();
+        sonar("start");
+        overlay.remove();
+        hablarUnaVez(`saludo-inicial`, CHISTES_GATILLO[0], true);
+      };
 
       setInterval(() => {
         if (!estado.iniciada || (estado.fase || 1) !== 1 || estado.revelada) return;
@@ -688,43 +799,42 @@
         }
         if (restante <= 0 && !estado.resuelta) {
           const ronda = estado.ronda || 0;
-          const p = PREGUNTAS_COLORES[ronda % PREGUNTAS_COLORES.length];
+          const p = obtenerPregunta(estado, 1, ronda);
           const reveladasF1 = { ...(estado.reveladasF1 || {}), [ronda]: true };
           sonar("ok");
           guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
-          hablar(`auto-rev-1-${ronda}`, `¡Tiempo! La correcta era ${p.opciones[p.correcta]}.`, true);
+          hablarUnaVez(`${estado.partidaId}-rev-1-${ronda}`, `¡Tiempo! La correcta era ${p.opciones[p.correcta]}.`);
           programarAutoAvance(1, ronda);
         }
       }, 350);
 
-      document.getElementById("btn-hablar-ya").onclick = () => {
-        habilitarAudio();
-        seleccionarVozNatural();
-        sonar("start");
-        hablar(`saludo-${Date.now()}`, CHISTES_GATILLO[indiceChiste % CHISTES_GATILLO.length], true);
-      };
       document.getElementById("btn-chiste").onclick = () => {
         habilitarAudio();
         indiceChiste = (indiceChiste + 1) % CHISTES_GATILLO.length;
         render();
-        hablar(`chiste-${indiceChiste}-${Date.now()}`, CHISTES_GATILLO[indiceChiste], true);
+        hablarUnaVez(`chiste-${indiceChiste}`, CHISTES_GATILLO[indiceChiste], true);
       };
       document.getElementById("btn-iniciar").onclick = async () => {
         habilitarAudio();
         seleccionarVozNatural();
         sonar("start");
         clearTimeout(autoAvanceTimer);
-        bloqueoProcesadoClave = ""; claveVozActual = ""; ultimoAutoReveladoClave = "";
+        anunciosHechos.clear();
+        bloqueoProcesadoClave = "";
+        const partidaId = Date.now();
+        const orden = barajarIndices(BANCO_100.length);
         await guardarEstado({
           iniciada: true, fase: 1, ronda: 0, revelada: false, resuelta: false,
-          bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: nuevoFinRonda()
+          bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: nuevoFinRonda(),
+          orden, partidaId
         });
-        hablar("arranque-1-0", `¡Arranca Dedo de Gatillo! Diez segundos para la primera: ${PREGUNTAS_COLORES[0].texto}`, true);
+        const primera = BANCO_100[orden[0]];
+        hablarUnaVez(`${partidaId}-preg-1-0`, `¡Arranca Dedo de Gatillo! Diez segundos para la primera: ${primera.texto}`);
       };
       document.getElementById("btn-lobby").onclick = () => { clearTimeout(autoAvanceTimer); ultimoConteoLobby = -1; guardarEstado({ iniciada: false, bloqueadoPor: null }); };
       document.getElementById("fase-1").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() }); };
-      document.getElementById("fase-2").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 2, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 }); };
-      document.getElementById("fase-3").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 3, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 }); };
+      document.getElementById("fase-2").onclick = () => { habilitarAudio(); pasarAFase2(); };
+      document.getElementById("fase-3").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); bloqueoProcesadoClave = ""; guardarEstado({ iniciada: true, fase: 3, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 }); };
       document.getElementById("voz").onclick = (e) => {
         habilitarAudio();
         vozActiva = !vozActiva;
@@ -733,9 +843,14 @@
       };
       document.getElementById("reset").onclick = async () => {
         clearTimeout(autoAvanceTimer);
-        bloqueoProcesadoClave = ""; claveVozActual = ""; ultimoAutoReveladoClave = ""; ultimoConteoLobby = -1;
+        anunciosHechos.clear();
+        bloqueoProcesadoClave = ""; ultimoConteoLobby = -1;
         if (await cargarFirebase()) await fbOps.remove(fbOps.ref(db, `salas/${sala}/eventos`)).catch(() => {});
-        await guardarEstado({ iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 });
+        await guardarEstado({
+          iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false,
+          bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0,
+          orden: barajarIndices(BANCO_100.length), partidaId: Date.now()
+        });
       };
 
       if (await cargarFirebase()) {
@@ -745,8 +860,10 @@
           estado = {
             iniciada: Boolean(raw?.iniciada), fase: raw?.fase || 1, ronda: raw?.ronda || 0,
             revelada: Boolean(raw?.revelada), resuelta: Boolean(raw?.resuelta),
-            bloqueadoPor: raw?.bloqueadoPor || null, ajustes: raw?.ajustes || {},
-            reveladasF1: raw?.reveladasF1 || {}, finRondaMs: raw?.finRondaMs || 0
+            bloqueadoPor: raw?.bloqueadoPor || null, finRondaMs: raw?.finRondaMs || 0,
+            ajustes: raw?.ajustes || {}, reveladasF1: raw?.reveladasF1 || {},
+            orden: Array.isArray(raw?.orden) && raw.orden.length === BANCO_100.length ? raw.orden : estado.orden,
+            partidaId: raw?.partidaId || estado.partidaId
           };
           render();
         });
