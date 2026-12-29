@@ -6,7 +6,7 @@
   <title>Dedo de Gatillo</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #111827; color: #f9fafb; margin: 0; padding: 24px; }
-    .card { max-width: 760px; margin: 0 auto; background: #1f2937; padding: 24px; border-radius: 16px; }
+    .card { max-width: 820px; margin: 0 auto; background: #1f2937; padding: 24px; border-radius: 16px; }
     button { padding: 14px 18px; border: 0; border-radius: 12px; font-weight: 700; cursor: pointer; margin: 6px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
     .rojo { background: #dc2626; color: #fff; }
@@ -18,6 +18,11 @@
     .ranking { list-style: none; padding: 0; margin: 12px 0; }
     .ranking li { display: flex; justify-content: space-between; background: #111827; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; }
     .secondary { background: #374151; color: #f9fafb; }
+    .primary { background: #0ea5e9; color: #fff; }
+    .pregunta-box { background: #111827; padding: 18px; border-radius: 12px; margin: 14px 0; }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .opt { padding: 12px; border-radius: 10px; font-weight: 700; }
+    .correcta { outline: 3px solid #f9fafb; }
     code { background: #111827; padding: 2px 6px; border-radius: 6px; }
   </style>
 </head>
@@ -41,6 +46,29 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
+    const PREGUNTAS = [
+      {
+        texto: "¿Qué planeta está más cerca del Sol?",
+        opciones: { ROJO: "Venus", AZUL: "Mercurio", VERDE: "Marte", AMARILLO: "Júpiter" },
+        correcta: "AZUL"
+      },
+      {
+        texto: "¿En qué ciudad española está la Mezquita-Catedral?",
+        opciones: { ROJO: "Sevilla", AZUL: "Granada", VERDE: "Córdoba", AMARILLO: "Toledo" },
+        correcta: "VERDE"
+      },
+      {
+        texto: "¿Cuánto es 9 × 8?",
+        opciones: { ROJO: "72", AZUL: "64", VERDE: "81", AMARILLO: "68" },
+        correcta: "ROJO"
+      },
+      {
+        texto: "¿Qué gas respiramos principalmente en el aire?",
+        opciones: { ROJO: "Oxígeno", AZUL: "CO₂", VERDE: "Argón", AMARILLO: "Nitrógeno" },
+        correcta: "AMARILLO"
+      }
+    ];
+
     const params = new URLSearchParams(location.search);
     const rol = params.get("rol") || "tv";
     const sala = (params.get("sala") || Math.random().toString(36).slice(2, 6).toUpperCase()).toUpperCase();
@@ -56,14 +84,20 @@
           <button class="verde" data-opt="VERDE">VERDE</button>
           <button class="amarillo" data-opt="AMARILLO">AMARILLO</button>
         </div>
-        <button class="buzzer" id="buzzer">BOTÓN ROJO (REFLEJOS)</button>
+        <button class="buzzer" id="buzzer">BOTÓN ROJO (RESERVADO FASE 2)</button>
         <p id="estado">Listo para conectar.</p>
       `;
+
+      let rondaActiva = 0;
+      onValue(ref(db, `salas/${sala}/estado`), (snap) => {
+        const st = snap.val() || {};
+        rondaActiva = st.ronda || 0;
+      });
 
       const sendEvent = async (tipo, valor) => {
         const nombre = (document.getElementById("nombre").value || "Jugador").trim();
         await push(ref(db, `salas/${sala}/eventos`), {
-          nombre, tipo, valor, t: serverTimestamp()
+          nombre, tipo, valor, ronda: rondaActiva, t: serverTimestamp()
         });
         document.getElementById("estado").textContent = `Enviado: ${valor} (${nombre})`;
       };
@@ -77,42 +111,106 @@
       const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(urlMando)}`;
 
       elApp.innerHTML = `
-        <h1>Dedo de Gatillo</h1>
-        <p>Sala: <code>${sala}</code></p>
-        <p>Abre este enlace en los móviles o escanea el QR: <br/><code>${urlMando}</code></p>
+        <h1>Dedo de Gatillo — Fase 1 (Colores)</h1>
+        <p>Sala: <code>${sala}</code> · Enlace mando: <code>${urlMando}</code></p>
         <div class="qr"><img src="${qrUrl}" alt="QR mando" /></div>
-        <button class="secondary" id="reset">Reiniciar sala (borrar eventos)</button>
-        <h3>Marcador (prueba v1.1)</h3>
+        <div>
+          <button class="primary" id="btn-siguiente">Siguiente pregunta</button>
+          <button class="secondary" id="btn-revelar">Revelar respuesta</button>
+          <button class="secondary" id="reset">Reiniciar sala</button>
+        </div>
+        <div class="pregunta-box" id="pregunta-box">Cargando ronda...</div>
+        <h3>Marcador (Fase 1: +100 acierto · +50 racha de 3)</h3>
         <ul class="ranking" id="ranking"><li><span>Sin jugadores aún</span><span>0 pts</span></li></ul>
-        <h3>Eventos en vivo</h3>
+        <h3>Últimas pulsaciones</h3>
         <ul id="log"></ul>
       `;
 
-      document.getElementById("reset").onclick = async () => {
-        await remove(ref(db, `salas/${sala}/eventos`));
-      };
+      let estadoActual = { ronda: 0, revelada: false };
+      let eventosActuales = {};
 
-      onValue(ref(db, `salas/${sala}/eventos`), (snap) => {
-        const data = snap.val() || {};
-        const lista = Object.values(data);
+      const renderTodo = () => {
+        const idx = estadoActual.ronda % PREGUNTAS.length;
+        const p = PREGUNTAS[idx];
+        const numRonda = estadoActual.ronda + 1;
 
+        document.getElementById("pregunta-box").innerHTML = `
+          <div><strong>Ronda ${numRonda}</strong> ${estadoActual.revelada ? "· Respuesta revelada" : "· Respondiendo"}</div>
+          <h2 style="margin:8px 0;">${p.texto}</h2>
+          <div class="opts">
+            ${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => `
+              <div class="opt ${col.toLowerCase()} ${estadoActual.revelada && p.correcta === col ? "correcta" : ""}">
+                ${col}: ${p.opciones[col]} ${estadoActual.revelada && p.correcta === col ? "✓" : ""}
+              </div>
+            `).join("")}
+          </div>
+        `;
+
+        const lista = Object.values(eventosActuales);
+        const jugadores = new Set(lista.map(e => e.nombre || "Jugador"));
         const puntos = {};
-        for (const ev of lista) {
-          const nombre = ev.nombre || "Jugador";
-          const suma = ev.tipo === "buzzer" ? 200 : 100;
-          puntos[nombre] = (puntos[nombre] || 0) + suma;
+        const racha = {};
+        for (const j of jugadores) { puntos[j] = 0; racha[j] = 0; }
+
+        // Calcular puntos ronda a ronda hasta la última revelada
+        const maxRondaEvaluar = estadoActual.revelada ? estadoActual.ronda : estadoActual.ronda - 1;
+        for (let r = 0; r <= maxRondaEvaluar; r++) {
+          const preg = PREGUNTAS[r % PREGUNTAS.length];
+          const ultimaPorJugador = {};
+          for (const ev of lista) {
+            if (ev.ronda === r && ev.tipo === "respuesta") {
+              ultimaPorJugador[ev.nombre || "Jugador"] = ev.valor;
+            }
+          }
+          for (const j of jugadores) {
+            const resp = ultimaPorJugador[j];
+            if (!resp) continue;
+            if (resp === preg.correcta) {
+              puntos[j] += 100;
+              racha[j] += 1;
+              if (racha[j] % 3 === 0) puntos[j] += 50;
+            } else {
+              racha[j] = 0;
+            }
+          }
         }
 
         const ordenados = Object.entries(puntos).sort((a, b) => b[1] - a[1]);
         document.getElementById("ranking").innerHTML = ordenados.length
-          ? ordenados.map(([nom, pts], i) => `<li><span>#${i + 1} <strong>${nom}</strong></span><strong>${pts} pts</strong></li>`).join("")
+          ? ordenados.map(([nom, pts], i) => {
+              const rk = racha[nom] || 0;
+              return `<li><span>#${i + 1} <strong>${nom}</strong> ${rk >= 3 ? "🔥" : ""}</span><strong>${pts} pts</strong></li>`;
+            }).join("")
           : `<li><span>Sin jugadores aún</span><span>0 pts</span></li>`;
 
         const ultimos = lista.slice(-8).reverse();
         document.getElementById("log").innerHTML = ultimos
-          .map(i => `<li><strong>${i.nombre}</strong> → ${i.valor} (${i.tipo})</li>`)
+          .map(i => `<li><strong>${i.nombre}</strong> → ${i.valor} (ronda ${(i.ronda || 0) + 1})</li>`)
           .join("");
+      };
+
+      onValue(ref(db, `salas/${sala}/estado`), (snap) => {
+        estadoActual = snap.val() || { ronda: 0, revelada: false };
+        renderTodo();
       });
+
+      onValue(ref(db, `salas/${sala}/eventos`), (snap) => {
+        eventosActuales = snap.val() || {};
+        renderTodo();
+      });
+
+      document.getElementById("btn-siguiente").onclick = async () => {
+        await set(ref(db, `salas/${sala}/estado`), { ronda: (estadoActual.ronda || 0) + 1, revelada: false });
+      };
+
+      document.getElementById("btn-revelar").onclick = async () => {
+        await set(ref(db, `salas/${sala}/estado`), { ronda: estadoActual.ronda || 0, revelada: true });
+      };
+
+      document.getElementById("reset").onclick = async () => {
+        await remove(ref(db, `salas/${sala}/eventos`));
+        await set(ref(db, `salas/${sala}/estado`), { ronda: 0, revelada: false });
+      };
 
       set(ref(db, `salas/${sala}/meta`), { creada: serverTimestamp() });
     }
