@@ -76,14 +76,13 @@
     .primary { background: #0284c7; color: #fff; }
     .ok { background: #15803d; color: #fff; }
     .warn { background: #d97706; color: #fff; }
-    .start-btn { background: linear-gradient(180deg, #facc15, #eab308); color: #090d16; font-size: 20px; padding: 16px 28px; box-shadow: 0 6px 0 #854d0e; }
+    .start-btn { background: linear-gradient(180deg, #facc15, #eab308); color: #090d16; font-size: 21px; padding: 16px 30px; box-shadow: 0 6px 0 #854d0e; }
 
     .tv-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 2px solid rgba(255,255,255,0.12); padding-bottom: 12px; }
     .logo-title { margin: 0; font-size: clamp(28px, 4vw, 42px); font-weight: 900; text-transform: uppercase; color: var(--oro); text-shadow: 0 4px 0 #78350f; }
     .qr { background: #fff; padding: 8px; border-radius: 14px; }
     .qr img { display: block; width: 112px; height: 112px; }
 
-    /* Diapositiva tipo PowerPoint sin scroll */
     .slide {
       min-height: min(62vh, 540px);
       display: flex;
@@ -101,6 +100,7 @@
       border-radius: 16px; padding: 12px 16px; font-size: 20px; font-weight: 800;
     }
     .avatar { font-size: 36px; line-height: 1; }
+    .voz-tag { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .slide-meta { font-size: 18px; font-weight: 800; color: #7dd3fc; margin-top: 10px; }
     .pregunta-texto { margin: 10px 0 14px; font-size: clamp(26px, 3.8vw, 44px); line-height: 1.15; font-weight: 900; color: #fff; }
     .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -136,6 +136,7 @@
 
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .estado-mando { text-align: center; font-size: 19px; font-weight: 800; color: var(--oro); min-height: 28px; margin-top: 10px; }
+    .hidden { display: none !important; }
     code { background: #090f24; padding: 3px 8px; border-radius: 8px; color: #7dd3fc; }
   </style>
 </head>
@@ -167,6 +168,14 @@
 
     const DURACION_RONDA_S = 30;
     const SEGUNDOS_AVANCE_AUTO = 5;
+
+    const FRASES_ESPERA_COMICAS = [
+      "Atención, plató: los móviles ya están calentando y algunos dedos ya piden baja laboral.",
+      "Escanead el QR sin miedo, que el sofá no muerde… aunque el botón rojo sí castiga.",
+      "Recordatorio amistoso: si decís «yo no he sido», el marcador tiene mejor memoria que vosotros.",
+      "Id eligiendo apodo, que luego las remontadas épicas quedan fatal con «Jugador 1».",
+      "Aquí no hace falta ser enciclopedia, solo tener más reflejos que el cuñado de al lado."
+    ];
 
     const PREGUNTAS_COLORES = [
       { texto: "¿Qué planeta está más cerca del Sol?", opciones: { ROJO: "Venus", AZUL: "Mercurio", VERDE: "Marte", AMARILLO: "Júpiter" }, correcta: "AZUL" },
@@ -208,7 +217,7 @@
     };
 
     const sonar = (tipo) => {
-      if (!audioHabilitado) return;
+      if (!audioHabilitado || !audioCtx) return;
       try {
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
@@ -220,20 +229,20 @@
           osc.frequency.setValueAtTime(440, now);
           osc.frequency.setValueAtTime(659, now + 0.12);
           osc.frequency.setValueAtTime(880, now + 0.24);
-          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.setValueAtTime(0.22, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
           osc.start(now); osc.stop(now + 0.45);
         } else if (tipo === "tick") {
           osc.type = "sine";
           osc.frequency.setValueAtTime(920, now);
-          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.setValueAtTime(0.1, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
           osc.start(now); osc.stop(now + 0.08);
         } else if (tipo === "buzz") {
           osc.type = "sawtooth";
           osc.frequency.setValueAtTime(560, now);
           osc.frequency.exponentialRampToValueAtTime(180, now + 0.28);
-          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.setValueAtTime(0.22, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
           osc.start(now); osc.stop(now + 0.3);
         } else if (tipo === "ok") {
@@ -241,14 +250,14 @@
           osc.frequency.setValueAtTime(523, now);
           osc.frequency.setValueAtTime(784, now + 0.12);
           osc.frequency.setValueAtTime(1046, now + 0.24);
-          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.setValueAtTime(0.22, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
           osc.start(now); osc.stop(now + 0.45);
         } else if (tipo === "fail") {
           osc.type = "square";
           osc.frequency.setValueAtTime(220, now);
           osc.frequency.linearRampToValueAtTime(110, now + 0.32);
-          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.setValueAtTime(0.15, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
           osc.start(now); osc.stop(now + 0.35);
         }
@@ -261,388 +270,4 @@
     const params = new URLSearchParams(location.search);
     const rol = params.get("rol") || "tv";
     const sala = (params.get("sala") || Math.random().toString(36).slice(2, 6).toUpperCase()).toUpperCase();
-    const elApp = document.getElementById("app");
-
-    if (rol === "mando") {
-      const storageKey = `gatillo_apodo_${sala}`;
-      const apodoGuardado = localStorage.getItem(storageKey) || "";
-
-      elApp.classList.add("mando-card");
-      elApp.innerHTML = `
-        <div class="mando-header"><h2>GATILLO</h2><code>${sala}</code></div>
-        <input id="nombre" class="apodo-input" placeholder="Tu apodo" maxlength="16" value="${apodoGuardado.replace(/"/g, "&quot;")}" />
-        <div class="color-stack">
-          <button class="color-bar rojo" data-opt="ROJO" aria-label="Color rojo"></button>
-          <button class="color-bar azul" data-opt="AZUL" aria-label="Color azul"></button>
-          <button class="color-bar verde" data-opt="VERDE" aria-label="Color verde"></button>
-          <button class="color-bar amarillo" data-opt="AMARILLO" aria-label="Color amarillo"></button>
-        </div>
-        <div class="buzz-zona"><button class="buzz-round" id="buzzer">BUZZ</button></div>
-        <div class="estado-mando" id="estado">Conectando...</div>
-      `;
-
-      const inputNombre = document.getElementById("nombre");
-      let ultimoRegistroPresencia = "";
-      const anunciarPresencia = async () => {
-        const nom = inputNombre.value.trim();
-        localStorage.setItem(storageKey, nom);
-        if (!nom || nom === ultimoRegistroPresencia) return;
-        ultimoRegistroPresencia = nom;
-        await set(ref(db, `salas/${sala}/jugadores/${encodeURIComponent(nom)}`), { nombre: nom, visto: serverTimestamp() });
-      };
-      inputNombre.addEventListener("change", anunciarPresencia);
-      inputNombre.addEventListener("blur", anunciarPresencia);
-      if (apodoGuardado.trim()) anunciarPresencia();
-
-      let estadoSala = { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 };
-      let elegidoRonda = "";
-
-      const refrescarMando = () => {
-        const nombre = (inputNombre.value || "Jugador").trim();
-        const btnBuzz = document.getElementById("buzzer");
-        const optBtns = document.querySelectorAll("[data-opt]");
-        const restante = calcularRestante(estadoSala);
-        const pregActual = PREGUNTAS_COLORES[(estadoSala.ronda || 0) % PREGUNTAS_COLORES.length];
-
-        optBtns.forEach(b => {
-          b.classList.toggle("seleccionado", b.dataset.opt === elegidoRonda);
-          b.classList.toggle("ganadora", Boolean(estadoSala.revelada && estadoSala.fase === 1 && b.dataset.opt === pregActual.correcta));
-        });
-
-        if (!estadoSala.iniciada) {
-          optBtns.forEach(b => b.disabled = true);
-          btnBuzz.disabled = true;
-          document.getElementById("estado").textContent = "Sala de espera: espera a que el presentador inicie.";
-          return;
-        }
-
-        if (estadoSala.fase === 1) {
-          btnBuzz.disabled = true;
-          const bloqueado = estadoSala.revelada || restante <= 0;
-          optBtns.forEach(b => b.disabled = bloqueado);
-          if (estadoSala.revelada) {
-            const acerto = elegidoRonda === pregActual.correcta;
-            document.getElementById("estado").textContent = acerto ? "¡CORRECTO!" : `Correcta: ${pregActual.correcta}`;
-          } else {
-            document.getElementById("estado").textContent = elegidoRonda ? `Marcado (${restante} s)` : `Elige color (${restante} s)`;
-          }
-        } else {
-          optBtns.forEach(b => b.disabled = true);
-          if (estadoSala.bloqueadoPor && estadoSala.bloqueadoPor !== nombre) {
-            btnBuzz.disabled = true;
-            document.getElementById("estado").textContent = `Turno de ${estadoSala.bloqueadoPor}`;
-          } else if (estadoSala.bloqueadoPor === nombre) {
-            btnBuzz.disabled = true;
-            document.getElementById("estado").textContent = "¡Has disparado tú!";
-          } else {
-            btnBuzz.disabled = estadoSala.resuelta;
-            document.getElementById("estado").textContent = estadoSala.resuelta ? "Ronda resuelta" : (estadoSala.fase === 3 ? "¡FINAL ×2!" : "¡PULSA BUZZ!");
-          }
-        }
-      };
-
-      onValue(ref(db, `salas/${sala}/estado`), (snap) => {
-        const prevRonda = `${estadoSala.fase}-${estadoSala.ronda}`;
-        estadoSala = snap.val() || { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 };
-        if (`${estadoSala.fase}-${estadoSala.ronda}` !== prevRonda) elegidoRonda = "";
-        refrescarMando();
-      });
-      setInterval(refrescarMando, 400);
-
-      const sendEvent = async (tipo, valor) => {
-        habilitarAudio();
-        const nombre = (inputNombre.value || "Jugador").trim() || "Jugador";
-        await anunciarPresencia();
-        if (tipo === "respuesta") elegidoRonda = valor;
-        if (tipo === "buzzer") sonar("buzz");
-        await push(ref(db, `salas/${sala}/eventos`), {
-          nombre, tipo, valor, fase: estadoSala.fase || 1, ronda: estadoSala.ronda || 0, t: serverTimestamp()
-        });
-        refrescarMando();
-      };
-
-      document.querySelectorAll("[data-opt]").forEach(btn => btn.onclick = () => sendEvent("respuesta", btn.dataset.opt));
-      document.getElementById("buzzer").onclick = () => sendEvent("buzzer", "PULSADO");
-    } else {
-      const urlMando = `${location.origin}${location.pathname}?rol=mando&sala=${sala}`;
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(urlMando)}`;
-
-      elApp.innerHTML = `
-        <div class="tv-top">
-          <div>
-            <h1 class="logo-title">Dedo de Gatillo</h1>
-            <p style="margin:4px 0 0;font-size:16px;">Sala <code>${sala}</code> · Mando: <code>${urlMando}</code></p>
-            <div class="row" style="margin-top:8px;">
-              <button class="start-btn" id="btn-iniciar">Iniciar partida</button>
-              <button class="primary" id="fase-1">Fase 1</button>
-              <button class="warn" id="fase-2">Fase 2</button>
-              <button class="rojo" id="fase-3">Final ×2</button>
-              <button class="secondary" id="voz">Voz ES: ON</button>
-              <button class="secondary" id="reset">Reiniciar</button>
-            </div>
-            <div class="row" id="controles-ronda" style="margin-top:6px;"></div>
-          </div>
-          <div class="qr"><img src="${qrUrl}" alt="QR mando" /></div>
-        </div>
-        <div class="slide" id="slide">Cargando diapositiva...</div>
-        <ul class="ranking-compact" id="ranking"></ul>
-      `;
-
-      let vozActiva = true;
-      let ultimoHablado = "";
-      const hablar = (texto) => {
-        if (!vozActiva || !("speechSynthesis" in window) || texto === ultimoHablado) return;
-        ultimoHablado = texto;
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(texto);
-        u.lang = "es-ES";
-        u.rate = 1.05;
-        window.speechSynthesis.speak(u);
-      };
-
-      let estado = { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 };
-      let eventos = {};
-      let jugadoresSala = {};
-      let bloqueoProcesadoClave = "";
-      let ultimoUltimoSegTick = null;
-      let autoAvanceTimer = null;
-      let ultimoAutoReveladoClave = "";
-
-      const guardarEstado = (patch) => set(ref(db, `salas/${sala}/estado`), { ...estado, ...patch });
-      const nuevoFinRonda = (segundos = DURACION_RONDA_S) => Date.now() + segundos * 1000;
-
-      const programarAutoAvance = (fase, ronda) => {
-        clearTimeout(autoAvanceTimer);
-        const clave = `${fase}-${ronda}`;
-        if (ultimoAutoReveladoClave === clave) return;
-        ultimoAutoReveladoClave = clave;
-        autoAvanceTimer = setTimeout(() => {
-          if (estado.iniciada && estado.fase === 1 && estado.ronda === ronda && estado.revelada) {
-            guardarEstado({
-              ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda()
-            });
-          }
-        }, SEGUNDOS_AVANCE_AUTO * 1000);
-      };
-
-      const render = () => {
-        const lista = Object.entries(eventos).map(([id, v]) => ({ id, ...v }));
-        const slide = document.getElementById("slide");
-        const ctrl = document.getElementById("controles-ronda");
-
-        if (!estado.iniciada) {
-          ctrl.innerHTML = "";
-          const conectadas = Array.from(new Set([
-            ...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean),
-            ...lista.map(e => e.nombre).filter(Boolean)
-          ]));
-          slide.innerHTML = `
-            <div class="presentador-bar"><span class="avatar">🎙️</span><span>Presentador: «Escanead el QR y poned vuestro apodo. Cuando estéis todos, pulso Iniciar partida.»</span></div>
-            <div>
-              <h2 style="font-size:34px;color:var(--oro);margin:0 0 8px;">SALA DE ESPERA</h2>
-              <p style="font-size:20px;margin:0;color:var(--muted);">Jugadores listos (${conectadas.length}):</p>
-              <div class="lobby-players">
-                ${conectadas.length ? conectadas.map(n => `<span class="chip">🎮 ${n}</span>`).join("") : `<span class="chip">Aún no ha entrado nadie</span>`}
-              </div>
-            </div>
-            <div style="font-size:18px;color:#7dd3fc;">Fase 1: Colores (30 s) · Fase 2: Robo (+200/-150) · Fase 3: Final ×2</div>
-          `;
-          hablar("Bienvenidos a Dedo de Gatillo. Escanead el código QR para entrar en la sala.");
-        } else {
-          const fase = estado.fase || 1;
-          const ronda = estado.ronda || 0;
-          const mult = fase === 3 ? 2 : 1;
-
-          if ((fase === 2 || fase === 3) && !estado.bloqueadoPor && !estado.resuelta) {
-            const primerBuzz = lista.find(e => e.tipo === "buzzer" && e.fase === fase && e.ronda === ronda);
-            if (primerBuzz) {
-              const clave = `${fase}-${ronda}-${primerBuzz.id}`;
-              if (bloqueoProcesadoClave !== clave) {
-                bloqueoProcesadoClave = clave;
-                sonar("buzz");
-                guardarEstado({ bloqueadoPor: primerBuzz.nombre || "Jugador" });
-                hablar(`¡Gatillo bloqueado por ${primerBuzz.nombre || "Jugador"}!`);
-              }
-            }
-          }
-
-          if (fase === 1) {
-            const p = PREGUNTAS_COLORES[ronda % PREGUNTAS_COLORES.length];
-            const restante = calcularRestante(estado);
-            ctrl.innerHTML = `
-              <button class="primary" id="btn-sig">Pasar ya</button>
-              <button class="secondary" id="btn-rev">Revelar ahora</button>
-              <button class="secondary" id="btn-mas10">+10 s</button>
-            `;
-            document.getElementById("btn-sig").onclick = () => {
-              clearTimeout(autoAvanceTimer);
-              guardarEstado({ ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
-            };
-            document.getElementById("btn-rev").onclick = () => {
-              const reveladasF1 = { ...(estado.reveladasF1 || {}), [ronda]: true };
-              sonar("ok");
-              guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
-              hablar(`La respuesta correcta es ${p.correcta}: ${p.opciones[p.correcta]}.`);
-              programarAutoAvance(fase, ronda);
-            };
-            document.getElementById("btn-mas10").onclick = () => {
-              clearTimeout(autoAvanceTimer);
-              const base = Math.max(Date.now(), estado.finRondaMs || Date.now());
-              guardarEstado({ finRondaMs: base + 10000, revelada: false, resuelta: false });
-            };
-
-            const locutorMsg = estado.revelada
-              ? `¡Correcta: ${p.correcta} (${p.opciones[p.correcta]})! Siguiente diapositiva en ${SEGUNDOS_AVANCE_AUTO} s...`
-              : (estado.bloqueadoPor ? `Turno de ${estado.bloqueadoPor}` : `Presentador: «¡Tenéis 30 segundos para elegir color!»`);
-
-            slide.innerHTML = `
-              <div class="presentador-bar"><span class="avatar">${estado.revelada ? "🎉" : "🎙️"}</span><span>${locutorMsg}</span></div>
-              <div>
-                <div class="slide-meta">DIAPOSITIVA ${ronda + 1}/${PREGUNTAS_COLORES.length} · FASE 1 COLORES</div>
-                <div class="pregunta-texto">${p.texto}</div>
-                <div class="timer-wrap">
-                  <div class="timer-head"><span>Reloj</span><span class="timer-num ${restante <= 5 && !estado.revelada ? "urgente" : ""}" id="timer-num">${restante} s</span></div>
-                  <div class="bar-bg"><div class="bar-fill ${restante <= 5 && !estado.revelada ? "urgente" : ""}" id="bar-fill" style="width:${(restante / DURACION_RONDA_S) * 100}%"></div></div>
-                </div>
-              </div>
-              <div class="opts">
-                ${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => {
-                  const esCorrecta = estado.revelada && p.correcta === col;
-                  const claseExtra = estado.revelada ? (esCorrecta ? "correcta" : "atenuada") : "";
-                  return `<div class="opt ${col.toLowerCase()} ${claseExtra}">${esCorrecta ? "⭐ " : ""}${p.opciones[col]} ${esCorrecta ? "✓" : ""}</div>`;
-                }).join("")}
-              </div>
-            `;
-            hablar(estado.revelada ? `Respuesta correcta: ${p.opciones[p.correcta]}` : p.texto);
-          } else {
-            const texto = PREGUNTAS_BUZZER[ronda % PREGUNTAS_BUZZER.length];
-            ctrl.innerHTML = `
-              <button class="ok" id="btn-acierto" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Acierto (+${200 * mult})</button>
-              <button class="rojo" id="btn-fallo" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Fallo (${-150 * mult})</button>
-              <button class="secondary" id="btn-liberar">Liberar</button>
-              <button class="primary" id="btn-sig">Siguiente robo</button>
-            `;
-            document.getElementById("btn-acierto")?.addEventListener("click", () => {
-              const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: 200 * mult } };
-              sonar("ok");
-              guardarEstado({ ajustes, resuelta: true, revelada: true });
-              hablar(`¡Acierto de ${estado.bloqueadoPor}!`);
-            });
-            document.getElementById("btn-fallo")?.addEventListener("click", () => {
-              const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: -150 * mult } };
-              sonar("fail");
-              guardarEstado({ ajustes, resuelta: true, revelada: true });
-              hablar(`Fallo de ${estado.bloqueadoPor}.`);
-            });
-            document.getElementById("btn-liberar")?.addEventListener("click", () => guardarEstado({ bloqueadoPor: null, resuelta: false }));
-            document.getElementById("btn-sig")?.addEventListener("click", () => guardarEstado({ ronda: ronda + 1, bloqueadoPor: null, resuelta: false, revelada: false }));
-
-            slide.innerHTML = `
-              <div class="presentador-bar"><span class="avatar">🔥</span><span>${estado.bloqueadoPor ? `¡${estado.bloqueadoPor} ha pulsado BUZZ!` : `Fase ${fase} (×${mult}): ¡El primero en pulsar se lleva el turno!`}</span></div>
-              <div>
-                <div class="slide-meta">DIAPOSITIVA ${ronda + 1}/${PREGUNTAS_BUZZER.length} · ${mult === 2 ? "FINAL ×2" : "ROBO BUZZ"}</div>
-                <div class="pregunta-texto">${texto}</div>
-              </div>
-              <div style="font-size:26px;font-weight:900;color:var(--oro);">${estado.bloqueadoPor ? `Esperando validación de ${estado.bloqueadoPor}...` : "Pulsadores listos..."}</div>
-            `;
-            hablar(texto);
-          }
-        }
-
-        // Marcador compacto abajo (sin scroll de página)
-        const jugadores = new Set([
-          ...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean),
-          ...lista.map(e => e.nombre || "Jugador")
-        ]);
-        const puntos = {};
-        const racha = {};
-        for (const j of jugadores) { puntos[j] = 0; racha[j] = 0; }
-        const reveladasF1 = estado.reveladasF1 || {};
-        for (const r of Object.keys(reveladasF1).map(Number).sort((a, b) => a - b)) {
-          if (!reveladasF1[r]) continue;
-          const preg = PREGUNTAS_COLORES[r % PREGUNTAS_COLORES.length];
-          const ultima = {};
-          for (const ev of lista) if (ev.fase === 1 && ev.ronda === r && ev.tipo === "respuesta") ultima[ev.nombre || "Jugador"] = ev.valor;
-          for (const j of jugadores) {
-            if (!ultima[j]) continue;
-            if (ultima[j] === preg.correcta) {
-              puntos[j] += 100; racha[j] += 1;
-              if (racha[j] % 3 === 0) puntos[j] += 50;
-            } else racha[j] = 0;
-          }
-        }
-        for (const aj of Object.values(estado.ajustes || {})) {
-          if (aj?.jugador) puntos[aj.jugador] = (puntos[aj.jugador] || 0) + Number(aj.puntos || 0);
-        }
-        const medallas = ["🥇", "🥈", "🥉"];
-        const ordenados = Object.entries(puntos).sort((a, b) => b[1] - a[1]);
-        document.getElementById("ranking").innerHTML = ordenados.length
-          ? ordenados.map(([nom, pts], i) => `<li>${medallas[i] || `#${i + 1}`} ${nom} ${(racha[nom] || 0) >= 3 ? "🔥" : ""} · <strong>${pts}</strong></li>`).join("")
-          : `<li>Sin jugadores aún · <strong>0</strong></li>`;
-      };
-
-      setInterval(() => {
-        if (!estado.iniciada || (estado.fase || 1) !== 1 || estado.revelada) return;
-        const restante = calcularRestante(estado);
-        const numEl = document.getElementById("timer-num");
-        const barEl = document.getElementById("bar-fill");
-        if (numEl && barEl) {
-          numEl.textContent = `${restante} s`;
-          barEl.style.width = `${(restante / DURACION_RONDA_S) * 100}%`;
-          const urgente = restante > 0 && restante <= 5;
-          numEl.classList.toggle("urgente", urgente);
-          barEl.classList.toggle("urgente", urgente);
-          if (urgente && restante !== ultimoUltimoSegTick) {
-            ultimoUltimoSegTick = restante;
-            sonar("tick");
-          }
-        }
-        if (restante <= 0 && !estado.resuelta) {
-          const ronda = estado.ronda || 0;
-          const p = PREGUNTAS_COLORES[ronda % PREGUNTAS_COLORES.length];
-          const reveladasF1 = { ...(estado.reveladasF1 || {}), [ronda]: true };
-          sonar("ok");
-          guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
-          hablar(`¡Tiempo! La correcta era ${p.opciones[p.correcta]}.`);
-          programarAutoAvance(1, ronda);
-        }
-      }, 400);
-
-      document.getElementById("btn-iniciar").onclick = () => {
-        habilitarAudio();
-        sonar("start");
-        ultimoHablado = "";
-        ultimoAutoReveladoClave = "";
-        guardarEstado({
-          iniciada: true, fase: 1, ronda: 0, revelada: false, resuelta: false,
-          bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: nuevoFinRonda()
-        });
-      };
-      document.getElementById("fase-1").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() }); };
-      document.getElementById("fase-2").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 2, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 }); };
-      document.getElementById("fase-3").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 3, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 }); };
-      document.getElementById("voz").onclick = (e) => {
-        habilitarAudio();
-        vozActiva = !vozActiva;
-        e.target.textContent = `Voz ES: ${vozActiva ? "ON" : "OFF"}`;
-        if (!vozActiva && "speechSynthesis" in window) window.speechSynthesis.cancel();
-      };
-      document.getElementById("reset").onclick = async () => {
-        clearTimeout(autoAvanceTimer);
-        bloqueoProcesadoClave = ""; ultimoHablado = ""; ultimoAutoReveladoClave = "";
-        await remove(ref(db, `salas/${sala}/eventos`));
-        await set(ref(db, `salas/${sala}/estado`), { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 });
-      };
-
-      onValue(ref(db, `salas/${sala}/jugadores`), (snap) => { jugadoresSala = snap.val() || {}; render(); });
-      onValue(ref(db, `salas/${sala}/estado`), (snap) => {
-        estado = snap.val() || { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0 };
-        render();
-      });
-      onValue(ref(db, `salas/${sala}/eventos`), (snap) => { eventos = snap.val() || {}; render(); });
-
-      set(ref(db, `salas/${sala}/meta`), { creada: serverTimestamp() });
-    }
-  </script>
-</body>
-</html>
+    const elApp = document.getElementById("
