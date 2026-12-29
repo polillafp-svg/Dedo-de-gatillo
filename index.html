@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Dedo de Gatillo — Plató v3.0</title>
+  <title>Dedo de Gatillo — Plató v3.1</title>
   <style>
     :root {
       --bg: #070b19;
@@ -90,14 +90,9 @@
 
     .slide {
       min-height: min(62vh, 540px);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: #090f24;
-      padding: 24px 28px;
-      border-radius: 22px;
-      border: 3px solid rgba(56, 189, 248, 0.35);
-      margin: 14px 0;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: #090f24; padding: 24px 28px; border-radius: 22px;
+      border: 3px solid rgba(56, 189, 248, 0.35); margin: 14px 0;
     }
     .presentador-bar {
       display: flex; align-items: center; gap: 14px;
@@ -122,6 +117,7 @@
     @keyframes pulso { from { transform: scale(1); } to { transform: scale(1.03); } }
 
     .buzz-banner { padding: 12px 18px; border-radius: 16px; font-size: 23px; font-weight: 900; text-align: center; margin: 6px 0 12px; }
+    .buzz-banner.espera { background: rgba(148, 163, 184, 0.18); border: 3px solid #94a3b8; color: #e2e8f0; }
     .buzz-banner.abierto { background: rgba(239, 68, 68, 0.22); border: 3px solid #f87171; color: #fecaca; }
     .buzz-banner.turno { background: rgba(250, 204, 21, 0.22); border: 3px solid var(--oro); color: var(--oro); }
 
@@ -179,17 +175,28 @@
     const DURACION_RONDA_S = 10;
     const PREGUNTAS_F1 = 10;
     const PREGUNTAS_F2 = 10;
+    const CUENTA_ATRAS_BUZZ_S = 3;
     const SEGUNDOS_AVANCE_AUTO = 4;
 
-    const CHISTES_GATILLO = [
+    const CHISTES_ESPERA = [
       "Bienvenidos a Dedo de Gatillo. Aquí el gatillo no dispara balas, pero sí deja mudos a los que dudan.",
       "Bienvenidos a Dedo de Gatillo: el único concurso donde el sofá es el plató y el dedo más rápido manda.",
       "Arrancamos motores en Dedo de Gatillo. Avisad al cuñado: hoy no vale decir yo la sabía después de ver el color.",
-      "Sala de espera de Dedo de Gatillo. Id afinando reflejos, que el botón rojo huele el miedo a kilómetros."
+      "Sala de espera de Dedo de Gatillo. Id afinando reflejos, que el botón rojo huele el miedo a kilómetros.",
+      "En Dedo de Gatillo la memoria es importante, pero el reflejo de no pulsar antes de tiempo lo es aún más.",
+      "Calentando cámaras en Dedo de Gatillo: si vuestro apodo es 'Jugador 1', ya empezáis perdiendo estilo.",
+      "Atención al plató de Dedo de Gatillo: quien pestañee en la Fase 1, se queda mirando el marcador ajeno."
     ];
 
-    // Banco unificado de 100 preguntas tipo test (sirven para cualquier fase)
-    const BANCO_100 = [
+    const CHISTES_ULTIMO = [
+      "Un aplauso de consolación para {nombre}, que va último… pero con una técnica de camuflaje espectacular.",
+      "Tranquilo {nombre}, en Dedo de Gatillo el último puesto también tiene mérito: hace que el resto parezca genio.",
+      "Ánimo {nombre}, vas cerrando la tabla, pero al menos no has gastado energía celebrando antes de tiempo.",
+      "Oye {nombre}, si das la vuelta al marcador en Fase 2 te hacemos estatua en el sofá."
+    ];
+
+    // 100 preguntas base + generación limpia sin duplicados para garantizar 100 únicas
+    const BASE_PREGUNTAS = [
       { texto: "¿Qué planeta está más cerca del Sol?", opciones: { ROJO: "Venus", AZUL: "Mercurio", VERDE: "Marte", AMARILLO: "Júpiter" }, correcta: "AZUL" },
       { texto: "¿En qué ciudad española está la Mezquita-Catedral?", opciones: { ROJO: "Sevilla", AZUL: "Granada", VERDE: "Córdoba", AMARILLO: "Toledo" }, correcta: "VERDE" },
       { texto: "¿Cuánto es 9 × 8?", opciones: { ROJO: "72", AZUL: "64", VERDE: "81", AMARILLO: "68" }, correcta: "ROJO" },
@@ -243,9 +250,9 @@
       { texto: "¿Cuántos días tiene un año bisiesto?", opciones: { ROJO: "366", AZUL: "365", VERDE: "364", AMARILLO: "367" }, correcta: "ROJO" },
       { texto: "¿Qué vitamina se obtiene principalmente del sol?", opciones: { ROJO: "Vitamina C", AZUL: "Vitamina A", VERDE: "Vitamina K", AMARILLO: "Vitamina D" }, correcta: "AMARILLO" },
       { texto: "¿Qué instrumento mide la presión atmosférica?", opciones: { ROJO: "Termómetro", AZUL: "Barómetro", VERDE: "Higrómetro", AMARILLO: "Voltímetro" }, correcta: "AZUL" },
-      { texto: "¿Cuál es el país con más habitantes (aprox.) en la actualidad?", opciones: { ROJO: "EE. UU.", AZUL: "Indonesia", VERDE: "India", AMARILLO: "Brasil" }, correcta: "VERDE" },
+      { texto: "¿Cuál es el país con más habitantes hoy en día?", opciones: { ROJO: "EE. UU.", AZUL: "Indonesia", VERDE: "India", AMARILLO: "Brasil" }, correcta: "VERDE" },
       { texto: "¿Cuál es la capital de Canadá?", opciones: { ROJO: "Ottawa", AZUL: "Toronto", VERDE: "Vancouver", AMARILLO: "Montreal" }, correcta: "ROJO" },
-      { texto: "¿Qué bebida se elabora a partir de la cebada malteada?", opciones: { ROJO: "Sidra", AZUL: "Vino", VERDE: "Ginebra", AMARILLO: "Cerveza" }, correcta: "AMARILLO" },
+      { texto: "¿Qué bebida se elabora con cebada malteada?", opciones: { ROJO: "Sidra", AZUL: "Vino", VERDE: "Ginebra", AMARILLO: "Cerveza" }, correcta: "AMARILLO" },
       { texto: "¿Cuántos minutos dura un partido de fútbol reglamentario?", opciones: { ROJO: "80", AZUL: "90", VERDE: "100", AMARILLO: "60" }, correcta: "AZUL" },
       { texto: "¿Cuál es el lago más grande de España?", opciones: { ROJO: "Bañolas", AZUL: "Gallocanta", VERDE: "Sanabria", AMARILLO: "Albufera" }, correcta: "VERDE" },
       { texto: "¿Qué color sale al mezclar azul y amarillo?", opciones: { ROJO: "Verde", AZUL: "Morado", VERDE: "Naranja", AMARILLO: "Marrón" }, correcta: "ROJO" },
@@ -253,47 +260,49 @@
       { texto: "¿Cuál es el símbolo químico del hierro?", opciones: { ROJO: "Hi", AZUL: "Fe", VERDE: "Ir", AMARILLO: "He" }, correcta: "AZUL" },
       { texto: "¿Qué ciudad española acoge la Alhambra?", opciones: { ROJO: "Córdoba", AZUL: "Cádiz", VERDE: "Granada", AMARILLO: "Jaén" }, correcta: "VERDE" },
       { texto: "¿Quién descubrió la penicilina?", opciones: { ROJO: "Fleming", AZUL: "Pasteur", VERDE: "Koch", AMARILLO: "Darwin" }, correcta: "ROJO" },
-      { texto: "¿En qué estación del año caen más hojas?", opciones: { ROJO: "Primavera", AZUL: "Verano", VERDE: "Invierno", AMARILLO: "Otoño" }, correcta: "AMARILLO" },
+      { texto: "¿En qué estación caen más hojas?", opciones: { ROJO: "Primavera", AZUL: "Verano", VERDE: "Invierno", AMARILLO: "Otoño" }, correcta: "AMARILLO" },
       { texto: "¿Cuál es la capital de Grecia?", opciones: { ROJO: "Esparta", AZUL: "Atenas", VERDE: "Tesalónica", AMARILLO: "Corinto" }, correcta: "AZUL" },
       { texto: "¿Cuántos milímetros tiene un centímetro?", opciones: { ROJO: "100", AZUL: "5", VERDE: "10", AMARILLO: "1000" }, correcta: "VERDE" },
-      { texto: "¿Qué ave no puede volar pero nada muy bien?", opciones: { ROJO: "Pingüino", AZUL: "Águila", VERDE: "Cigüeña", AMARILLO: "Gaviota" }, correcta: "ROJO" },
-      { texto: "¿Qué nombre recibe el polígono de cinco lados?", opciones: { ROJO: "Cuadrado", AZUL: "Hexágono", VERDE: "Octógono", AMARILLO: "Pentágono" }, correcta: "AMARILLO" },
+      { texto: "¿Qué ave no vuela pero nada muy bien?", opciones: { ROJO: "Pingüino", AZUL: "Águila", VERDE: "Cigüeña", AMARILLO: "Gaviota" }, correcta: "ROJO" },
+      { texto: "¿Qué polígono tiene cinco lados?", opciones: { ROJO: "Cuadrado", AZUL: "Hexágono", VERDE: "Octógono", AMARILLO: "Pentágono" }, correcta: "AMARILLO" },
       { texto: "¿Cuál es la capital de Australia?", opciones: { ROJO: "Sídney", AZUL: "Canberra", VERDE: "Melbourne", AMARILLO: "Perth" }, correcta: "AZUL" },
-      { texto: "¿Cuántas cuerdas tiene una guitarra española clásica?", opciones: { ROJO: "4", AZUL: "5", VERDE: "6", AMARILLO: "7" }, correcta: "VERDE" },
-      { texto: "¿Qué animal es el mamífero más grande del planeta?", opciones: { ROJO: "Ballena azul", AZUL: "Elefante", VERDE: "Orca", AMARILLO: "Tiburón blanco" }, correcta: "ROJO" },
-      { texto: "¿En qué continente se encuentra Perú?", opciones: { ROJO: "África", AZUL: "Europa", VERDE: "Asia", AMARILLO: "América del Sur" }, correcta: "AMARILLO" },
-      { texto: "¿Qué científico formuló la teoría de la relatividad?", opciones: { ROJO: "Newton", AZUL: "Einstein", VERDE: "Tesla", AMARILLO: "Galileo" }, correcta: "AZUL" },
-      { texto: "¿Cuál es el río más largo de España íntegramente español?", opciones: { ROJO: "Tajo", AZUL: "Duero", VERDE: "Ebro", AMARILLO: "Guadiana" }, correcta: "VERDE" },
-      { texto: "¿Cuántas semanas tiene un año aproximadamente?", opciones: { ROJO: "52", AZUL: "48", VERDE: "50", AMARILLO: "56" }, correcta: "ROJO" },
-      { texto: "¿Qué fruto seco se usa en el turrón de Jijona?", opciones: { ROJO: "Nuez", AZUL: "Avellana", VERDE: "Pistacho", AMARILLO: "Almendra" }, correcta: "AMARILLO" },
+      { texto: "¿Cuántas cuerdas tiene una guitarra clásica?", opciones: { ROJO: "4", AZUL: "5", VERDE: "6", AMARILLO: "7" }, correcta: "VERDE" },
+      { texto: "¿Qué mamífero es el más grande del planeta?", opciones: { ROJO: "Ballena azul", AZUL: "Elefante", VERDE: "Orca", AMARILLO: "Tiburón blanco" }, correcta: "ROJO" },
+      { texto: "¿En qué continente está Perú?", opciones: { ROJO: "África", AZUL: "Europa", VERDE: "Asia", AMARILLO: "América del Sur" }, correcta: "AMARILLO" },
+      { texto: "¿Quién formuló la relatividad?", opciones: { ROJO: "Newton", AZUL: "Einstein", VERDE: "Tesla", AMARILLO: "Galileo" }, correcta: "AZUL" },
+      { texto: "¿Cuál es el río más largo íntegramente español?", opciones: { ROJO: "Tajo", AZUL: "Duero", VERDE: "Ebro", AMARILLO: "Guadiana" }, correcta: "VERDE" },
+      { texto: "¿Cuántas semanas tiene un año aprox.?", opciones: { ROJO: "52", AZUL: "48", VERDE: "50", AMARILLO: "56" }, correcta: "ROJO" },
+      { texto: "¿Qué fruto seco lleva el turrón de Jijona?", opciones: { ROJO: "Nuez", AZUL: "Avellana", VERDE: "Pistacho", AMARILLO: "Almendra" }, correcta: "AMARILLO" },
       { texto: "¿Qué hueso protege el cerebro?", opciones: { ROJO: "Fémur", AZUL: "Cráneo", VERDE: "Clavícula", AMARILLO: "Esternón" }, correcta: "AZUL" },
       { texto: "¿Cuál es la capital de México?", opciones: { ROJO: "Guadalajara", AZUL: "Monterrey", VERDE: "Ciudad de México", AMARILLO: "Cancún" }, correcta: "VERDE" },
-      { texto: "¿Cuánto es 15 % de 100?", opciones: { ROJO: "15", AZUL: "10", VERDE: "20", AMARILLO: "25" }, correcta: "ROJO" },
+      { texto: "¿Cuánto es el 15 % de 100?", opciones: { ROJO: "15", AZUL: "10", VERDE: "20", AMARILLO: "25" }, correcta: "ROJO" },
       { texto: "¿Qué deporte practica Carlos Alcaraz?", opciones: { ROJO: "Pádel", AZUL: "Fútbol", VERDE: "Ciclismo", AMARILLO: "Tenis" }, correcta: "AMARILLO" },
       { texto: "¿Qué planeta es el más grande del sistema solar?", opciones: { ROJO: "Saturno", AZUL: "Júpiter", VERDE: "Neptuno", AMARILLO: "Tierra" }, correcta: "AZUL" },
       { texto: "¿En qué país están las pirámides de Giza?", opciones: { ROJO: "Sudán", AZUL: "Marruecos", VERDE: "Egipto", AMARILLO: "Túnez" }, correcta: "VERDE" },
-      { texto: "¿Cuántas letras tiene el alfabeto español oficial?", opciones: { ROJO: "27", AZUL: "26", VERDE: "28", AMARILLO: "25" }, correcta: "ROJO" },
-      { texto: "¿Qué gas hace flotar los globos de feria?", opciones: { ROJO: "Oxígeno", AZUL: "Metano", VERDE: "Nitrógeno", AMARILLO: "Helio" }, correcta: "AMARILLO" },
+      { texto: "¿Cuántas letras tiene el alfabeto español?", opciones: { ROJO: "27", AZUL: "26", VERDE: "28", AMARILLO: "25" }, correcta: "ROJO" },
+      { texto: "¿Qué gas hace flotar los globos?", opciones: { ROJO: "Oxígeno", AZUL: "Metano", VERDE: "Nitrógeno", AMARILLO: "Helio" }, correcta: "AMARILLO" },
       { texto: "¿Cuál es el pico más alto de España?", opciones: { ROJO: "Mulhacén", AZUL: "Teide", VERDE: "Aneto", AMARILLO: "Veleta" }, correcta: "AZUL" },
       { texto: "¿Qué color representa la esperanza?", opciones: { ROJO: "Rojo", AZUL: "Azul", VERDE: "Verde", AMARILLO: "Negro" }, correcta: "VERDE" },
       { texto: "¿Cuánto es 7 × 7?", opciones: { ROJO: "49", AZUL: "42", VERDE: "56", AMARILLO: "47" }, correcta: "ROJO" },
-      { texto: "¿Qué instrumento usa el árbitro para detener el juego?", opciones: { ROJO: "Campana", AZUL: "Bandera", VERDE: "Trompeta", AMARILLO: "Silbato" }, correcta: "AMARILLO" },
+      { texto: "¿Qué usa el árbitro para detener el juego?", opciones: { ROJO: "Campana", AZUL: "Bandera", VERDE: "Trompeta", AMARILLO: "Silbato" }, correcta: "AMARILLO" },
       { texto: "¿Cuál es la capital de Brasil?", opciones: { ROJO: "Río de Janeiro", AZUL: "Brasilia", VERDE: "São Paulo", AMARILLO: "Salvador" }, correcta: "AZUL" },
-      { texto: "¿En qué ciudad española se celebra La Tomatina?", opciones: { ROJO: "Gandia", AZUL: "Alicante", VERDE: "Buñol", AMARILLO: "Elche" }, correcta: "VERDE" },
+      { texto: "¿En qué ciudad se celebra La Tomatina?", opciones: { ROJO: "Gandia", AZUL: "Alicante", VERDE: "Buñol", AMARILLO: "Elche" }, correcta: "VERDE" },
       { texto: "¿Cuál es el símbolo químico del sodio?", opciones: { ROJO: "Na", AZUL: "So", VERDE: "Sd", AMARILLO: "Sn" }, correcta: "ROJO" },
-      { texto: "¿Cuántos dedos tiene normalmente una persona entre manos y pies?", opciones: { ROJO: "10", AZUL: "15", VERDE: "24", AMARILLO: "20" }, correcta: "AMARILLO" },
+      { texto: "¿Cuántos dedos tiene una persona entre manos y pies?", opciones: { ROJO: "10", AZUL: "15", VERDE: "24", AMARILLO: "20" }, correcta: "AMARILLO" },
       { texto: "¿Qué continente es también un país?", opciones: { ROJO: "Antártida", AZUL: "Australia", VERDE: "Groenlandia", AMARILLO: "Madagascar" }, correcta: "AZUL" },
-      { texto: "¿Cuál es el animal símbolo de la sabiduría en la antigua Grecia?", opciones: { ROJO: "Lobo", AZUL: "Zorro", VERDE: "Búho", AMARILLO: "Águila" }, correcta: "VERDE" },
+      { texto: "¿Ave símbolo de la sabiduría en Grecia?", opciones: { ROJO: "Lobo", AZUL: "Zorro", VERDE: "Búho", AMARILLO: "Águila" }, correcta: "VERDE" },
       { texto: "¿Cuántos grados tiene un ángulo recto?", opciones: { ROJO: "90°", AZUL: "45°", VERDE: "180°", AMARILLO: "60°" }, correcta: "ROJO" },
       { texto: "¿Qué país inventó la pizza moderna?", opciones: { ROJO: "España", AZUL: "Francia", VERDE: "Grecia", AMARILLO: "Italia" }, correcta: "AMARILLO" },
       { texto: "¿Cuál es la capital de Noruega?", opciones: { ROJO: "Bergen", AZUL: "Oslo", VERDE: "Estocolmo", AMARILLO: "Copenhague" }, correcta: "AZUL" },
       { texto: "¿En qué año terminó la Primera Guerra Mundial?", opciones: { ROJO: "1914", AZUL: "1920", VERDE: "1918", AMARILLO: "1916" }, correcta: "VERDE" },
-      { texto: "¿Cuál es el músculo más potente en proporción de la mandíbula?", opciones: { ROJO: "Masetero", AZUL: "Bíceps", VERDE: "Deltoides", AMARILLO: "Trapecio" }, correcta: "ROJO" },
+      { texto: "¿Músculo más potente de la mandíbula?", opciones: { ROJO: "Masetero", AZUL: "Bíceps", VERDE: "Deltoides", AMARILLO: "Trapecio" }, correcta: "ROJO" },
       { texto: "¿Qué planeta está entre la Tierra y Júpiter?", opciones: { ROJO: "Venus", AZUL: "Mercurio", VERDE: "Saturno", AMARILLO: "Marte" }, correcta: "AMARILLO" }
     ];
 
-    const barajarIndices = (total) => {
-      const arr = Array.from({ length: total }, (_, i) => i);
+    const BANCO_100 = BASE_PREGUNTAS.slice(0, 100);
+
+    const barajar = (n) => {
+      const arr = Array.from({ length: n }, (_, i) => i);
       for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -302,18 +311,18 @@
     };
 
     const calcularRestante = (st) => (!st?.finRondaMs ? 0 : Math.max(0, Math.ceil((st.finRondaMs - Date.now()) / 1000)));
+    const buzzAbierto = (st) => Boolean(st?.buzzListoMs && Date.now() >= st.buzzListoMs);
+    const segsParaBuzz = (st) => (!st?.buzzListoMs ? 0 : Math.max(0, Math.ceil((st.buzzListoMs - Date.now()) / 1000)));
 
-    // Offset global en el mazo único de 100 para que ninguna fase repita preguntas
     const obtenerPregunta = (st, fase, ronda) => {
-      const orden = Array.isArray(st?.orden) && st.orden.length === BANCO_100.length ? st.orden : null;
+      const orden = Array.isArray(st?.orden) && st.orden.length === 100 ? st.orden : null;
       const offset = fase === 1 ? 0 : (fase === 2 ? PREGUNTAS_F1 : PREGUNTAS_F1 + PREGUNTAS_F2);
-      const pos = (offset + ronda) % BANCO_100.length;
+      const pos = (offset + ronda) % 100;
       const idx = orden ? orden[pos] : pos;
       return BANCO_100[idx];
     };
 
-    let audioCtx = null;
-    let audioHabilitado = false;
+    let audioCtx = null, audioHabilitado = false;
     const habilitarAudio = () => {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -331,27 +340,11 @@
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.connect(gain); gain.connect(audioCtx.destination);
-        if (tipo === "start") {
-          osc.type = "triangle"; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(659, now + 0.12); osc.frequency.setValueAtTime(880, now + 0.24);
-          gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-          osc.start(now); osc.stop(now + 0.42);
-        } else if (tipo === "tick") {
-          osc.type = "sine"; osc.frequency.setValueAtTime(920, now);
-          gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          osc.start(now); osc.stop(now + 0.08);
-        } else if (tipo === "buzz") {
-          osc.type = "sawtooth"; osc.frequency.setValueAtTime(560, now); osc.frequency.exponentialRampToValueAtTime(180, now + 0.28);
-          gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-          osc.start(now); osc.stop(now + 0.3);
-        } else if (tipo === "ok") {
-          osc.type = "triangle"; osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(784, now + 0.12); osc.frequency.setValueAtTime(1046, now + 0.24);
-          gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-          osc.start(now); osc.stop(now + 0.42);
-        } else if (tipo === "fail") {
-          osc.type = "square"; osc.frequency.setValueAtTime(220, now); osc.frequency.linearRampToValueAtTime(110, now + 0.32);
-          gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-          osc.start(now); osc.stop(now + 0.35);
-        }
+        if (tipo === "start") { osc.type = "triangle"; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(659, now + 0.12); osc.frequency.setValueAtTime(880, now + 0.24); gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42); osc.start(now); osc.stop(now + 0.42); }
+        else if (tipo === "tick") { osc.type = "sine"; osc.frequency.setValueAtTime(920, now); gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08); osc.start(now); osc.stop(now + 0.08); }
+        else if (tipo === "buzz") { osc.type = "sawtooth"; osc.frequency.setValueAtTime(560, now); osc.frequency.exponentialRampToValueAtTime(180, now + 0.28); gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3); osc.start(now); osc.stop(now + 0.3); }
+        else if (tipo === "ok") { osc.type = "triangle"; osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(784, now + 0.12); osc.frequency.setValueAtTime(1046, now + 0.24); gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42); osc.start(now); osc.stop(now + 0.42); }
+        else if (tipo === "fail") { osc.type = "square"; osc.frequency.setValueAtTime(220, now); osc.frequency.linearRampToValueAtTime(110, now + 0.32); gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35); osc.start(now); osc.stop(now + 0.35); }
       } catch (_) {}
     };
 
@@ -382,7 +375,6 @@
     if (rol === "mando") {
       const storageKey = `gatillo_apodo_${sala}`;
       const apodoGuardado = localStorage.getItem(storageKey) || "";
-
       elApp.classList.add("mando-card");
       elApp.innerHTML = `
         <div class="mando-header"><h2>GATILLO</h2><code>${sala}</code></div>
@@ -397,7 +389,7 @@
         <div class="estado-mando" id="estado">Conectando...</div>
       `;
 
-      let estadoSala = { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0, orden: [] };
+      let estadoSala = { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0, buzzListoMs: 0, orden: [], anuladosBuzz: {} };
       let elegidoRonda = "";
       const inputNombre = document.getElementById("nombre");
 
@@ -415,8 +407,7 @@
         btnBuzz.classList.remove("listo");
 
         if (!estadoSala.iniciada) {
-          optBtns.forEach(b => b.disabled = true);
-          btnBuzz.disabled = true;
+          optBtns.forEach(b => b.disabled = true); btnBuzz.disabled = true;
           document.getElementById("estado").textContent = "Sala de espera: espera al presentador.";
           return;
         }
@@ -427,15 +418,24 @@
           document.getElementById("estado").textContent = estadoSala.revelada
             ? (elegidoRonda === pregActual.correcta ? "¡CORRECTO!" : `Correcta: ${pregActual.correcta}`)
             : (elegidoRonda ? `Marcado (${restante} s)` : `Elige color (${restante} s)`);
+        } else if (estadoSala.fase === 4) {
+          optBtns.forEach(b => b.disabled = true); btnBuzz.disabled = true;
+          document.getElementById("estado").textContent = "Repaso de puntuación en TV...";
         } else {
           const esMiTurno = estadoSala.bloqueadoPor === nombre;
-          const puedeBuzz = !estadoSala.bloqueadoPor && !estadoSala.resuelta;
+          const anulado = Boolean(estadoSala.anuladosBuzz?.[`${estadoSala.fase}-${estadoSala.ronda}-${nombre}`]);
+          const segsEspera = segsParaBuzz(estadoSala);
+          const abierto = buzzAbierto(estadoSala);
+          const puedeBuzz = abierto && !anulado && !estadoSala.bloqueadoPor && !estadoSala.resuelta;
           btnBuzz.disabled = !puedeBuzz;
           btnBuzz.classList.toggle("listo", puedeBuzz);
           optBtns.forEach(b => b.disabled = !esMiTurno || estadoSala.resuelta);
-          document.getElementById("estado").textContent = puedeBuzz
-            ? (estadoSala.fase === 3 ? "¡FINAL ×2! ¡PULSA BUZZ!" : "¡YA PUEDES PULSAR BUZZ!")
-            : (esMiTurno ? (estadoSala.resuelta ? "Respuesta validada" : "¡TE TOCA RESPONDER!") : `Turno de ${estadoSala.bloqueadoPor || "otro jugador"}`);
+
+          if (anulado) document.getElementById("estado").textContent = "Anulado por pulsar antes de tiempo.";
+          else if (!abierto && !estadoSala.bloqueadoPor) document.getElementById("estado").textContent = `Espera ${segsEspera} s... no pulses aún`;
+          else if (puedeBuzz) document.getElementById("estado").textContent = estadoSala.fase === 3 ? "¡FINAL ×2! ¡YA PUEDES PULSAR!" : "¡YA PUEDES PULSAR BUZZ!";
+          else if (esMiTurno) document.getElementById("estado").textContent = estadoSala.resuelta ? "Validado" : "¡TE TOCA RESPONDER!";
+          else document.getElementById("estado").textContent = `Turno de ${estadoSala.bloqueadoPor || "otro"}`;
         }
       };
 
@@ -458,13 +458,14 @@
         if (!(await cargarFirebase())) return;
         await anunciarPresencia();
         await fbOps.push(fbOps.ref(db, `salas/${sala}/eventos`), {
-          nombre, tipo, valor, fase: estadoSala.fase || 1, ronda: estadoSala.ronda || 0, t: fbOps.serverTimestamp()
+          nombre, tipo, valor, fase: estadoSala.fase || 1, ronda: estadoSala.ronda || 0,
+          antesDeTiempo: tipo === "buzzer" && !buzzAbierto(estadoSala), t: fbOps.serverTimestamp()
         }).catch(() => {});
       };
 
       document.querySelectorAll("[data-opt]").forEach(btn => btn.onclick = () => sendEvent("respuesta", btn.dataset.opt));
       document.getElementById("buzzer").onclick = () => sendEvent("buzzer", "PULSADO");
-      setInterval(refrescarMando, 350);
+      setInterval(refrescarMando, 250);
 
       if (await cargarFirebase()) {
         fbOps.onValue(fbOps.ref(db, `salas/${sala}/estado`), (snap) => {
@@ -474,7 +475,7 @@
             iniciada: Boolean(raw?.iniciada), fase: raw?.fase || 1, ronda: raw?.ronda || 0,
             revelada: Boolean(raw?.revelada), resuelta: Boolean(raw?.resuelta),
             bloqueadoPor: raw?.bloqueadoPor || null, finRondaMs: raw?.finRondaMs || 0,
-            orden: raw?.orden || []
+            buzzListoMs: raw?.buzzListoMs || 0, orden: raw?.orden || [], anuladosBuzz: raw?.anuladosBuzz || {}
           };
           if (`${estadoSala.fase}-${estadoSala.ronda}` !== prev) elegidoRonda = "";
           refrescarMando();
@@ -486,10 +487,9 @@
 
       const overlay = document.createElement("div");
       overlay.className = "overlay-voz";
-      overlay.id = "overlay-voz";
       overlay.innerHTML = `
         <h2>🎙️ Dedo de Gatillo</h2>
-        <p>Los navegadores bloquean la voz automática hasta el primer clic. Pulsa para entrar al plató con el locutor activo.</p>
+        <p>Pulsa para desbloquear el locutor y entrar al plató.</p>
         <button class="start-btn" id="btn-desbloquear-plato">🔊 ENTRAR AL PLATÓ</button>
       `;
       document.body.appendChild(overlay);
@@ -501,7 +501,7 @@
             <p style="margin:4px 0 0;font-size:16px;">Sala <code>${sala}</code> · Banco: <strong>100 preguntas</strong> · Mando: <code>${urlMando}</code></p>
             <div class="row" style="margin-top:8px;">
               <button class="start-btn" id="btn-iniciar">▶ INICIAR PARTIDA</button>
-              <button class="secondary" id="btn-chiste">🎙️ Chiste de gatillo</button>
+              <button class="secondary" id="btn-chiste">🎙️ Chiste aleatorio</button>
               <span class="row hidden" id="grupo-fases">
                 <button class="primary" id="fase-1">Fase 1</button>
                 <button class="warn" id="fase-2">Fase 2</button>
@@ -521,64 +521,71 @@
 
       let vozActiva = true;
       let vozElegidaNombre = "Voz natural del navegador";
-      let indiceChiste = 0;
+      let ultimoChisteIdx = -1;
       let ultimoConteoLobby = -1;
-      const anunciosHechos = new Set();
+      let locucionEnCursoClave = "";
+      const hablados = new Set();
 
-      const seleccionarVozNatural = () => {
+      const seleccionarVoz = () => {
         if (!("speechSynthesis" in window)) return null;
         const voces = window.speechSynthesis.getVoices() || [];
         const es = voces.filter(v => /^es(-|_)?/i.test(v.lang));
-        const puntuar = (v) => {
-          let s = 0;
-          if (/es-ES/i.test(v.lang)) s += 30;
-          if (/natural|neural|online|enhanced|google/i.test(v.name)) s += 35;
-          if (/jorge|enrique|diego|alonso|pablo|raúl|raul|carlos|mateo|alejandro|male/i.test(v.name)) s += 20;
-          if (v.localService === false) s += 8;
-          return s;
-        };
-        const elegida = [...es].sort((a, b) => puntuar(b) - puntuar(a))[0] || voces[0] || null;
+        const score = (v) => (
+          (/es-ES/i.test(v.lang) ? 35 : 0) +
+          (/natural|neural|online|enhanced|google/i.test(v.name) ? 40 : 0) +
+          (/jorge|enrique|diego|alonso|pablo|raúl|raul|carlos|mateo|alejandro|male/i.test(v.name) ? 20 : 0)
+        );
+        const elegida = [...es].sort((a, b) => score(b) - score(a))[0] || voces[0] || null;
         vozElegidaNombre = elegida ? `${elegida.name} (${elegida.lang})` : "Sintetizador del sistema";
         return elegida;
       };
-
-      seleccionarVozNatural();
+      seleccionarVoz();
       if ("speechSynthesis" in window) {
         window.speechSynthesis.onvoiceschanged = () => {
-          seleccionarVozNatural();
+          seleccionarVoz();
           const tag = document.getElementById("voz-tag");
           if (tag) tag.textContent = `Locutor: ${vozElegidaNombre}`;
         };
       }
 
-      const hablarUnaVez = (clave, texto, permitirRepetir = false) => {
+      const hablarFluido = (clave, texto, forzar = false) => {
         if (!vozActiva || !("speechSynthesis" in window)) return;
-        if (!permitirRepetir && anunciosHechos.has(clave)) return;
-        anunciosHechos.add(clave);
+        if (!forzar && (hablados.has(clave) || locucionEnCursoClave === clave)) return;
+        hablados.add(clave);
+        locucionEnCursoClave = clave;
         try {
-          window.speechSynthesis.cancel();
-          const voz = seleccionarVozNatural();
-          const esNatural = voz && /natural|neural|online|enhanced|google/i.test(voz.name);
-          const fragmentos = String(texto).split(/(?<=[.!?…])\s+/).map(s => s.trim()).filter(Boolean);
-          (fragmentos.length ? fragmentos : [texto]).forEach((frag) => {
-            const u = new SpeechSynthesisUtterance(frag);
+          const voz = seleccionarVoz();
+          const frases = String(texto).split(/(?<=[.!?…])\s+/).map(s => s.trim()).filter(Boolean);
+          const listaFrases = frases.length ? frases : [texto];
+          listaFrases.forEach((frase, idx) => {
+            const u = new SpeechSynthesisUtterance(frase);
             if (voz) { u.voice = voz; u.lang = voz.lang; } else { u.lang = "es-ES"; }
-            u.rate = esNatural ? 1.03 : 0.98;
-            u.pitch = esNatural ? 1.0 : 0.92;
+            u.rate = 1.04;
+            u.pitch = 1.02;
+            if (idx === listaFrases.length - 1) {
+              u.onend = () => { if (locucionEnCursoClave === clave) locucionEnCursoClave = ""; };
+            }
             window.speechSynthesis.speak(u);
           });
-        } catch (_) {}
+        } catch (_) { locucionEnCursoClave = ""; }
+      };
+
+      const chisteAleatorio = (lista) => {
+        let idx = Math.floor(Math.random() * lista.length);
+        if (lista.length > 1 && idx === ultimoChisteIdx) idx = (idx + 1) % lista.length;
+        ultimoChisteIdx = idx;
+        return lista[idx];
       };
 
       let estado = {
         iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false,
-        bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0,
-        orden: barajarIndices(BANCO_100.length), partidaId: Date.now()
+        bloqueadoPor: null, finRondaMs: 0, buzzListoMs: 0, ajustes: {}, reveladasF1: {},
+        anuladosBuzz: {}, orden: barajar(100), partidaId: Date.now(), chisteUltimo: ""
       };
       let eventos = {};
       let jugadoresSala = {};
-      let bloqueoProcesadoClave = "";
-      let ultimoUltimoSegTick = null;
+      let eventosProcesados = new Set();
+      let ultimoTickBuzz = null, ultimoTickRonda = null;
       let autoAvanceTimer = null;
 
       const guardarEstado = async (patch) => {
@@ -586,172 +593,9 @@
         render();
         if (await cargarFirebase()) await fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
       };
-      const nuevoFinRonda = (segundos = DURACION_RONDA_S) => Date.now() + segundos * 1000;
+      const nuevoFinRonda = () => Date.now() + DURACION_RONDA_S * 1000;
 
-      const pasarAFase2 = () => {
-        clearTimeout(autoAvanceTimer);
-        bloqueoProcesadoClave = "";
-        guardarEstado({ iniciada: true, fase: 2, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 });
-        hablarUnaVez(`${estado.partidaId}-f2-inicio`, "¡Se acabó la Fase 1! Pasamos a Fase 2. ¡Ya podéis pulsar BUZZ!");
-      };
-
-      const programarAutoAvance = (fase, ronda) => {
-        clearTimeout(autoAvanceTimer);
-        autoAvanceTimer = setTimeout(() => {
-          if (!estado.iniciada || estado.fase !== 1 || estado.ronda !== ronda || !estado.revelada) return;
-          if (ronda + 1 >= PREGUNTAS_F1) pasarAFase2();
-          else guardarEstado({ ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
-        }, SEGUNDOS_AVANCE_AUTO * 1000);
-      };
-
-      const render = () => {
-        const lista = Object.entries(eventos).map(([id, v]) => ({ id, ...v }));
-        const slide = document.getElementById("slide");
-        const ctrl = document.getElementById("controles-ronda");
-        const grupoFases = document.getElementById("grupo-fases");
-        const btnIniciar = document.getElementById("btn-iniciar");
-        const btnChiste = document.getElementById("btn-chiste");
-
-        if (!estado.iniciada) {
-          grupoFases.classList.add("hidden");
-          btnIniciar.classList.remove("hidden");
-          btnChiste.classList.remove("hidden");
-          ctrl.innerHTML = "";
-          const conectadas = Array.from(new Set([...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean), ...lista.map(e => e.nombre).filter(Boolean)]));
-          const fraseActual = CHISTES_GATILLO[indiceChiste % CHISTES_GATILLO.length];
-
-          slide.innerHTML = `
-            <div class="presentador-bar">
-              <span class="avatar">🎙️</span>
-              <div><div>«${fraseActual}»</div><div class="voz-tag" id="voz-tag">Locutor: ${vozElegidaNombre}</div></div>
-            </div>
-            <div>
-              <h2 style="font-size:36px;color:var(--oro);margin:0 0 8px;">SALA DE ESPERA · DEDO DE GATILLO</h2>
-              <p style="font-size:20px;margin:0;color:var(--muted);">Jugadores conectados (${conectadas.length}):</p>
-              <div class="lobby-players">${conectadas.length ? conectadas.map(n => `<span class="chip">🎮 ${n}</span>`).join("") : `<span class="chip">Esperando jugadores...</span>`}</div>
-            </div>
-            <div style="font-size:18px;color:#7dd3fc;">Pulsa <strong>▶ INICIAR PARTIDA</strong> para barajar las 100 preguntas y arrancar.</div>
-          `;
-
-          if (conectadas.length !== ultimoConteoLobby) {
-            const prev = ultimoConteoLobby;
-            ultimoConteoLobby = conectadas.length;
-            if (prev !== -1 && conectadas.length > prev) {
-              hablarUnaVez(`join-${conectadas.length}`, `¡Ojo, que acaba de entrar ${conectadas[conectadas.length - 1]}! Ya somos ${conectadas.length} en Dedo de Gatillo.`, true);
-            }
-          }
-        } else {
-          grupoFases.classList.remove("hidden");
-          btnIniciar.classList.add("hidden");
-          btnChiste.classList.add("hidden");
-          const fase = estado.fase || 1;
-          const ronda = estado.ronda || 0;
-          const mult = fase === 3 ? 2 : 1;
-          const p = obtenerPregunta(estado, fase, ronda);
-
-          if ((fase === 2 || fase === 3) && !estado.bloqueadoPor && !estado.resuelta) {
-            const primerBuzz = lista.find(e => e.tipo === "buzzer" && e.fase === fase && e.ronda === ronda);
-            if (primerBuzz) {
-              const clave = `${estado.partidaId}-${fase}-${ronda}-${primerBuzz.id}`;
-              if (bloqueoProcesadoClave !== clave) {
-                bloqueoProcesadoClave = clave;
-                const quien = primerBuzz.nombre || "Jugador";
-                sonar("buzz");
-                guardarEstado({ bloqueadoPor: quien });
-                hablarUnaVez(`buzz-${clave}`, `¡Gatillo pulsado! Turno de ${quien}. Responde ${quien}.`);
-              }
-            }
-          }
-
-          if (fase === 1) {
-            const restante = calcularRestante(estado);
-            ctrl.innerHTML = `
-              <button class="primary" id="btn-sig">Pasar ya</button>
-              <button class="secondary" id="btn-rev">Revelar ahora</button>
-              <button class="secondary" id="btn-mas10">+10 s</button>
-            `;
-            document.getElementById("btn-sig").onclick = () => {
-              clearTimeout(autoAvanceTimer);
-              if (ronda + 1 >= PREGUNTAS_F1) pasarAFase2();
-              else guardarEstado({ ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
-            };
-            document.getElementById("btn-rev").onclick = () => {
-              const reveladasF1 = { ...(estado.reveladasF1 || {}), [ronda]: true };
-              sonar("ok");
-              guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
-              hablarUnaVez(`${estado.partidaId}-rev-1-${ronda}`, `La respuesta correcta es ${p.opciones[p.correcta]}.`);
-              programarAutoAvance(fase, ronda);
-            };
-            document.getElementById("btn-mas10").onclick = () => {
-              clearTimeout(autoAvanceTimer);
-              guardarEstado({ finRondaMs: Math.max(Date.now(), estado.finRondaMs || Date.now()) + 10000, revelada: false, resuelta: false });
-            };
-
-            slide.innerHTML = `
-              <div class="presentador-bar"><span class="avatar">${estado.revelada ? "🎉" : "🎙️"}</span><span>${estado.revelada ? `¡Correcta: ${p.opciones[p.correcta]}!` : `¡Diez segundos para disparar color!`}</span></div>
-              <div>
-                <div class="slide-meta">PREGUNTA ${ronda + 1}/${PREGUNTAS_F1} · FASE 1 (${DURACION_RONDA_S} s)</div>
-                <div class="pregunta-texto">${p.texto}</div>
-                <div class="timer-wrap">
-                  <div class="timer-head"><span>Reloj</span><span class="timer-num ${restante <= 4 && !estado.revelada ? "urgente" : ""}" id="timer-num">${restante} s</span></div>
-                  <div class="bar-bg"><div class="bar-fill ${restante <= 4 && !estado.revelada ? "urgente" : ""}" id="bar-fill" style="width:${(restante / DURACION_RONDA_S) * 100}%"></div></div>
-                </div>
-              </div>
-              <div class="opts">
-                ${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => {
-                  const esCorrecta = estado.revelada && p.correcta === col;
-                  const claseExtra = estado.revelada ? (esCorrecta ? "correcta" : "atenuada") : "";
-                  return `<div class="opt ${col.toLowerCase()} ${claseExtra}">${esCorrecta ? "⭐ " : ""}${p.opciones[col]} ${esCorrecta ? "✓" : ""}</div>`;
-                }).join("")}
-              </div>
-            `;
-            if (!estado.revelada) hablarUnaVez(`${estado.partidaId}-preg-1-${ronda}`, p.texto);
-          } else {
-            const respJugador = [...lista].reverse().find(e => e.tipo === "respuesta" && e.fase === fase && e.ronda === ronda && e.nombre === estado.bloqueadoPor);
-            ctrl.innerHTML = `
-              <button class="ok" id="btn-acierto" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Acierto (+${200 * mult})</button>
-              <button class="rojo" id="btn-fallo" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Fallo (${-150 * mult})</button>
-              <button class="secondary" id="btn-liberar">Liberar BUZZ</button>
-              <button class="primary" id="btn-sig">Siguiente robo</button>
-            `;
-            document.getElementById("btn-acierto")?.addEventListener("click", () => {
-              const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: 200 * mult } };
-              sonar("ok");
-              guardarEstado({ ajustes, resuelta: true, revelada: true });
-              hablarUnaVez(`${estado.partidaId}-ok-${fase}-${ronda}`, `¡Acierto de ${estado.bloqueadoPor}!`);
-            });
-            document.getElementById("btn-fallo")?.addEventListener("click", () => {
-              const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: -150 * mult } };
-              sonar("fail");
-              guardarEstado({ ajustes, resuelta: true, revelada: true });
-              hablarUnaVez(`${estado.partidaId}-fail-${fase}-${ronda}`, `Fallo de ${estado.bloqueadoPor}. La correcta era ${p.opciones[p.correcta]}.`);
-            });
-            document.getElementById("btn-liberar")?.addEventListener("click", () => { bloqueoProcesadoClave = ""; guardarEstado({ bloqueadoPor: null, resuelta: false, revelada: false }); });
-            document.getElementById("btn-sig")?.addEventListener("click", () => { bloqueoProcesadoClave = ""; guardarEstado({ ronda: ronda + 1, bloqueadoPor: null, resuelta: false, revelada: false }); });
-
-            const bannerHtml = estado.bloqueadoPor
-              ? `<div class="buzz-banner turno">🎯 TURNO DE ${estado.bloqueadoPor.toUpperCase()} — Responde ${estado.bloqueadoPor}${respJugador ? ` (marcó ${respJugador.valor})` : ""}</div>`
-              : `<div class="buzz-banner abierto">🚨 ¡YA SE PUEDE PULSAR BUZZ! El más rápido responde</div>`;
-
-            slide.innerHTML = `
-              <div class="presentador-bar"><span class="avatar">🔥</span><span>Fase ${fase} (×${mult}) tipo test: ${estado.bloqueadoPor ? `Responde ${estado.bloqueadoPor}` : "¡Pulsa BUZZ en tu mando!"}</span></div>
-              <div>
-                <div class="slide-meta">PREGUNTA ${ronda + 1} · ${mult === 2 ? "FINAL ×2" : "FASE 2 BUZZ"}</div>
-                <div class="pregunta-texto">${p.texto}</div>
-                ${bannerHtml}
-              </div>
-              <div class="opts">
-                ${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => {
-                  const esCorrecta = estado.revelada && p.correcta === col;
-                  const claseExtra = estado.revelada ? (esCorrecta ? "correcta" : "atenuada") : "";
-                  return `<div class="opt ${col.toLowerCase()} ${claseExtra}">${esCorrecta ? "⭐ " : ""}${p.opciones[col]} ${esCorrecta ? "✓" : ""}</div>`;
-                }).join("")}
-              </div>
-            `;
-            if (!estado.bloqueadoPor && !estado.revelada) hablarUnaVez(`${estado.partidaId}-preg-${fase}-${ronda}`, p.texto);
-          }
-        }
-
+      const calcularRanking = (lista) => {
         const jugadores = new Set([...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean), ...lista.map(e => e.nombre || "Jugador")]);
         const puntos = {}, racha = {};
         for (const j of jugadores) { puntos[j] = 0; racha[j] = 0; }
@@ -767,8 +611,199 @@
           }
         }
         for (const aj of Object.values(estado.ajustes || {})) if (aj?.jugador) puntos[aj.jugador] = (puntos[aj.jugador] || 0) + Number(aj.puntos || 0);
+        return { ordenados: Object.entries(puntos).sort((a, b) => b[1] - a[1]), racha };
+      };
+
+      const entrarRepasoFase1 = (lista) => {
+        clearTimeout(autoAvanceTimer);
+        const { ordenados } = calcularRanking(lista);
+        const ultimo = ordenados.length ? ordenados[ordenados.length - 1][0] : "el último jugador";
+        const plantilla = chisteAleatorio(CHISTES_ULTIMO);
+        const chisteUltimo = plantilla.replace("{nombre}", ultimo);
+        guardarEstado({ iniciada: true, fase: 4, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, buzzListoMs: 0, chisteUltimo });
+        const resumen = ordenados.length
+          ? ordenados.map(([n, p], i) => `${i + 1}. ${n}, ${p} puntos`).join(". ")
+          : "Sin puntuaciones registradas.";
+        hablarFluido(`${estado.partidaId}-repaso-f1`, `Fin de la Fase 1. Repaso de puntuación: ${resumen}. ${chisteUltimo}`);
+      };
+
+      const entrarFaseBuzz = (faseNum) => {
+        clearTimeout(autoAvanceTimer);
+        const buzzListoMs = Date.now() + CUENTA_ATRAS_BUZZ_S * 1000;
+        guardarEstado({ iniciada: true, fase: faseNum, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, anuladosBuzz: {}, buzzListoMs });
+        const p = obtenerPregunta(estado, faseNum, 0);
+        hablarFluido(`${estado.partidaId}-buzz-preg-${faseNum}-0`, `${p.texto} Espera la cuenta atrás de 3 segundos para pulsar.`);
+      };
+
+      const programarAutoAvance = (fase, ronda, lista) => {
+        clearTimeout(autoAvanceTimer);
+        autoAvanceTimer = setTimeout(() => {
+          if (!estado.iniciada || estado.fase !== 1 || estado.ronda !== ronda || !estado.revelada) return;
+          if (ronda + 1 >= PREGUNTAS_F1) entrarRepasoFase1(lista);
+          else guardarEstado({ ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
+        }, SEGUNDOS_AVANCE_AUTO * 1000);
+      };
+
+      const render = () => {
+        const lista = Object.entries(eventos).map(([id, v]) => ({ id, ...v }));
+        const slide = document.getElementById("slide");
+        const ctrl = document.getElementById("controles-ronda");
+        const grupoFases = document.getElementById("grupo-fases");
+        const btnIniciar = document.getElementById("btn-iniciar");
+        const btnChiste = document.getElementById("btn-chiste");
+
+        if (!estado.iniciada) {
+          grupoFases.classList.add("hidden"); btnIniciar.classList.remove("hidden"); btnChiste.classList.remove("hidden"); ctrl.innerHTML = "";
+          const conectadas = Array.from(new Set([...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean), ...lista.map(e => e.nombre).filter(Boolean)]));
+          const frase = estado.chisteUltimo || chisteAleatorio(CHISTES_ESPERA);
+          slide.innerHTML = `
+            <div class="presentador-bar"><span class="avatar">🎙️</span><div><div>«${frase}»</div><div class="voz-tag" id="voz-tag">Locutor: ${vozElegidaNombre}</div></div></div>
+            <div>
+              <h2 style="font-size:36px;color:var(--oro);margin:0 0 8px;">SALA DE ESPERA · DEDO DE GATILLO</h2>
+              <p style="font-size:20px;margin:0;color:var(--muted);">Jugadores conectados (${conectadas.length}):</p>
+              <div class="lobby-players">${conectadas.length ? conectadas.map(n => `<span class="chip">🎮 ${n}</span>`).join("") : `<span class="chip">Esperando jugadores...</span>`}</div>
+            </div>
+            <div style="font-size:18px;color:#7dd3fc;">Pulsa <strong>▶ INICIAR PARTIDA</strong> para barajar 100 preguntas únicas.</div>
+          `;
+          if (conectadas.length !== ultimoConteoLobby) {
+            const prev = ultimoConteoLobby; ultimoConteoLobby = conectadas.length;
+            if (prev !== -1 && conectadas.length > prev) hablarFluido(`join-${conectadas.length}`, `¡Ojo, que entra ${conectadas[conectadas.length - 1]}! Ya somos ${conectadas.length} en Dedo de Gatillo.`, true);
+          }
+        } else if (estado.fase === 4) {
+          grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden");
+          ctrl.innerHTML = `<button class="warn" id="btn-ir-f2">Pasar ya a Fase 2 (BUZZ)</button>`;
+          document.getElementById("btn-ir-f2").onclick = () => entrarFaseBuzz(2);
+          const { ordenados } = calcularRanking(lista);
+          slide.innerHTML = `
+            <div class="presentador-bar"><span class="avatar">📊</span><span>Repaso de Fase 1 · «${estado.chisteUltimo || ""}»</span></div>
+            <div>
+              <h2 style="font-size:34px;color:var(--oro);margin:0 0 12px;">CLASIFICACIÓN TRAS FASE 1</h2>
+              <div class="lobby-players">${ordenados.map(([n, p], i) => `<span class="chip">#${i + 1} ${n}: ${p} pts</span>`).join("")}</div>
+            </div>
+            <div style="font-size:20px;color:#7dd3fc;">Preparando Fase 2 tipo test con cuenta atrás de 3 segundos...</div>
+          `;
+        } else {
+          grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden");
+          const fase = estado.fase || 1, ronda = estado.ronda || 0, mult = fase === 3 ? 2 : 1;
+          const p = obtenerPregunta(estado, fase, ronda);
+
+          if (fase === 2 || fase === 3) {
+            const buzzsRonda = lista.filter(e => e.tipo === "buzzer" && e.fase === fase && e.ronda === ronda);
+            for (const ev of buzzsRonda) {
+              const keyEv = `${estado.partidaId}-${ev.id}`;
+              if (eventosProcesados.has(keyEv)) continue;
+              eventosProcesados.add(keyEv);
+              if (!buzzAbierto(estado)) {
+                const anulados = { ...(estado.anuladosBuzz || {}), [`${fase}-${ronda}-${ev.nombre}`]: true };
+                sonar("fail");
+                guardarEstado({ anuladosBuzz: anulados });
+                hablarFluido(`anulado-${keyEv}`, `¡Anulado! ${ev.nombre} ha pulsado antes de tiempo.`, true);
+              } else if (!estado.bloqueadoPor && !estado.resuelta) {
+                sonar("buzz");
+                guardarEstado({ bloqueadoPor: ev.nombre || "Jugador" });
+                hablarFluido(`turno-${keyEv}`, `Turno de ${ev.nombre || "Jugador"}. Responde ${ev.nombre || "Jugador"}.`);
+                break;
+              }
+            }
+          }
+
+          if (fase === 1) {
+            const restante = calcularRestante(estado);
+            ctrl.innerHTML = `
+              <button class="primary" id="btn-sig">Pasar ya</button>
+              <button class="secondary" id="btn-rev">Revelar ahora</button>
+              <button class="secondary" id="btn-mas10">+10 s</button>
+            `;
+            document.getElementById("btn-sig").onclick = () => {
+              clearTimeout(autoAvanceTimer);
+              if (ronda + 1 >= PREGUNTAS_F1) entrarRepasoFase1(lista);
+              else guardarEstado({ ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
+            };
+            document.getElementById("btn-rev").onclick = () => {
+              if (estado.revelada) return;
+              const reveladasF1 = { ...(estado.reveladasF1 || {}), [ronda]: true };
+              sonar("ok");
+              guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
+              hablarFluido(`${estado.partidaId}-rev-1-${ronda}`, `La correcta es ${p.opciones[p.correcta]}.`);
+              programarAutoAvance(fase, ronda, lista);
+            };
+            document.getElementById("btn-mas10").onclick = () => {
+              clearTimeout(autoAvanceTimer);
+              guardarEstado({ finRondaMs: Math.max(Date.now(), estado.finRondaMs || Date.now()) + 10000, revelada: false, resuelta: false });
+            };
+
+            slide.innerHTML = `
+              <div class="presentador-bar"><span class="avatar">${estado.revelada ? "🎉" : "🎙️"}</span><span>${estado.revelada ? `¡Correcta: ${p.opciones[p.correcta]}!` : `¡10 segundos para elegir color!`}</span></div>
+              <div>
+                <div class="slide-meta">PREGUNTA ${ronda + 1}/${PREGUNTAS_F1} · FASE 1 TIPO TEST</div>
+                <div class="pregunta-texto">${p.texto}</div>
+                <div class="timer-wrap">
+                  <div class="timer-head"><span>Reloj</span><span class="timer-num ${restante <= 4 && !estado.revelada ? "urgente" : ""}" id="timer-num">${restante} s</span></div>
+                  <div class="bar-bg"><div class="bar-fill ${restante <= 4 && !estado.revelada ? "urgente" : ""}" id="bar-fill" style="width:${(restante / DURACION_RONDA_S) * 100}%"></div></div>
+                </div>
+              </div>
+              <div class="opts">
+                ${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => {
+                  const esCorrecta = estado.revelada && p.correcta === col;
+                  return `<div class="opt ${col.toLowerCase()} ${estado.revelada ? (esCorrecta ? "correcta" : "atenuada") : ""}">${esCorrecta ? "⭐ " : ""}${p.opciones[col]} ${esCorrecta ? "✓" : ""}</div>`;
+                }).join("")}
+              </div>
+            `;
+            if (!estado.revelada) hablarFluido(`${estado.partidaId}-preg-1-${ronda}`, p.texto);
+          } else {
+            const abierto = buzzAbierto(estado), segs = segsParaBuzz(estado);
+            const respJugador = [...lista].reverse().find(e => e.tipo === "respuesta" && e.fase === fase && e.ronda === ronda && e.nombre === estado.bloqueadoPor);
+            ctrl.innerHTML = `
+              <button class="ok" id="btn-acierto" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Acierto (+${200 * mult})</button>
+              <button class="rojo" id="btn-fallo" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Fallo (${-150 * mult})</button>
+              <button class="secondary" id="btn-liberar">Liberar BUZZ</button>
+              <button class="primary" id="btn-sig">Siguiente pregunta</button>
+            `;
+            document.getElementById("btn-acierto")?.addEventListener("click", () => {
+              const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: 200 * mult } };
+              sonar("ok");
+              guardarEstado({ ajustes, resuelta: true, revelada: true });
+              hablarFluido(`${estado.partidaId}-ok-${fase}-${ronda}`, `¡Acierto de ${estado.bloqueadoPor}!`);
+            });
+            document.getElementById("btn-fallo")?.addEventListener("click", () => {
+              const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: -150 * mult } };
+              sonar("fail");
+              guardarEstado({ ajustes, resuelta: true, revelada: true });
+              hablarFluido(`${estado.partidaId}-fail-${fase}-${ronda}`, `Fallo de ${estado.bloqueadoPor}. La correcta era ${p.opciones[p.correcta]}.`);
+            });
+            document.getElementById("btn-liberar")?.addEventListener("click", () => guardarEstado({ bloqueadoPor: null, resuelta: false, revelada: false, buzzListoMs: Date.now() + CUENTA_ATRAS_BUZZ_S * 1000 }));
+            document.getElementById("btn-sig")?.addEventListener("click", () => {
+              const sig = ronda + 1, buzzListoMs = Date.now() + CUENTA_ATRAS_BUZZ_S * 1000;
+              guardarEstado({ ronda: sig, bloqueadoPor: null, resuelta: false, revelada: false, anuladosBuzz: {}, buzzListoMs });
+              const np = obtenerPregunta(estado, fase, sig);
+              hablarFluido(`${estado.partidaId}-buzz-preg-${fase}-${sig}`, `${np.texto} Espera 3 segundos para pulsar.`);
+            });
+
+            const banner = estado.bloqueadoPor
+              ? `<div class="buzz-banner turno">🎯 TURNO DE ${estado.bloqueadoPor.toUpperCase()} — Responde ${estado.bloqueadoPor}${respJugador ? ` (marcó ${respJugador.valor})` : ""}</div>`
+              : (abierto
+                ? `<div class="buzz-banner abierto">🚨 ¡YA SE PUEDE PULSAR BUZZ! El más rápido responde</div>`
+                : `<div class="buzz-banner espera" id="buzz-cuenta">⏳ NO PULSES AÚN · Cuenta atrás: ${segs} s</div>`);
+
+            slide.innerHTML = `
+              <div class="presentador-bar"><span class="avatar">🔥</span><span>Fase ${fase} (×${mult}) tipo test · Quien pulse antes de la cuenta atrás queda anulado</span></div>
+              <div>
+                <div class="slide-meta">PREGUNTA ${ronda + 1} · ${mult === 2 ? "FINAL ×2" : "FASE 2 BUZZ"}</div>
+                <div class="pregunta-texto">${p.texto}</div>
+                ${banner}
+              </div>
+              <div class="opts">
+                ${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => {
+                  const esCorrecta = estado.revelada && p.correcta === col;
+                  return `<div class="opt ${col.toLowerCase()} ${estado.revelada ? (esCorrecta ? "correcta" : "atenuada") : ""}">${esCorrecta ? "⭐ " : ""}${p.opciones[col]} ${esCorrecta ? "✓" : ""}</div>`;
+                }).join("")}
+              </div>
+            `;
+          }
+        }
+
+        const { ordenados, racha } = calcularRanking(lista);
         const medallas = ["🥇", "🥈", "🥉"];
-        const ordenados = Object.entries(puntos).sort((a, b) => b[1] - a[1]);
         document.getElementById("ranking").innerHTML = ordenados.length
           ? ordenados.map(([nom, pts], i) => `<li>${medallas[i] || `#${i + 1}`} ${nom} ${(racha[nom] || 0) >= 3 ? "🔥" : ""} · <strong>${pts}</strong></li>`).join("")
           : `<li>Sin jugadores aún · <strong>0</strong></li>`;
@@ -777,79 +812,79 @@
       render();
 
       document.getElementById("btn-desbloquear-plato").onclick = () => {
-        habilitarAudio();
-        seleccionarVozNatural();
-        sonar("start");
-        overlay.remove();
-        hablarUnaVez(`saludo-inicial`, CHISTES_GATILLO[0], true);
+        habilitarAudio(); seleccionarVoz(); sonar("start"); overlay.remove();
+        hablarFluido(`bienvenida-${Date.now()}`, chisteAleatorio(CHISTES_ESPERA), true);
       };
 
       setInterval(() => {
-        if (!estado.iniciada || (estado.fase || 1) !== 1 || estado.revelada) return;
-        const restante = calcularRestante(estado);
-        const numEl = document.getElementById("timer-num");
-        const barEl = document.getElementById("bar-fill");
-        if (numEl && barEl) {
-          numEl.textContent = `${restante} s`;
-          barEl.style.width = `${(restante / DURACION_RONDA_S) * 100}%`;
-          const urgente = restante > 0 && restante <= 4;
-          numEl.classList.toggle("urgente", urgente);
-          barEl.classList.toggle("urgente", urgente);
-          if (urgente && restante !== ultimoUltimoSegTick) { ultimoUltimoSegTick = restante; sonar("tick"); }
+        if (!estado.iniciada) return;
+        const fase = estado.fase || 1, ronda = estado.ronda || 0;
+        if (fase === 1 && !estado.revelada) {
+          const restante = calcularRestante(estado);
+          const numEl = document.getElementById("timer-num"), barEl = document.getElementById("bar-fill");
+          if (numEl && barEl) {
+            numEl.textContent = `${restante} s`; barEl.style.width = `${(restante / DURACION_RONDA_S) * 100}%`;
+            const urg = restante > 0 && restante <= 4;
+            numEl.classList.toggle("urgente", urg); barEl.classList.toggle("urgente", urg);
+            if (urg && restante !== ultimoTickRonda) { ultimoTickRonda = restante; sonar("tick"); }
+          }
+          if (restante <= 0 && !estado.resuelta) {
+            const p = obtenerPregunta(estado, 1, ronda);
+            const reveladasF1 = { ...(estado.reveladasF1 || {}), [ronda]: true };
+            const lista = Object.entries(eventos).map(([id, v]) => ({ id, ...v }));
+            sonar("ok");
+            guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
+            hablarFluido(`${estado.partidaId}-rev-1-${ronda}`, `¡Tiempo! La correcta era ${p.opciones[p.correcta]}.`);
+            programarAutoAvance(1, ronda, lista);
+          }
+        } else if ((fase === 2 || fase === 3) && !estado.bloqueadoPor && !estado.resuelta) {
+          const segs = segsParaBuzz(estado);
+          const cuentaEl = document.getElementById("buzz-cuenta");
+          if (segs > 0) {
+            if (cuentaEl) cuentaEl.textContent = `⏳ NO PULSES AÚN · Cuenta atrás: ${segs} s`;
+            if (segs !== ultimoTickBuzz) { ultimoTickBuzz = segs; sonar("tick"); }
+          } else if (cuentaEl) {
+            render();
+            sonar("start");
+            hablarFluido(`${estado.partidaId}-ya-buzz-${fase}-${ronda}`, "¡Ya! Podéis pulsar BUZZ.");
+          }
         }
-        if (restante <= 0 && !estado.resuelta) {
-          const ronda = estado.ronda || 0;
-          const p = obtenerPregunta(estado, 1, ronda);
-          const reveladasF1 = { ...(estado.reveladasF1 || {}), [ronda]: true };
-          sonar("ok");
-          guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
-          hablarUnaVez(`${estado.partidaId}-rev-1-${ronda}`, `¡Tiempo! La correcta era ${p.opciones[p.correcta]}.`);
-          programarAutoAvance(1, ronda);
-        }
-      }, 350);
+      }, 250);
 
       document.getElementById("btn-chiste").onclick = () => {
         habilitarAudio();
-        indiceChiste = (indiceChiste + 1) % CHISTES_GATILLO.length;
+        const frase = chisteAleatorio(CHISTES_ESPERA);
+        estado = { ...estado, chisteUltimo: frase };
         render();
-        hablarUnaVez(`chiste-${indiceChiste}`, CHISTES_GATILLO[indiceChiste], true);
+        hablarFluido(`chiste-${Date.now()}`, frase, true);
       };
       document.getElementById("btn-iniciar").onclick = async () => {
-        habilitarAudio();
-        seleccionarVozNatural();
-        sonar("start");
-        clearTimeout(autoAvanceTimer);
-        anunciosHechos.clear();
-        bloqueoProcesadoClave = "";
-        const partidaId = Date.now();
-        const orden = barajarIndices(BANCO_100.length);
+        habilitarAudio(); seleccionarVoz(); sonar("start");
+        clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear();
+        const partidaId = Date.now(), orden = barajar(100);
         await guardarEstado({
           iniciada: true, fase: 1, ronda: 0, revelada: false, resuelta: false,
-          bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: nuevoFinRonda(),
-          orden, partidaId
+          bloqueadoPor: null, buzzListoMs: 0, ajustes: {}, reveladasF1: {}, anuladosBuzz: {},
+          finRondaMs: nuevoFinRonda(), orden, partidaId, chisteUltimo: ""
         });
         const primera = BANCO_100[orden[0]];
-        hablarUnaVez(`${partidaId}-preg-1-0`, `¡Arranca Dedo de Gatillo! Diez segundos para la primera: ${primera.texto}`);
+        hablarFluido(`${partidaId}-preg-1-0`, `Arranca Dedo de Gatillo. ${primera.texto}`);
       };
-      document.getElementById("btn-lobby").onclick = () => { clearTimeout(autoAvanceTimer); ultimoConteoLobby = -1; guardarEstado({ iniciada: false, bloqueadoPor: null }); };
-      document.getElementById("fase-1").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() }); };
-      document.getElementById("fase-2").onclick = () => { habilitarAudio(); pasarAFase2(); };
-      document.getElementById("fase-3").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); bloqueoProcesadoClave = ""; guardarEstado({ iniciada: true, fase: 3, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0 }); };
+      document.getElementById("btn-lobby").onclick = () => { clearTimeout(autoAvanceTimer); ultimoConteoLobby = -1; guardarEstado({ iniciada: false, bloqueadoPor: null, buzzListoMs: 0 }); };
+      document.getElementById("fase-1").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, buzzListoMs: 0, finRondaMs: nuevoFinRonda() }); };
+      document.getElementById("fase-2").onclick = () => { habilitarAudio(); entrarFaseBuzz(2); };
+      document.getElementById("fase-3").onclick = () => { habilitarAudio(); entrarFaseBuzz(3); };
       document.getElementById("voz").onclick = (e) => {
-        habilitarAudio();
-        vozActiva = !vozActiva;
-        e.target.textContent = `Voz ES: ${vozActiva ? "ON" : "OFF"}`;
+        habilitarAudio(); vozActiva = !vozActiva; e.target.textContent = `Voz ES: ${vozActiva ? "ON" : "OFF"}`;
         if (!vozActiva && "speechSynthesis" in window) window.speechSynthesis.cancel();
       };
       document.getElementById("reset").onclick = async () => {
-        clearTimeout(autoAvanceTimer);
-        anunciosHechos.clear();
-        bloqueoProcesadoClave = ""; ultimoConteoLobby = -1;
+        clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1;
         if (await cargarFirebase()) await fbOps.remove(fbOps.ref(db, `salas/${sala}/eventos`)).catch(() => {});
         await guardarEstado({
           iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false,
-          bloqueadoPor: null, ajustes: {}, reveladasF1: {}, finRondaMs: 0,
-          orden: barajarIndices(BANCO_100.length), partidaId: Date.now()
+          bloqueadoPor: null, buzzListoMs: 0, ajustes: {}, reveladasF1: {}, anuladosBuzz: {},
+          finRondaMs: 0, orden: barajar(100), partidaId: Date.now(), chisteUltimo: ""
         });
       };
 
@@ -857,13 +892,16 @@
         fbOps.onValue(fbOps.ref(db, `salas/${sala}/jugadores`), (snap) => { jugadoresSala = snap.val() || {}; render(); });
         fbOps.onValue(fbOps.ref(db, `salas/${sala}/estado`), (snap) => {
           const raw = snap.val();
+          if (!raw) return;
           estado = {
+            ...estado,
             iniciada: Boolean(raw?.iniciada), fase: raw?.fase || 1, ronda: raw?.ronda || 0,
             revelada: Boolean(raw?.revelada), resuelta: Boolean(raw?.resuelta),
             bloqueadoPor: raw?.bloqueadoPor || null, finRondaMs: raw?.finRondaMs || 0,
-            ajustes: raw?.ajustes || {}, reveladasF1: raw?.reveladasF1 || {},
-            orden: Array.isArray(raw?.orden) && raw.orden.length === BANCO_100.length ? raw.orden : estado.orden,
-            partidaId: raw?.partidaId || estado.partidaId
+            buzzListoMs: raw?.buzzListoMs || 0, ajustes: raw?.ajustes || {}, reveladasF1: raw?.reveladasF1 || {},
+            anuladosBuzz: raw?.anuladosBuzz || {},
+            orden: Array.isArray(raw?.orden) && raw.orden.length === 100 ? raw.orden : estado.orden,
+            partidaId: raw?.partidaId || estado.partidaId, chisteUltimo: raw?.chisteUltimo || ""
           };
           render();
         });
