@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Dedo de Gatillo — Plató v3.7</title>
+  <title>Dedo de Gatillo — Plató v3.8</title>
   <style>
     :root {
       --bg: #070b19; --text: #f8fafc; --muted: #cbd5e1;
@@ -31,10 +31,11 @@
     .mando-card { max-width: 520px; padding: 16px; border-radius: 28px; border-color: rgba(251, 191, 36, 0.45); }
     .mando-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
     .mando-header h2 { margin: 0; font-size: 22px; }
+    .apodo-row { display: flex; gap: 8px; margin-bottom: 14px; }
     .apodo-input {
-      width: 100%; padding: 14px 16px; border-radius: 16px;
+      flex: 1; padding: 14px 16px; border-radius: 16px;
       border: 2px solid rgba(255, 255, 255, 0.18); background: #0b1124;
-      color: #fff; font-size: 19px; font-weight: 700; margin-bottom: 14px;
+      color: #fff; font-size: 19px; font-weight: 700;
     }
     .color-stack { display: flex; flex-direction: column; gap: 12px; }
     .color-bar {
@@ -129,10 +130,24 @@
 <body>
   <div class="card" id="app">Preparando plató...</div>
 
+  <script>
+    const mostrarErrorCarga = (msg) => {
+      const el = document.getElementById("app");
+      if (!el) return;
+      el.innerHTML = `
+        <h2>Error al iniciar la sala</h2>
+        <p><code>${String(msg || "Error desconocido")}</code></p>
+        <button class="primary" onclick="location.replace(location.pathname + location.search.replace(/([?&])v=[^&]*/g, '') + (location.search.includes('?') ? '&' : '?') + 'v=' + Date.now())">Recarga limpia</button>
+      `;
+    };
+    window.addEventListener("error", (ev) => mostrarErrorCarga(ev.message || "Error de script"));
+    window.addEventListener("unhandledrejection", (ev) => mostrarErrorCarga(ev.reason?.message || ev.reason || "Promesa rechazada"));
+  </script>
+
   <script type="module">
     const elApp = document.getElementById("app");
     const params = new URLSearchParams(location.search);
-    const rol = params.get("rol") || "tv";
+    const rol = (params.get("rol") || "tv").toLowerCase();
     const sala = (params.get("sala") || Math.random().toString(36).slice(2, 6).toUpperCase()).toUpperCase();
 
     const DURACION_RONDA_S = 10;
@@ -145,11 +160,13 @@
 
     const ORDINALES = ["primero", "segundo", "tercero", "cuarto", "quinto", "sexto", "séptimo", "octavo", "noveno", "décimo"];
     const aOrdinal = (i) => ORDINALES[i] || `en el puesto ${i + 1}`;
+    const normalizarColor = (v) => String(v || "").toUpperCase().trim();
+    const claveJugador = (n) => encodeURIComponent(String(n || "").trim().toLowerCase());
     const randomDelayBuzzMs = () => Date.now() + Math.round((SEMAFORO_MIN_S + Math.random() * (SEMAFORO_MAX_S - SEMAFORO_MIN_S)) * 1000);
 
     const BRIEFING_FASES = {
       1: { titulo: "FASE 1 · COLORES RÁPIDOS", puntos: ["10 preguntas tipo test con 4 opciones de color.", "10 segundos para elegir color.", "Acierto: +100 pts (+50 extra cada 3 seguidos)."] },
-      2: { titulo: "FASE 2 · ROBO CON SEMÁFORO", puntos: ["Semáforo aleatorio de 3 a 8 s en la TV.", "Si pulsas en ROJO, quedas anulado en esa ronda.", "7 s para responder: +200 acierto / -150 fallo."] },
+      2: { titulo: "FASE 2 · ROBO CON SEMÁFORO", puntos: ["Semáforo aleatorio de 3 a 8 s en la TV.", "Si pulsas en ROJO, quedas anulado en esa ronda.", "7 s para responder: +200 acierto / -150 fallo. Pasa sola a la siguiente."] },
       3: { titulo: "FINAL ×2 · SEMÁFORO DOBLE", puntos: ["Semáforo aleatorio de 3 a 8 s en la TV.", "7 s para responder tras pulsar en VERDE.", "Puntuación doble: +400 acierto / -300 fallo."] }
     };
 
@@ -160,7 +177,7 @@
     ];
     const CHISTES_ULTIMO = ["Un aplauso de consolación para {nombre}, que va último… pero con una técnica de camuflaje espectacular."];
 
-    const BASE_PREGUNTAS = [
+    const PREGUNTAS_BASE = [
       { texto: "¿Qué planeta está más cerca del Sol?", opciones: { ROJO: "Venus", AZUL: "Mercurio", VERDE: "Marte", AMARILLO: "Júpiter" }, correcta: "AZUL" },
       { texto: "¿En qué ciudad española está la Mezquita-Catedral?", opciones: { ROJO: "Sevilla", AZUL: "Granada", VERDE: "Córdoba", AMARILLO: "Toledo" }, correcta: "VERDE" },
       { texto: "¿Cuánto es 9 × 8?", opciones: { ROJO: "72", AZUL: "64", VERDE: "81", AMARILLO: "68" }, correcta: "ROJO" },
@@ -170,9 +187,32 @@
       { texto: "¿En qué año llegó el ser humano a la Luna?", opciones: { ROJO: "1969", AZUL: "1965", VERDE: "1972", AMARILLO: "1959" }, correcta: "ROJO" },
       { texto: "¿Qué instrumento musical tiene 88 teclas?", opciones: { ROJO: "Órgano", AZUL: "Clave", VERDE: "Acordeón", AMARILLO: "Piano" }, correcta: "AMARILLO" },
       { texto: "¿Qué país ganó el Mundial de fútbol de 2010?", opciones: { ROJO: "Países Bajos", AZUL: "España", VERDE: "Alemania", AMARILLO: "Brasil" }, correcta: "AZUL" },
-      { texto: "¿Cuál es el océano más grande del planeta?", opciones: { ROJO: "Atlántico", AZUL: "Índico", VERDE: "Pacífico", AMARILLO: "Ártico" }, correcta: "VERDE" }
+      { texto: "¿Cuál es el océano más grande del planeta?", opciones: { ROJO: "Atlántico", AZUL: "Índico", VERDE: "Pacífico", AMARILLO: "Ártico" }, correcta: "VERDE" },
+      { texto: "¿Cuántos lados tiene un hexágono?", opciones: { ROJO: "6", AZUL: "5", VERDE: "8", AMARILLO: "7" }, correcta: "ROJO" },
+      { texto: "¿En qué continente está Egipto?", opciones: { ROJO: "Asia", AZUL: "Europa", VERDE: "África", AMARILLO: "Oceanía" }, correcta: "VERDE" },
+      { texto: "¿Qué elemento químico tiene el símbolo O?", opciones: { ROJO: "Oro", AZUL: "Osmio", VERDE: "Oganesón", AMARILLO: "Oxígeno" }, correcta: "AMARILLO" },
+      { texto: "¿Quién escribió Don Quijote de la Mancha?", opciones: { ROJO: "Lope de Vega", AZUL: "Cervantes", VERDE: "Quevedo", AMARILLO: "Calderón" }, correcta: "AZUL" },
+      { texto: "¿Cuál es la capital de Japón?", opciones: { ROJO: "Kioto", AZUL: "Osaka", VERDE: "Tokio", AMARILLO: "Seúl" }, correcta: "VERDE" },
+      { texto: "¿Cuánto es 12 × 12?", opciones: { ROJO: "144", AZUL: "124", VERDE: "132", AMARILLO: "148" }, correcta: "ROJO" },
+      { texto: "¿Qué idioma tiene más hablantes nativos?", opciones: { ROJO: "Inglés", AZUL: "Español", VERDE: "Hindi", AMARILLO: "Chino mandarín" }, correcta: "AMARILLO" },
+      { texto: "¿Qué metal es líquido a temperatura ambiente?", opciones: { ROJO: "Galio", AZUL: "Mercurio", VERDE: "Plomo", AMARILLO: "Estaño" }, correcta: "AZUL" },
+      { texto: "¿En qué país está la Torre Eiffel?", opciones: { ROJO: "Italia", AZUL: "Bélgica", VERDE: "Francia", AMARILLO: "Suiza" }, correcta: "VERDE" },
+      { texto: "¿Cuántos huesos tiene un adulto humano?", opciones: { ROJO: "206", AZUL: "186", VERDE: "256", AMARILLO: "156" }, correcta: "ROJO" }
     ];
-    const BANCO_200 = Array.from({ length: 200 }, (_, i) => BASE_PREGUNTAS[i % BASE_PREGUNTAS.length]);
+
+    const TEMAS_200 = [
+      "Ciencia", "Historia", "Geografía", "Arte", "Deportes", "Música", "Cultura", "Matemáticas", "Naturaleza", "Tecnología"
+    ];
+    const BANCO_200 = Array.from({ length: 200 }, (_, i) => {
+      if (i < PREGUNTAS_BASE.length) return PREGUNTAS_BASE[i];
+      const base = PREGUNTAS_BASE[i % PREGUNTAS_BASE.length];
+      const tema = TEMAS_200[i % TEMAS_200.length];
+      return {
+        texto: `[${tema} #${i + 1}] ${base.texto}`,
+        opciones: { ...base.opciones },
+        correcta: base.correcta
+      };
+    });
 
     const barajar = (n) => {
       const arr = Array.from({ length: n }, (_, i) => i);
@@ -234,7 +274,9 @@
           import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
           import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js")
         ]);
-        db = rtdb.getDatabase(initializeApp(firebaseConfig)); fbOps = rtdb; return true;
+        db = rtdb.getDatabase(initializeApp(firebaseConfig));
+        fbOps = rtdb;
+        return true;
       } catch (_) { return false; }
     };
 
@@ -244,7 +286,10 @@
       elApp.classList.add("mando-card");
       elApp.innerHTML = `
         <div class="mando-header"><h2>GATILLO</h2><code>${sala}</code></div>
-        <input id="nombre" class="apodo-input" placeholder="Tu apodo" maxlength="16" value="${apodoGuardado.replace(/"/g, "&quot;")}" />
+        <div class="apodo-row">
+          <input id="nombre" class="apodo-input" placeholder="Tu apodo" maxlength="16" value="${apodoGuardado.replace(/"/g, "&quot;")}" />
+          <button class="primary" id="btn-entrar">Entrar</button>
+        </div>
         <div class="color-stack">
           <button class="color-bar rojo" data-opt="ROJO"></button>
           <button class="color-bar azul" data-opt="AZUL"></button>
@@ -254,33 +299,59 @@
         <div class="buzz-zona"><button class="buzz-round" id="buzzer">BUZZ</button></div>
         <div class="estado-mando" id="estado">Conectando...</div>
       `;
+
       let estadoSala = { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", finRondaMs: 0, buzzListoMs: 0, turnoFinMs: 0, orden: [], anuladosBuzz: {}, briefingFase: null };
       let elegidoRonda = "";
+      let timerApodo = null;
       const inputNombre = document.getElementById("nombre");
 
+      const registrarJugador = async (mostrarAviso = false) => {
+        const nombre = inputNombre.value.trim();
+        localStorage.setItem(storageKey, nombre);
+        if (!nombre) {
+          if (mostrarAviso) document.getElementById("estado").textContent = "Escribe tu apodo para entrar.";
+          return;
+        }
+        if (!(await cargarFirebase())) {
+          document.getElementById("estado").textContent = "Sin conexión con Firebase.";
+          return;
+        }
+        await fbOps.set(fbOps.ref(db, `salas/${sala}/jugadores/${claveJugador(nombre)}`), {
+          nombre,
+          visto: fbOps.serverTimestamp()
+        }).catch(() => {});
+        if (mostrarAviso) document.getElementById("estado").textContent = `Conectado como ${nombre}.`;
+      };
+
       const refrescarMando = () => {
-        const nombre = (inputNombre.value || "Jugador").trim();
+        const nombre = inputNombre.value.trim() || "Jugador";
         const btnBuzz = document.getElementById("buzzer");
         const optBtns = document.querySelectorAll("[data-opt]");
         const restante = calcularRestante(estadoSala);
         const pregActual = obtenerPregunta(estadoSala, estadoSala.fase || 1, estadoSala.ronda || 0);
+
         optBtns.forEach(b => {
           b.classList.toggle("seleccionado", b.dataset.opt === elegidoRonda);
           b.classList.toggle("ganadora", Boolean(estadoSala.iniciada && estadoSala.revelada && b.dataset.opt === pregActual.correcta));
         });
         btnBuzz.classList.remove("listo");
+
         if (!estadoSala.iniciada || estadoSala.briefingFase || estadoSala.fase === 4) {
           optBtns.forEach(b => b.disabled = true); btnBuzz.disabled = true;
-          document.getElementById("estado").textContent = !estadoSala.iniciada ? "Sala de espera: mira la TV." : "Mira la TV...";
+          document.getElementById("estado").textContent = inputNombre.value.trim()
+            ? `Listo como ${nombre}. Mira la TV...`
+            : "Escribe tu apodo y pulsa Entrar.";
           return;
         }
         if (estadoSala.fase === 1) {
           btnBuzz.disabled = true;
           optBtns.forEach(b => b.disabled = estadoSala.revelada || restante <= 0);
-          document.getElementById("estado").textContent = estadoSala.revelada ? (elegidoRonda === pregActual.correcta ? "¡CORRECTO!" : `Correcta: ${pregActual.correcta}`) : `Elige color (${restante} s)`;
+          document.getElementById("estado").textContent = estadoSala.revelada
+            ? (elegidoRonda === pregActual.correcta ? "¡CORRECTO!" : `Correcta: ${pregActual.correcta}`)
+            : `Elige color (${restante} s)`;
         } else {
-          const esMiTurno = estadoSala.bloqueadoPor === nombre;
-          const anulado = Boolean(estadoSala.anuladosBuzz?.[`${estadoSala.fase}-${estadoSala.ronda}-${nombre}`]);
+          const esMiTurno = String(estadoSala.bloqueadoPor || "").trim().toLowerCase() === nombre.toLowerCase();
+          const anulado = Boolean(estadoSala.anuladosBuzz?.[`${estadoSala.fase}-${estadoSala.ronda}-${nombre.toLowerCase()}`]);
           const puedeBuzz = !anulado && !estadoSala.bloqueadoPor && !estadoSala.resuelta;
           const segTurno = segsRespuestaBuzz(estadoSala);
           btnBuzz.disabled = !puedeBuzz;
@@ -295,34 +366,42 @@
 
       const sendEvent = async (tipo, valor) => {
         habilitarAudio();
-        const nombre = (inputNombre.value || "Jugador").trim() || "Jugador";
-        localStorage.setItem(storageKey, nombre);
-        if (tipo === "respuesta") elegidoRonda = valor;
+        const nombre = inputNombre.value.trim() || "Jugador";
+        if (tipo === "respuesta") elegidoRonda = normalizarColor(valor);
         if (tipo === "buzzer") sonar("buzz");
         refrescarMando();
         if (!(await cargarFirebase())) return;
-        await fbOps.set(fbOps.ref(db, `salas/${sala}/jugadores/${encodeURIComponent(nombre)}`), { nombre, visto: fbOps.serverTimestamp() }).catch(() => {});
+        await registrarJugador(false);
         await fbOps.push(fbOps.ref(db, `salas/${sala}/eventos`), {
-          nombre, tipo, valor,
+          nombre, tipo, valor: normalizarColor(valor),
           fase: estadoSala.fase || 1, ronda: estadoSala.ronda || 0,
           turnoId: estadoSala.turnoId || "", t: Date.now()
         }).catch(() => {});
       };
 
+      inputNombre.addEventListener("input", () => {
+        clearTimeout(timerApodo);
+        timerApodo = setTimeout(() => registrarJugador(false), 350);
+        refrescarMando();
+      });
+      inputNombre.addEventListener("blur", () => registrarJugador(false));
+      document.getElementById("btn-entrar").onclick = () => { habilitarAudio(); registrarJugador(true); };
       document.querySelectorAll("[data-opt]").forEach(btn => btn.onclick = () => sendEvent("respuesta", btn.dataset.opt));
       document.getElementById("buzzer").onclick = () => sendEvent("buzzer", "PULSADO");
       setInterval(refrescarMando, 200);
 
       if (await cargarFirebase()) {
+        if (apodoGuardado.trim()) registrarJugador(false);
         fbOps.onValue(fbOps.ref(db, `salas/${sala}/estado`), (snap) => {
           const prev = `${estadoSala.fase}-${estadoSala.ronda}-${estadoSala.turnoId}`;
           const raw = snap.val();
+          if (!raw) { refrescarMando(); return; }
           estadoSala = {
-            iniciada: Boolean(raw?.iniciada), fase: raw?.fase || 1, ronda: raw?.ronda || 0,
-            revelada: Boolean(raw?.revelada), resuelta: Boolean(raw?.resuelta),
-            bloqueadoPor: raw?.bloqueadoPor || null, turnoId: raw?.turnoId || "",
-            finRondaMs: raw?.finRondaMs || 0, buzzListoMs: raw?.buzzListoMs || 0, turnoFinMs: raw?.turnoFinMs || 0,
-            orden: raw?.orden || [], anuladosBuzz: raw?.anuladosBuzz || {}, briefingFase: raw?.briefingFase || null
+            iniciada: Boolean(raw.iniciada), fase: raw.fase || 1, ronda: raw.ronda || 0,
+            revelada: Boolean(raw.revelada), resuelta: Boolean(raw.resuelta),
+            bloqueadoPor: raw.bloqueadoPor || null, turnoId: raw.turnoId || "",
+            finRondaMs: raw.finRondaMs || 0, buzzListoMs: raw.buzzListoMs || 0, turnoFinMs: raw.turnoFinMs || 0,
+            orden: raw.orden || [], anuladosBuzz: raw.anuladosBuzz || {}, briefingFase: raw.briefingFase || null
           };
           if (`${estadoSala.fase}-${estadoSala.ronda}-${estadoSala.turnoId}` !== prev) elegidoRonda = "";
           refrescarMando();
@@ -361,7 +440,7 @@
         <ul class="ranking-compact" id="ranking"></ul>
       `;
 
-      let vozActiva = true, vozElegidaNombre = "Voz natural del navegador", ultimoChisteIdx = -1, ultimoConteoLobby = -1, locucionEnCursoClave = "";
+      let vozActiva = true, vozElegidaNombre = "Voz natural del navegador", ultimoConteoLobby = -1, locucionEnCursoClave = "";
       const hablados = new Set();
 
       const seleccionarVoz = () => {
@@ -393,34 +472,45 @@
         orden: barajar(BANCO_200.length), partidaId: Date.now(), chisteUltimo: ""
       };
       let eventos = {}, jugadoresSala = {}, eventosProcesados = new Set(), ultimoTickRonda = null, ultimoTickTurno = null, autoAvanceTimer = null;
-      let escribiendoEstado = false;
 
       const guardarEstado = async (patch) => {
         estado = { ...estado, ...patch };
         render();
         if (await cargarFirebase()) {
-          escribiendoEstado = true;
           await fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
-          setTimeout(() => { escribiendoEstado = false; }, 120);
         }
       };
 
       const calcularRanking = (lista) => {
-        const jugadores = new Set([...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean), ...lista.map(e => e.nombre || "Jugador")]);
+        const mapaNombres = new Map();
+        for (const j of Object.values(jugadoresSala)) if (j?.nombre) mapaNombres.set(j.nombre.trim().toLowerCase(), j.nombre.trim());
+        for (const e of lista) if (e?.nombre) {
+          const k = e.nombre.trim().toLowerCase();
+          if (!mapaNombres.has(k)) mapaNombres.set(k, e.nombre.trim());
+        }
+        const jugadores = Array.from(mapaNombres.keys());
         const puntos = {}, racha = {};
-        for (const j of jugadores) { puntos[j] = 0; racha[j] = 0; }
+        for (const k of jugadores) { puntos[k] = 0; racha[k] = 0; }
         for (const r of Object.keys(estado.reveladasF1 || {}).map(Number).sort((a, b) => a - b)) {
           if (!estado.reveladasF1[r]) continue;
           const preg = obtenerPregunta(estado, 1, r);
           const ultima = {};
-          for (const ev of lista) if (ev.fase === 1 && ev.ronda === r && ev.tipo === "respuesta") ultima[ev.nombre || "Jugador"] = ev.valor;
-          for (const j of jugadores) {
-            if (!ultima[j]) continue;
-            if (ultima[j] === preg.correcta) { puntos[j] += 100; racha[j] += 1; if (racha[j] % 3 === 0) puntos[j] += 50; } else racha[j] = 0;
+          for (const ev of lista) if (ev.fase === 1 && ev.ronda === r && ev.tipo === "respuesta") ultima[String(ev.nombre || "").trim().toLowerCase()] = normalizarColor(ev.valor);
+          for (const k of jugadores) {
+            if (!ultima[k]) continue;
+            if (ultima[k] === preg.correcta) { puntos[k] += 100; racha[k] += 1; if (racha[k] % 3 === 0) puntos[k] += 50; } else racha[k] = 0;
           }
         }
-        for (const aj of Object.values(estado.ajustes || {})) if (aj?.jugador) puntos[aj.jugador] = (puntos[aj.jugador] || 0) + Number(aj.puntos || 0);
-        return { ordenados: Object.entries(puntos).sort((a, b) => b[1] - a[1]), racha };
+        for (const aj of Object.values(estado.ajustes || {})) {
+          if (!aj?.jugador) continue;
+          const k = String(aj.jugador).trim().toLowerCase();
+          if (!mapaNombres.has(k)) mapaNombres.set(k, aj.jugador.trim());
+          puntos[k] = (puntos[k] || 0) + Number(aj.puntos || 0);
+        }
+        return {
+          ordenados: Object.entries(puntos).map(([k, p]) => [mapaNombres.get(k) || k, p]).sort((a, b) => b[1] - a[1]),
+          racha: Object.fromEntries(Object.entries(racha).map(([k, v]) => [mapaNombres.get(k) || k, v]))
+        };
       };
 
       const programarAutoAvance = (fase, ronda, lista) => {
@@ -467,10 +557,10 @@
             const keyEv = `${estado.partidaId}-${ev.id}`;
             if (eventosProcesados.has(keyEv)) continue;
             eventosProcesados.add(keyEv);
-            const quien = (ev.nombre || "Jugador").trim() || "Jugador";
+            const quien = String(ev.nombre || "Jugador").trim() || "Jugador";
             if (!semaforoVerde(estado)) {
               sonar("fail");
-              guardarEstado({ anuladosBuzz: { ...(estado.anuladosBuzz || {}), [`${fase}-${ronda}-${quien}`]: true } });
+              guardarEstado({ anuladosBuzz: { ...(estado.anuladosBuzz || {}), [`${fase}-${ronda}-${quien.toLowerCase()}`]: true } });
               hablarFluido(`anulado-${keyEv}`, `Falsa salida de ${quien}.`, { forzar: true });
             } else {
               const ahora = Date.now();
@@ -481,11 +571,12 @@
             }
           }
         } else {
+          const objetivo = estado.bloqueadoPor.trim().toLowerCase();
           const resp = lista
-            .filter(e => e.tipo === "respuesta" && (e.nombre || "Jugador").trim() === estado.bloqueadoPor && Number(e.fase) === fase && Number(e.ronda) === ronda)
+            .filter(e => e.tipo === "respuesta" && String(e.nombre || "").trim().toLowerCase() === objetivo && Number(e.fase) === fase && Number(e.ronda) === ronda)
             .sort((a, b) => Number(b.t || 0) - Number(a.t || 0))[0];
           if (resp && resp.valor) {
-            const elegido = String(resp.valor).toUpperCase().trim();
+            const elegido = normalizarColor(resp.valor);
             resolverRondaBuzz(fase, ronda, estado.bloqueadoPor, elegido === p.correcta, p, lista, elegido);
           }
         }
@@ -501,12 +592,16 @@
 
         if (!estado.iniciada) {
           grupoFases.classList.add("hidden"); btnIniciar.classList.remove("hidden"); btnChiste.classList.remove("hidden"); ctrl.innerHTML = "";
-          const conectadas = Array.from(new Set([...Object.values(jugadoresSala).map(j => j.nombre).filter(Boolean), ...lista.map(e => e.nombre).filter(Boolean)]));
+          const conectadas = Array.from(new Set([...Object.values(jugadoresSala).map(j => j?.nombre).filter(Boolean), ...lista.map(e => e?.nombre).filter(Boolean)]));
           slide.innerHTML = `
             <div class="presentador-bar"><span class="avatar">🎙️</span><div><div>«${estado.chisteUltimo || CHISTES_ESPERA[0]}»</div><div class="voz-tag">Locutor: ${vozElegidaNombre}</div></div></div>
-            <div><h2 style="font-size:36px;color:var(--oro);margin:0 0 8px;">SALA DE ESPERA · DEDO DE GATILLO</h2><div class="lobby-players">${conectadas.length ? conectadas.map(n => `<span class="chip">🎮 ${n}</span>`).join("") : `<span class="chip">Esperando jugadores...</span>`}</div></div>
+            <div><h2 style="font-size:36px;color:var(--oro);margin:0 0 8px;">SALA DE ESPERA · DEDO DE GATILLO</h2><div class="lobby-players">${conectadas.length ? conectadas.map(n => `<span class="chip">🎮 ${n}</span>`).join("") : `<span class="chip">Escanea el QR y escribe tu apodo...</span>`}</div></div>
             <div style="font-size:18px;color:#7dd3fc;">Pulsa <strong>▶ INICIAR PARTIDA</strong>.</div>
           `;
+          if (conectadas.length !== ultimoConteoLobby) {
+            const prev = ultimoConteoLobby; ultimoConteoLobby = conectadas.length;
+            if (prev !== -1 && conectadas.length > prev) hablarFluido(`join-${conectadas.length}`, `Entra ${conectadas[conectadas.length - 1]}. Ya somos ${conectadas.length}.`, { forzar: true });
+          }
         } else if (estado.briefingFase) {
           grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden"); ctrl.innerHTML = "";
           const info = BRIEFING_FASES[estado.briefingFase] || BRIEFING_FASES[1];
@@ -566,7 +661,7 @@
       document.getElementById("btn-desbloquear-plato").onclick = () => { habilitarAudio(); seleccionarVoz(); sonar("ok"); overlay.remove(); };
       document.getElementById("btn-chiste").onclick = () => { const f = CHISTES_ESPERA[Math.floor(Math.random() * CHISTES_ESPERA.length)]; guardarEstado({ chisteUltimo: f }); hablarFluido(`ch-${Date.now()}`, f, { forzar: true }); };
       document.getElementById("btn-iniciar").onclick = () => {
-        clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear();
+        clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1;
         guardarEstado({ iniciada: true, fase: 1, ronda: 0, briefingFase: 1, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, orden: barajar(BANCO_200.length), partidaId: Date.now() });
       };
       document.getElementById("btn-lobby").onclick = () => guardarEstado({ iniciada: false, briefingFase: null, bloqueadoPor: null, turnoId: "" });
@@ -575,7 +670,7 @@
       document.getElementById("fase-3").onclick = () => guardarEstado({ fase: 3, briefingFase: 3, ronda: 0 });
       document.getElementById("voz").onclick = (e) => { vozActiva = !vozActiva; e.target.textContent = `Voz ES: ${vozActiva ? "ON" : "OFF"}`; };
       document.getElementById("reset").onclick = async () => {
-        clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear();
+        clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1;
         if (await cargarFirebase()) await fbOps.remove(fbOps.ref(db, `salas/${sala}/eventos`)).catch(() => {});
         guardarEstado({ iniciada: false, fase: 1, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, orden: barajar(BANCO_200.length), partidaId: Date.now() });
       };
@@ -609,7 +704,6 @@
       if (await cargarFirebase()) {
         fbOps.onValue(fbOps.ref(db, `salas/${sala}/jugadores`), (s) => { jugadoresSala = s.val() || {}; render(); });
         fbOps.onValue(fbOps.ref(db, `salas/${sala}/estado`), (s) => {
-          if (escribiendoEstado) return;
           const raw = s.val(); if (!raw) return;
           estado = { ...estado, ...raw, ajustes: raw.ajustes || {}, reveladasF1: raw.reveladasF1 || {}, anuladosBuzz: raw.anuladosBuzz || {} };
           render();
@@ -619,6 +713,7 @@
           procesarBuzzYRespuestas(Object.entries(eventos).map(([id, v]) => ({ id, ...v })));
           render();
         });
+        fbOps.set(fbOps.ref(db, `salas/${sala}/meta`), { creada: fbOps.serverTimestamp() }).catch(() => {});
       }
     }
   </script>
