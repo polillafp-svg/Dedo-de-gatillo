@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Dedo de Gatillo — Plató v4.8</title>
+  <title>Dedo de Gatillo — Plató v5.3</title>
   <style>
     :root {
       --bg: #070b19;
@@ -287,6 +287,20 @@
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
     .hidden { display: none !important; }
     code { background: #090f24; padding: 2px 6px; border-radius: 6px; color: #7dd3fc; font-size: 12px; }
+
+    /* ===== CINEMÁTICA DE INTRODUCCIÓN ===== */
+    .cine { position: fixed; inset: 0; z-index: 9000; overflow: hidden; overflow: clip; background: #02040b; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .cine-plato { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .cine-escena { position: absolute; z-index: 2; left: 4vw; right: 4vw; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+    .cine-escena[data-pos="arriba"] { top: 6dvh; }
+    .cine-escena[data-pos="abajo"] { bottom: 3dvh; }
+    .cine-logo { margin: 0; font-size: clamp(36px, 8vw, 100px); line-height: 1; font-weight: 900; font-style: italic; text-transform: uppercase; color: #fff; text-shadow: 0 0 8px #fff, 0 0 22px #ff2d75, 0 0 48px #ff2d75, 0 6px 0 #6d0f3a; animation: cineGolpe 0.8s both; }
+    .cine-rotulo { max-width: 100%; padding: 12px 38px; border: 3px solid #22d3ee; border-radius: 999px; background: rgba(10,4,35,0.88); box-shadow: 0 0 26px #22d3ee, inset 0 0 18px rgba(34,211,238,0.45); font-size: clamp(22px, 3.6vw, 44px); font-weight: 900; overflow-wrap: anywhere; animation: cineSubir 0.45s both; }
+    .cine-rotulo small { display: block; font-size: 13px; color: #ffd60a; letter-spacing: 3px; }
+    @keyframes cineGolpe { from { opacity: 0; transform: scale(3); } 70% { opacity: 1; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+    @keyframes cineSubir { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+    .cine-video { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: contain; background: #000; }
+    .cine-saltar { position: absolute; z-index: 3; right: 18px; bottom: 18px; background: rgba(51,65,85,0.9); color: #fff; font-size: 15px; padding: 10px 18px; }
   </style>
 </head>
 <body>
@@ -605,7 +619,7 @@
       let estadoSala = {
         iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false,
         bloqueadoPor: null, turnoId: "", finRondaMs: 0, buzzListoMs: 0, turnoFinMs: 0,
-        preguntasRonda: {}, anuladosBuzz: {}, eliminadosF3: {}, briefingFase: null
+        preguntasRonda: {}, anuladosBuzz: {}, eliminadosF3: {}, briefingFase: null, intro: false
       };
       let elegidoRonda = "", nombreConfirmado = "", entradoEnSala = false, buzzEnviadoTurno = "";
       const inputNombre = document.getElementById("nombre");
@@ -671,7 +685,9 @@
         }
         if (!estadoSala.iniciada || estadoSala.briefingFase || estadoSala.fase >= 4) {
           optBtns.forEach(b => b.disabled = true); btnBuzz.disabled = true;
-          document.getElementById("estado").textContent = `Dentro como ${nombreConfirmado}. Mira la TV...`;
+          document.getElementById("estado").textContent = estadoSala.intro && estadoSala.briefingFase
+            ? "🎬 ¡Mira la pantalla! Empieza el show..."
+            : `Dentro como ${nombreConfirmado}. Mira la TV...`;
           return;
         }
         if (estadoSala.fase === 1) {
@@ -732,7 +748,7 @@
           estadoSala = {
             iniciada: Boolean(raw.iniciada), fase: raw.fase || 1, ronda: raw.ronda || 0, revelada: Boolean(raw.revelada), resuelta: Boolean(raw.resuelta),
             bloqueadoPor: raw.bloqueadoPor || null, turnoId: raw.turnoId || "", finRondaMs: raw.finRondaMs || 0, buzzListoMs: raw.buzzListoMs || 0, turnoFinMs: raw.turnoFinMs || 0,
-            preguntasRonda: raw.preguntasRonda || {}, anuladosBuzz: raw.anuladosBuzz || {}, eliminadosF3: raw.eliminadosF3 || {}, briefingFase: raw.briefingFase || null
+            preguntasRonda: raw.preguntasRonda || {}, anuladosBuzz: raw.anuladosBuzz || {}, eliminadosF3: raw.eliminadosF3 || {}, briefingFase: raw.briefingFase || null, intro: Boolean(raw.intro)
           };
           const actual = `${estadoSala.fase}-${estadoSala.ronda}-${estadoSala.turnoId}`;
           if (actual !== prev) { elegidoRonda = ""; if (!estadoSala.bloqueadoPor) buzzEnviadoTurno = ""; }
@@ -1163,12 +1179,334 @@
         hablarFluido(`ch-${Date.now()}`, f, { forzar: true, cancelarAntes: true });
       };
 
+      // ===== CINEMÁTICA DE INTRODUCCIÓN =====
+      // Para usar un vídeo propio, pon su ruta en CINEMATICAS_SLOTS.intro (p. ej. "intro.mp4").
+      let cine = null;
+
+      const crear = (tag, clase, texto) => {
+        const e = document.createElement(tag);
+        if (clase) e.className = clase;
+        if (texto !== undefined) e.textContent = texto;
+        return e;
+      };
+
+      // Sonidos generados por código (no hacen falta archivos)
+      const nota = (frec, inicio, dur, tipo = "sawtooth", vol = 0.07) => {
+        if (!cine?.salida) return;
+        const t = audioCtx.currentTime + inicio;
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = tipo; osc.frequency.setValueAtTime(frec, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g); g.connect(cine.salida);
+        osc.start(t); osc.stop(t + dur + 0.05);
+      };
+      const redoble = () => { for (let i = 0; i < 22; i++) nota(90 + (i % 2) * 14, i * 0.05, 0.06, "square", 0.02 + i * 0.002); };
+      const fanfarria = () => {
+        [392, 523, 659].forEach((f, i) => nota(f, i * 0.16, 0.2));
+        [523, 659, 784, 1046].forEach(f => nota(f, 0.52, 1.3, "sawtooth", 0.045));
+      };
+
+      const esperar = (ms) => new Promise(res => setTimeout(res, ms));
+      // Espera a que termine el locutor y a que pase el tiempo mínimo de la escena
+      const narrar = (texto, minMs) => Promise.all([
+        esperar(minMs),
+        new Promise(res => hablarFluido(`intro-${Date.now()}-${Math.random()}`, texto, { forzar: true, cancelarAntes: true, alTerminar: res }))
+      ]);
+
+      // ----- Plató 3D (canvas, sin librerías) -----
+      const crearPlato = (lienzo, info) => {
+        const g = lienzo.getContext("2d");
+        const NEON = ["#ff2d75", "#22d3ee", "#a3ff12", "#ffd60a", "#b14bff"];
+        let w = 0, h = 0, F = 0, cam, obj, R, U, D, ultimo = performance.now(), vivo = true;
+        let pos = [14, 13, -26], mira = [0, 3, 2];
+
+        const resta = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+        const punto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+        const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
+        const aCam = (p) => { const d = resta(p, cam); return [punto(d, R), punto(d, U), punto(d, D)]; };
+        const aPantalla = (c) => [w / 2 + c[0] * F / c[2], h / 2 - c[1] * F / c[2]];
+        const CERCA = 0.4;
+
+        // Recorta el polígono contra el plano cercano de la cámara
+        const proyectar = (pts, cerrado) => {
+          const cs = pts.map(aCam), sal = [];
+          for (let i = 0; i < cs.length; i++) {
+            const a = cs[i], b = cs[(i + 1) % cs.length];
+            const ultimoTramo = !cerrado && i === cs.length - 1;
+            if (a[2] >= CERCA) sal.push(a);
+            if (!ultimoTramo && (a[2] >= CERCA) !== (b[2] >= CERCA)) {
+              const t = (CERCA - a[2]) / (b[2] - a[2]);
+              sal.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, CERCA]);
+            }
+          }
+          return sal.map(aPantalla);
+        };
+        const trazo = (p, cerrado) => {
+          g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+          if (cerrado) g.closePath();
+        };
+        const neon = (pts, color, grosor = 2.5, cerrado = false, alfa = 1) => {
+          const p = proyectar(pts, cerrado); if (p.length < 2) return;
+          trazo(p, cerrado);
+          g.strokeStyle = color; g.lineCap = "round";
+          g.globalCompositeOperation = "lighter";
+          g.globalAlpha = alfa * 0.16; g.lineWidth = grosor * 6; g.stroke();
+          g.globalAlpha = alfa * 0.4; g.lineWidth = grosor * 2.6; g.stroke();
+          g.globalCompositeOperation = "source-over";
+          g.globalAlpha = alfa; g.lineWidth = grosor; g.stroke();
+          g.globalAlpha = 1;
+        };
+        const cara = (pts, color, alfa = 1) => {
+          const p = proyectar(pts, true); if (p.length < 3) return;
+          trazo(p, true); g.globalAlpha = alfa; g.fillStyle = color; g.fill(); g.globalAlpha = 1;
+        };
+        const circulo = (cx, y, cz, r, n = 48, giro = 0) =>
+          Array.from({ length: n }, (_, i) => { const a = giro + i / n * Math.PI * 2; return [cx + Math.cos(a) * r, y, cz + Math.sin(a) * r]; });
+        const texto = (p3, txt, alto, color, anchoMax) => {
+          const c = aCam(p3); if (c[2] < CERCA) return;
+          const [x, y] = aPantalla(c), px = Math.max(1, alto * F / c[2]);
+          g.font = `900 ${px}px "Trebuchet MS", system-ui, sans-serif`;
+          g.textAlign = "center"; g.textBaseline = "middle";
+          g.shadowColor = color; g.shadowBlur = 18; g.fillStyle = "#fff";
+          g.fillText(txt, x, y, anchoMax * F / c[2]); g.shadowBlur = 0;
+        };
+
+        const atril = (i, n) => {
+          const paso = Math.min(0.42, 2.3 / Math.max(1, n - 1));
+          const a = (i - (n - 1) / 2) * paso;
+          return [Math.sin(a) * 8, 0, Math.cos(a) * 8 - 3.5];
+        };
+
+        const camaraDeseada = (t, plano, tp) => {
+          const vaiven = Math.sin(t * 0.45);
+          if (plano === "atril") {
+            const p = atril(info.foco, info.nombres.length);
+            return [[p[0] * 0.55 + vaiven * 0.7, 3.2, p[2] - 7.5], [p[0], 1.5, p[2]]];
+          }
+          if (plano === "reglas") return [[Math.sin(t * 0.3) * 8, 5.5, -13], [0, 3.6, 7]];
+          if (plano === "cuenta") return [[vaiven * 1.5, 3.8, -11 + Math.min(tp, 4) * 1.3], [0, 4.6, 11]];
+          const k = Math.min(1, tp / 3.5), s = 1 - Math.pow(1 - k, 3);
+          const ang = (1 - s) * 1.3 + vaiven * 0.22 * s, dist = 30 - s * 13;
+          return [[Math.sin(ang) * dist, 11 - s * 6.2, -Math.cos(ang) * dist + 2], [0, 3.2, 4]];
+        };
+
+        const dibujar = (ahora) => {
+          if (!vivo) return;
+          const dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora;
+          const t = ahora / 1000, dpr = Math.min(1.5, window.devicePixelRatio || 1);
+          const nw = Math.round(lienzo.clientWidth * dpr), nh = Math.round(lienzo.clientHeight * dpr);
+          if (nw !== w || nh !== h) { w = lienzo.width = nw; h = lienzo.height = nh; }
+          F = Math.min(w * 0.82, h * 1.35);
+
+          const [dp, dm] = camaraDeseada(t, info.plano, (ahora - info.desde) / 1000);
+          const k = 1 - Math.exp(-dt * 3);
+          pos = pos.map((v, i) => v + (dp[i] - v) * k);
+          mira = mira.map((v, i) => v + (dm[i] - v) * k);
+          cam = pos; D = unit(resta(mira, cam)); R = unit(cruz([0, 1, 0], D)); U = cruz(D, R);
+          const pulso = Math.floor(t * 4);
+
+          const fondo = g.createLinearGradient(0, 0, 0, h);
+          fondo.addColorStop(0, "#07021a"); fondo.addColorStop(0.55, "#1b0a45"); fondo.addColorStop(1, "#04020d");
+          g.fillStyle = fondo; g.fillRect(0, 0, w, h);
+
+          // Suelo en rejilla
+          for (let x = -24; x <= 24; x += 3) neon([[x, 0, -22], [x, 0, 20]], "#6d28d9", 1, false, 0.45);
+          for (let z = -21; z <= 20; z += 3) neon([[-24, 0, z], [24, 0, z]], "#6d28d9", 1, false, 0.45);
+
+          // Arcos de neón con luces que corren
+          for (let j = 3; j >= 0; j--) {
+            const r = 8.5 + j * 2.4, z = 11.5 + j * 2;
+            const arco = Array.from({ length: 33 }, (_, i) => { const a = i / 32 * Math.PI; return [Math.cos(a) * r, Math.sin(a) * r, z]; });
+            const color = NEON[(j + pulso) % NEON.length];
+            neon(arco, color, 4);
+            for (let i = pulso % 3; i < 33; i += 3) { const c = aCam(arco[i]); if (c[2] > CERCA) { const [x, y] = aPantalla(c); g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 0.09 * F / c[2], 0, 7); g.fill(); } }
+          }
+
+          // Columnas laterales tipo ecualizador
+          for (const lado of [-1, 1]) for (let j = 0; j < 5; j++) {
+            const x = lado * (12 + j * 0.3), z = 10 - j * 4;
+            const alto = 3 + Math.abs(Math.sin(t * 3 + j * 1.3)) * 4;
+            neon([[x, 0, z], [x, alto, z]], NEON[(j + (lado > 0 ? 2 : 0)) % NEON.length], 6);
+          }
+
+          // Pantalla gigante
+          const marco = [[-6, 2.4, 10], [6, 2.4, 10], [6, 7.6, 10], [-6, 7.6, 10]];
+          cara(marco, "#12063a", 0.96);
+          neon(marco, NEON[1], 4, true);
+          if (info.pantalla) texto([0, 5, 9.9], info.pantalla, info.pantalla.length < 3 ? 3.4 : 1.25, NEON[0], 11);
+
+          // Escenario circular
+          cara(circulo(0, 0.02, 1, 9.5), "#0d0628", 0.9);
+          [9.5, 7, 3].forEach((r, i) => neon(circulo(0, 0.05, 1, r), NEON[(i * 2) % NEON.length], 3, true));
+          for (let i = 0; i < 12; i++) {
+            const a = t * 0.5 + i / 12 * Math.PI * 2;
+            neon([[Math.cos(a) * 3.4, 0.06, 1 + Math.sin(a) * 3.4], [Math.cos(a) * 6.4, 0.06, 1 + Math.sin(a) * 6.4]], NEON[i % NEON.length], 2, false, 0.8);
+          }
+
+          // Atriles con pulsador, del más lejano al más cercano
+          const n = info.nombres.length || 4;
+          Array.from({ length: n }, (_, i) => ({ i, p: atril(i, n) }))
+            .sort((a, b) => aCam(b.p)[2] - aCam(a.p)[2])
+            .forEach(({ i, p: [x, , z] }) => {
+              const color = NEON[i % NEON.length], activo = info.plano === "atril" && info.foco === i;
+              const abajo = circulo(x, 0.05, z, 0.95, 6), arriba = circulo(x, 1.7, z, 1.15, 6);
+              abajo.map((_, j) => [abajo[j], abajo[(j + 1) % 6], arriba[(j + 1) % 6], arriba[j]])
+                .sort((a, b) => aCam(b[0])[2] + aCam(b[1])[2] - aCam(a[0])[2] - aCam(a[1])[2])
+                .forEach(c => { cara(c, "#160a3d"); cara(c, color, activo ? 0.45 : 0.14); neon(c, color, activo ? 3 : 1.5, true); });
+              cara(arriba, "#24115c"); neon(arriba, color, 2.5, true);
+              neon(circulo(x, 1.85, z, 0.45, 20), "#ff1744", activo ? 7 : 4, true);
+              if (info.nombres[i] && info.vistos > i) texto([x, 1, z - 1.2], info.nombres[i], 0.42, color, 1.9);
+              if (activo) cara([[x - 0.3, 11, z], [x + 0.3, 11, z], [x + 1.6, 0, z], [x - 1.6, 0, z]], color, 0.16);
+            });
+
+          // Focos que barren el plató
+          g.globalCompositeOperation = "lighter";
+          [-11, -4, 4, 11].forEach((x, i) => {
+            const fx = x * 0.5 + Math.sin(t * 1.1 + i * 1.7) * 6, fz = 2 + Math.cos(t * 0.8 + i) * 4;
+            cara([[x - 0.15, 12, 7], [x + 0.15, 12, 7], [fx + 1.5, 0, fz], [fx - 1.5, 0, fz]], NEON[i % NEON.length], 0.1);
+          });
+          // Confeti en el gran final
+          if (info.plano === "cuenta" && info.pantalla === "¡YA!") for (let i = 0; i < 140; i++) {
+            g.fillStyle = NEON[i % NEON.length];
+            g.fillRect((i * 97.3 % 101) / 101 * w, ((t * (0.25 + (i % 7) * 0.05) + i * 0.137) % 1) * h, 6 * dpr, 11 * dpr);
+          }
+          g.globalCompositeOperation = "source-over";
+          requestAnimationFrame(dibujar);
+        };
+        requestAnimationFrame(dibujar);
+        return () => { vivo = false; };
+      };
+
+      const terminarIntro = () => {
+        if (!cine) return;
+        const actual = cine; cine = null;
+        clearInterval(actual.musica);
+        actual.pararPlato?.();
+        document.removeEventListener("keydown", actual.tecla);
+        actual.salida?.disconnect();
+        actual.raiz.remove();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        guardarEstado({ intro: false });
+      };
+
+      // Base rítmica original, en bucle mientras dura la intro
+      const compas = () => {
+        [110, 110, 165, 110, 131, 131, 196, 147].forEach((f, i) => {
+          nota(f, i * 0.25, 0.18, "sawtooth", 0.035);
+          nota(6000, i * 0.25 + 0.125, 0.03, "square", 0.006);
+        });
+      };
+
+      const escenasIntro = async (mia) => {
+        const activa = () => cine === mia;
+        const info = mia.info;
+        const plano = (nombre, pantalla = "") => { info.plano = nombre; info.pantalla = pantalla; info.desde = performance.now(); };
+        const escena = (posicion, ...nodos) => { mia.escena.dataset.pos = posicion; mia.escena.replaceChildren(...nodos); };
+
+        // 1. La cámara entra volando en el plató
+        plano("entrada", "🎯");
+        escena("arriba");
+        redoble();
+        await esperar(1800); if (!activa()) return;
+        fanfarria();
+        compas(); mia.musica = setInterval(compas, 2000);
+        escena("arriba", crear("h1", "cine-logo", "Dedo de Gatillo"));
+        await narrar("Señoras y señores, desde nuestro plató… ¡esto es Dedo de Gatillo!", 3800); if (!activa()) return;
+
+        // 2. La cámara visita cada atril
+        const rotulo = crear("div", "cine-rotulo", "Nuestros concursantes");
+        escena("abajo", rotulo);
+        if (!info.nombres.length) {
+          await narrar("¡Que pasen los concursantes!", 2800); if (!activa()) return;
+        } else {
+          await narrar("Y estos son nuestros concursantes.", 1400); if (!activa()) return;
+          for (const [i, nombre] of info.nombres.entries()) {
+            info.foco = i; info.vistos = i + 1; plano("atril", "🎯");
+            const tarjeta = crear("div", "cine-rotulo", nombre);
+            tarjeta.prepend(crear("small", "", `ATRIL ${i + 1}`));
+            escena("abajo", tarjeta);
+            nota(523 + (i % 8) * 65, 0, 0.35, "triangle", 0.15);
+            await narrar(`¡${nombre}!`, 1900); if (!activa()) return;
+          }
+        }
+
+        // 3. Las reglas, en la pantalla gigante
+        const reglas = [
+          ["COLORES RÁPIDOS", "Fase 1 · 10 preguntas, 10 segundos", "Primera fase: colores rápidos. Diez preguntas y diez segundos para responder."],
+          ["ROBO CON SEMÁFORO", "Fase 2 · Pulsa solo en verde", "Segunda fase: el semáforo. Pulsa solo en verde y roba la respuesta."],
+          ["SUPERVIVENCIA", "Fase 3 · Sin puntos, fuera", "Y al final, supervivencia. Quien se quede sin puntos, fuera."]
+        ];
+        for (const [i, [titulo, detalle, frase]] of reglas.entries()) {
+          plano("reglas", titulo);
+          escena("abajo", crear("div", "cine-rotulo", detalle));
+          nota(330 + i * 110, 0, 0.3, "triangle", 0.15);
+          await narrar(frase, 3000); if (!activa()) return;
+        }
+
+        // 4. Cuenta atrás
+        plano("cuenta");
+        escena("abajo", crear("div", "cine-rotulo", "Dedos en el gatillo…"));
+        await narrar("Dedos en el gatillo…", 1200); if (!activa()) return;
+        escena("abajo");
+        for (const n of ["3", "2", "1"]) {
+          info.pantalla = n;
+          nota(660, 0, 0.25, "square", 0.12);
+          await esperar(900); if (!activa()) return;
+        }
+        info.pantalla = "¡YA!";
+        escena("arriba", crear("h1", "cine-logo", "¡A jugar!"));
+        fanfarria();
+        await narrar("¡A jugar!", 2400); if (!activa()) return;
+        terminarIntro();
+      };
+
+      const lanzarIntro = () => {
+        const raiz = crear("div", "cine");
+        const saltar = crear("button", "cine-saltar", "Saltar intro ⏭");
+        saltar.onclick = terminarIntro;
+        const escena = crear("div", "cine-escena");
+        const salida = audioHabilitado && audioCtx ? audioCtx.createGain() : null;
+        if (salida) salida.connect(audioCtx.destination);
+        const tecla = (e) => { if (e.key === "Escape") terminarIntro(); };
+        const nombres = Array.from(new Set(Object.values(jugadoresSala).map(j => j?.nombre?.trim()).filter(Boolean)));
+        const info = { nombres, vistos: 0, foco: 0, plano: "entrada", pantalla: "", desde: performance.now() };
+        cine = { raiz, escena, salida, tecla, info };
+        const mia = cine;
+        document.addEventListener("keydown", tecla);
+        document.body.appendChild(raiz);
+        document.activeElement?.blur();
+
+        const animada = () => {
+          if (cine !== mia) return;
+          const lienzo = crear("canvas", "cine-plato");
+          raiz.replaceChildren(lienzo, escena, saltar);
+          mia.pararPlato = crearPlato(lienzo, info);
+          escenasIntro(mia);
+        };
+
+        if (!CINEMATICAS_SLOTS.intro) { animada(); return; }
+        const video = crear("video", "cine-video");
+        video.src = CINEMATICAS_SLOTS.intro;
+        video.playsInline = true;
+        video.onended = terminarIntro;
+        let fallado = false;
+        const siFalla = () => { if (fallado) return; fallado = true; animada(); };
+        video.onerror = siFalla;
+        raiz.replaceChildren(video, saltar);
+        video.play().catch(siFalla);
+      };
+
       document.getElementById("btn-iniciar").onclick = () => {
+        habilitarAudio();
         clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1; ultimoTickRonda = null; ultimoTickTurno = null;
-        const nuevoEstado = { iniciada: true, fase: 1, ronda: 0, briefingFase: 1, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {}, preguntasRonda: {}, preguntasUsadas: [], partidaId: Date.now(), chisteUltimo: elegirChisteAleatorio(), pullaUltima: "" };
+        const nuevoEstado = { iniciada: true, fase: 1, ronda: 0, briefingFase: 1, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {}, preguntasRonda: {}, preguntasUsadas: [], partidaId: Date.now(), chisteUltimo: elegirChisteAleatorio(), pullaUltima: "", intro: true };
         estado = nuevoEstado;
         render();
         if (db && fbOps) fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), nuevoEstado).catch(() => {});
+        lanzarIntro();
       };
       document.getElementById("btn-lobby").onclick = () => { clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: false, briefingFase: null, bloqueadoPor: null, turnoId: "", chisteUltimo: elegirChisteAleatorio() }); };
       document.getElementById("fase-1").onclick = () => { clearTimeout(autoAvanceTimer); guardarEstado({ fase: 1, briefingFase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "" }); };
