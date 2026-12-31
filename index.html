@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Dedo de Gatillo — Plató v4.7</title>
+  <title>Dedo de Gatillo — Plató v4.8</title>
   <style>
     :root {
       --bg: #070b19;
@@ -321,7 +321,6 @@
     const SEGUNDOS_AVANCE_AUTO = 4;
     const PUNTOS_INICIALES_F3 = 600;
 
-    // Reserva para cinemáticas futuras (sin reproducir ni incrustar vídeos todavía)
     const CINEMATICAS_SLOTS = {
       intro: null,
       fase1: null,
@@ -335,10 +334,12 @@
     const normalizarColor = (v) => String(v || "").toUpperCase().trim();
     const claveJugador = (n) => encodeURIComponent(String(n || "").trim().toLowerCase());
     const randomDelayBuzzMs = () => Date.now() + Math.round((SEMAFORO_MIN_S + Math.random() * (SEMAFORO_MAX_S - SEMAFORO_MIN_S)) * 1000);
+
     const limpiarTextoPregunta = (t) =>
       String(t || "")
-        .replace(/^(?:reto\s*\d+\s*:\s*|\[[^\]]+\]\s*)/i, "")
-        .replace(/\s*\([^)]*(?:#\d+|geografía|historia|ciencia|arte|deporte|literatura|cultura)[^)]*\)/gi, "")
+        .replace(/^(?:reto\s*\d+\s*[:.-]?\s*|\[[^\]]+\]\s*)/i, "")
+        .replace(/\s*\([^)]*\)\s*$/g, "")
+        .replace(/\s+/g, " ")
         .trim();
 
     const BRIEFING_FASES = {
@@ -1079,6 +1080,7 @@
           grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden");
           const fase = estado.fase || 1, ronda = estado.ronda || 0;
           const { pregunta: p, nuevoMapa, nuevasUsadas, asignada } = asegurarPreguntaRonda(estado, fase, ronda);
+          const textoLimpio = limpiarTextoPregunta(p.texto);
           if (asignada) {
             queueMicrotask(() => guardarEstado({ preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas }));
           }
@@ -1099,10 +1101,10 @@
             };
             slide.innerHTML = `
               <div class="presentador-bar"><span class="avatar">🎙️</span><span>${estado.revelada ? `Correcta: ${p.opciones[p.correcta]}` : "10 s para elegir"}</span></div>
-              <div><div class="slide-meta">PREGUNTA ${ronda + 1}/${PREGUNTAS_F1}</div><div class="pregunta-texto">${p.texto}</div><div class="timer-wrap"><div class="timer-head"><span>Reloj</span><span class="timer-num" id="timer-num">${restante} s</span></div><div class="bar-bg"><div class="bar-fill" id="bar-fill" style="width:${(restante / DURACION_RONDA_S) * 100}%"></div></div></div></div>
+              <div><div class="slide-meta">PREGUNTA ${ronda + 1}/${PREGUNTAS_F1}</div><div class="pregunta-texto">${textoLimpio}</div><div class="timer-wrap"><div class="timer-head"><span>Reloj</span><span class="timer-num" id="timer-num">${restante} s</span></div><div class="bar-bg"><div class="bar-fill" id="bar-fill" style="width:${(restante / DURACION_RONDA_S) * 100}%"></div></div></div></div>
               <div class="opts">${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => `<div class="opt ${col.toLowerCase()} ${estado.revelada ? (p.correcta === col ? "correcta" : "atenuada") : ""}">${p.opciones[col]}</div>`).join("")}</div>
             `;
-            if (!estado.revelada) hablarFluido(`${estado.partidaId}-preg-1-${ronda}`, p.texto);
+            if (!estado.revelada) hablarFluido(`${estado.partidaId}-preg-1-${ronda}`, textoLimpio);
           } else {
             const verde = semaforoVerde(estado), segTurno = segsRespuestaBuzz(estado);
             const aj = estado.ajustes?.[`res-${estado.partidaId}-${fase}-${ronda}`];
@@ -1130,7 +1132,7 @@
             const metaTxt = fase === 2 ? `PREGUNTA ${ronda + 1}/${PREGUNTAS_F2}` : `SUPERVIVENCIA · RONDA ${ronda + 1} · ${segsF3} s`;
             slide.innerHTML = `
               <div class="presentador-bar"><span class="avatar">${fase === 3 ? "💀" : "🚦"}</span><span>${fase === 3 ? `Fase 3 · Escalada (${segsF3} s)` : "Fase 2 · Robo con semáforo (7 s)"}</span></div>
-              <div><div class="slide-meta">${metaTxt}</div><div class="pregunta-texto">${p.texto}</div>${semHtml}</div>
+              <div><div class="slide-meta">${metaTxt}</div><div class="pregunta-texto">${textoLimpio}</div>${semHtml}</div>
               <div class="opts">${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => `<div class="opt ${col.toLowerCase()} ${estado.revelada ? (p.correcta === col ? "correcta" : "atenuada") : ""}">${p.opciones[col]}</div>`).join("")}</div>
             `;
             if (!estado.resuelta && !estado.buzzListoMs && !estado.bloqueadoPor) iniciarLecturaBuzz(fase, ronda);
