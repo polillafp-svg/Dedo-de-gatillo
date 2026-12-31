@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Dedo de Gatillo — Plató v4.4</title>
+  <title>Dedo de Gatillo — Plató v4.6</title>
   <style>
     :root {
       --bg: #070b19;
@@ -52,7 +52,6 @@
       overflow: hidden;
     }
 
-    /* MANDO: todo visible en una pantalla móvil sin corte lateral */
     .mando-card {
       max-width: 520px;
       padding: 12px;
@@ -160,7 +159,6 @@
     .warn { background: #d97706; color: #fff; }
     .start-btn { background: linear-gradient(180deg, #facc15, #eab308); color: #090d16; font-size: 15px; padding: 9px 16px; box-shadow: 0 4px 0 #854d0e; }
 
-    /* TV: todo en una sola pantalla sin scroll */
     .tv-top {
       flex: 0 0 auto;
       display: flex;
@@ -323,6 +321,15 @@
     const SEGUNDOS_AVANCE_AUTO = 4;
     const PUNTOS_INICIALES_F3 = 600;
 
+    // Reserva para cinemáticas futuras (sin reproducir ni incrustar vídeos todavía)
+    const CINEMATICAS_SLOTS = {
+      intro: null,
+      fase1: null,
+      fase2: null,
+      fase3: null,
+      campeon: null
+    };
+
     const ORDINALES = ["primero", "segundo", "tercero", "cuarto", "quinto", "sexto", "séptimo", "octavo", "noveno", "décimo"];
     const aOrdinal = (i) => ORDINALES[i] || `en el puesto ${i + 1}`;
     const normalizarColor = (v) => String(v || "").toUpperCase().trim();
@@ -355,8 +362,8 @@
         titulo: "FASE 3 · SUPERVIVENCIA A MUERTE",
         puntos: [
           "Modo eliminación: cada jugador arranca con bolsa de supervivencia (mín. 600 pts).",
-          "Si tu marcador llega a 0 o baja de 0, quedas ELIMINADO.",
-          "Dificultad en escalada: menos tiempo (7 s → 5 s) y golpes más duros. ¡Gana el último en pie!"
+          "Acertar NO suma puntos (0 pts): solo sirve para sobrevivir. Fallar RESTA puntos.",
+          "Si tu marcador llega a 0 o baja de 0, quedas ELIMINADO. ¡Gana el último en pie!"
         ]
       }
     };
@@ -450,30 +457,70 @@
       { texto: "¿Qué músculo es el más potente de la mandíbula?", opciones: { ROJO: "Masetero", AZUL: "Bíceps", VERDE: "Deltoides", AMARILLO: "Trapecio" }, correcta: "ROJO", dif: 3 }
     ];
 
+    const TEMAS_EXTRA = [
+      { tema: "Geografía", p: "capital de Canadá", r: "Ottawa", a: ["Toronto", "Vancouver", "Montreal"], col: "AZUL", dif: 2 },
+      { tema: "Historia", p: "año de la Revolución Francesa", r: "1789", a: ["1776", "1815", "1848"], col: "ROJO", dif: 2 },
+      { tema: "Ciencia", p: "planeta con más lunas confirmadas", r: "Saturno", a: ["Júpiter", "Urano", "Neptuno"], col: "AMARILLO", dif: 2 },
+      { tema: "Arte", p: "autor de La noche estrellada", r: "Van Gogh", a: ["Monet", "Cézanne", "Gauguin"], col: "VERDE", dif: 1 },
+      { tema: "Deporte", p: "duración reglamentaria de un partido de fútbol", r: "90 minutos", a: ["80 minutos", "100 minutos", "70 minutos"], col: "AZUL", dif: 1 },
+      { tema: "Literatura", p: "autor de Cien años de soledad", r: "Gabriel García Márquez", a: ["Mario Vargas Llosa", "Jorge Luis Borges", "Julio Cortázar"], col: "VERDE", dif: 2 },
+      { tema: "Ciencia", p: "unidad SI de resistencia eléctrica", r: "Ohmio", a: ["Voltio", "Amperio", "Vatio"], col: "AMARILLO", dif: 2 },
+      { tema: "Historia", p: "imperio que construyó Machu Picchu", r: "Inca", a: ["Azteca", "Maya", "Olmeca"], col: "ROJO", dif: 1 },
+      { tema: "Geografía", p: "país más grande del mundo por superficie", r: "Rusia", a: ["Canadá", "China", "Brasil"], col: "AZUL", dif: 1 },
+      { tema: "Ciencia", p: "elemento químico más abundante del universo", r: "Hidrógeno", a: ["Helio", "Oxígeno", "Carbono"], col: "VERDE", dif: 2 },
+      { tema: "Cultura", p: "idioma oficial de Brasil", r: "Portugués", a: ["Español", "Inglés", "Francés"], col: "AMARILLO", dif: 1 },
+      { tema: "Ciencia", p: "capa atmosférica donde ocurre el clima", r: "Troposfera", a: ["Estratosfera", "Mesosfera", "Termosfera"], col: "ROJO", dif: 3 },
+      { tema: "Historia", p: "filósofo que enseñó a Alejandro Magno", r: "Aristóteles", a: ["Sócrates", "Platón", "Epicuro"], col: "AZUL", dif: 3 },
+      { tema: "Geografía", p: "río que atraviesa París", r: "Sena", a: ["Loira", "Ródano", "Rin"], col: "VERDE", dif: 1 }
+    ];
+
+    const COLORES_ORDEN = ["ROJO", "AZUL", "VERDE", "AMARILLO"];
+    const PREGUNTAS_200 = (() => {
+      const lista = [...BASE_PREGUNTAS];
+      let n = 1;
+      while (lista.length < 200) {
+        const base = TEMAS_EXTRA[(lista.length - BASE_PREGUNTAS.length) % TEMAS_EXTRA.length];
+        const correcta = COLORES_ORDEN[lista.length % COLORES_ORDEN.length];
+        const distractores = [...base.a];
+        const opciones = {};
+        for (const col of COLORES_ORDEN) {
+          opciones[col] = col === correcta ? base.r : distractores.shift();
+        }
+        lista.push({
+          texto: `Reto ${n}: ¿Cuál corresponde a ${base.p} (${base.tema})?`,
+          opciones,
+          correcta,
+          dif: base.dif
+        });
+        n += 1;
+      }
+      return lista;
+    })();
+
     const calcularRestante = (st) => (!st?.finRondaMs ? 0 : Math.max(0, Math.ceil((st.finRondaMs - Date.now()) / 1000)));
     const semaforoVerde = (st) => Boolean(st?.buzzListoMs && Date.now() >= st.buzzListoMs);
     const segsRespuestaBuzz = (st) => (!st?.turnoFinMs ? 0 : Math.max(0, Math.ceil((st.turnoFinMs - Date.now()) / 1000)));
     const duracionRespuestaF3 = (ronda) => (ronda >= 6 ? 5 : (ronda >= 3 ? 6 : DURACION_RESPUESTA_BUZZ_S));
 
     const obtenerPreguntaPorIndice = (idx) => {
-      const p = BASE_PREGUNTAS[idx % BASE_PREGUNTAS.length];
-      return { ...p, idx: idx % BASE_PREGUNTAS.length, texto: limpiarTextoPregunta(p.texto) };
+      const p = PREGUNTAS_200[idx % PREGUNTAS_200.length];
+      return { ...p, idx: idx % PREGUNTAS_200.length, texto: limpiarTextoPregunta(p.texto) };
     };
 
     const asegurarPreguntaRonda = (st, fase, ronda) => {
       const key = `${fase}-${ronda}`;
       const mapa = st?.preguntasRonda || {};
-      if (typeof mapa[key] === "number" && BASE_PREGUNTAS[mapa[key]]) {
-        return { pregunta: obtenerPreguntaPorIndice(mapa[key]), nuevoMapa: mapa, nuevasUsadas: st?.preguntasUsadas || [] };
+      if (typeof mapa[key] === "number" && PREGUNTAS_200[mapa[key]]) {
+        return { pregunta: obtenerPreguntaPorIndice(mapa[key]), nuevoMapa: mapa, nuevasUsadas: st?.preguntasUsadas || [], asignada: false };
       }
       const usadas = Array.isArray(st?.preguntasUsadas) ? [...st.preguntasUsadas] : [];
       const usadasSet = new Set(usadas);
-      const disponibles = BASE_PREGUNTAS.map((_, i) => i).filter(i => !usadasSet.has(i));
-      const pool = disponibles.length ? disponibles : BASE_PREGUNTAS.map((_, i) => i);
+      const disponibles = PREGUNTAS_200.map((_, i) => i).filter(i => !usadasSet.has(i));
+      const pool = disponibles.length ? disponibles : PREGUNTAS_200.map((_, i) => i);
 
       let elegida = pool[0];
       if (fase === 3 && ronda >= 1) {
-        const duras = pool.filter(i => BASE_PREGUNTAS[i].dif >= 3);
+        const duras = pool.filter(i => PREGUNTAS_200[i].dif >= 3);
         const candidatas = duras.length ? duras : pool;
         elegida = candidatas[Math.floor(Math.random() * candidatas.length)];
       } else {
@@ -482,7 +529,7 @@
 
       const nuevoMapa = { ...mapa, [key]: elegida };
       const nuevasUsadas = disponibles.length ? [...usadas, elegida] : [elegida];
-      return { pregunta: obtenerPreguntaPorIndice(elegida), nuevoMapa, nuevasUsadas };
+      return { pregunta: obtenerPreguntaPorIndice(elegida), nuevoMapa, nuevasUsadas, asignada: true };
     };
 
     let audioCtx = null, audioHabilitado = false;
@@ -657,11 +704,15 @@
         if (tipo === "respuesta") elegidoRonda = normalizarColor(valor);
         if (tipo === "buzzer") { buzzEnviadoTurno = `${faseAct}-${rondaAct}`; sonar("buzz"); }
         refrescarMando();
-        if (!db || !fbOps) { cargarFirebase().then(() => { if (db && fbOps) fbOps.push(fbOps.ref(db, `salas/${sala}/eventos`), { nombre: nombreConfirmado, tipo, valor: normalizarColor(valor), fase: faseAct, ronda: rondaAct, turnoId: estadoSala.turnoId || "", t: Date.now() }).catch(() => {}); }); return; }
-        fbOps.push(fbOps.ref(db, `salas/${sala}/eventos`), {
+        const payload = {
           nombre: nombreConfirmado, tipo, valor: normalizarColor(valor),
           fase: faseAct, ronda: rondaAct, turnoId: estadoSala.turnoId || "", t: Date.now()
-        }).catch(() => {});
+        };
+        if (!db || !fbOps) {
+          cargarFirebase().then(() => { if (db && fbOps) fbOps.push(fbOps.ref(db, `salas/${sala}/eventos`), payload).catch(() => {}); });
+          return;
+        }
+        fbOps.push(fbOps.ref(db, `salas/${sala}/eventos`), payload).catch(() => {});
       };
 
       inputNombre.addEventListener("keydown", (e) => { localStorage.setItem(storageKey, inputNombre.value); if (e.key === "Enter") { e.preventDefault(); habilitarAudio(); registrarJugador(); } });
@@ -701,7 +752,7 @@
         <div class="tv-top">
           <div class="tv-top-left">
             <h1 class="logo-title">Dedo de Gatillo</h1>
-            <div class="sala-meta">Sala <code>${sala}</code> · <strong>${BASE_PREGUNTAS.length} preguntas</strong> · Mando: <code>${urlMando}</code></div>
+            <div class="sala-meta">Sala <code>${sala}</code> · <strong>${PREGUNTAS_200.length} preguntas</strong> · Mando: <code>${urlMando}</code></div>
             <div class="row">
               <button class="start-btn" id="btn-iniciar">▶ INICIAR</button>
               <button class="secondary" id="btn-chiste">🎙️ Chiste</button>
@@ -803,8 +854,8 @@
       const iniciarLecturaBuzz = (fase, ronda) => {
         const clave = `${estado.partidaId}-buzz-preg-${fase}-${ronda}`;
         if (hablados.has(clave)) return;
-        const { pregunta: p, nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, fase, ronda);
-        if (estado.preguntasRonda?.[`${fase}-${ronda}`] === undefined) {
+        const { pregunta: p, nuevoMapa, nuevasUsadas, asignada } = asegurarPreguntaRonda(estado, fase, ronda);
+        if (asignada) {
           guardarEstado({ preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas });
         }
         hablarFluido(clave, p.texto, {
@@ -847,6 +898,7 @@
       };
 
       const prepararSupervivenciaF3 = (lista) => {
+        clearTimeout(autoAvanceTimer);
         const rankActual = calcularRanking(lista);
         const ajustes = { ...(estado.ajustes || {}) };
         for (const [nombre] of rankActual.ordenados) {
@@ -857,6 +909,7 @@
           const piso = Math.max(0, PUNTOS_INICIALES_F3 - actual);
           if (piso > 0) ajustes[baseKey] = { jugador: nombre, puntos: piso, motivo: "bolsa-f3" };
         }
+        ultimoTickRonda = null; ultimoTickTurno = null;
         guardarEstado({ fase: 3, briefingFase: 3, ronda: 0, ajustes, eliminadosF3: {}, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, buzzListoMs: 0, turnoFinMs: 0, pullaUltima: "" });
       };
 
@@ -864,6 +917,7 @@
         clearTimeout(autoAvanceTimer);
         autoAvanceTimer = setTimeout(() => {
           if (!estado.iniciada || estado.briefingFase || estado.fase !== fase || estado.ronda !== ronda || !estado.revelada) return;
+          ultimoTickRonda = null; ultimoTickTurno = null;
           if (fase === 1) {
             if (ronda + 1 >= PREGUNTAS_F1) {
               const { ordenados } = calcularRanking(lista);
@@ -910,7 +964,8 @@
         const claveRes = `res-${estado.partidaId}-${fase}-${ronda}`;
         if (estado.ajustes?.[claveRes] || estado.resuelta) return;
         const escalaF3 = 1 + Math.floor(ronda / 3) * 0.5;
-        const puntos = fase === 3 ? (acerto ? 150 : -Math.round(220 * escalaF3)) : (acerto ? 200 : -150);
+        // En Fase 3 (Supervivencia), acertar suma 0 puntos; solo los fallos penalizan
+        const puntos = fase === 3 ? (acerto ? 0 : -Math.round(220 * escalaF3)) : (acerto ? 200 : -150);
         const ajustes = { ...(estado.ajustes || {}), [claveRes]: { jugador, puntos, color: elegido, acerto } };
         const eliminadosF3 = { ...(estado.eliminadosF3 || {}) };
         let pulla = "";
@@ -923,7 +978,9 @@
         if (fase === 3 && saldoActual <= 0) { eliminadosF3[jugador.trim().toLowerCase()] = true; eliminadoAhora = true; }
         sonar(acerto ? "ok" : "fail");
         guardarEstado({ ajustes, eliminadosF3, resuelta: true, revelada: true, turnoFinMs: 0, pullaUltima: pulla });
-        const msgBase = acerto ? (fase === 3 ? `¡${jugador} aguanta con vida! +${puntos} pts.` : `¡Acierto de ${jugador}! La correcta es ${p.opciones[p.correcta]}.`) : `Fallo de ${jugador}. ${eliminadoAhora ? "¡Queda eliminado por quedarse sin puntos!" : `La correcta era ${p.opciones[p.correcta]}.`}`;
+        const msgBase = acerto
+          ? (fase === 3 ? `¡${jugador} sobrevive esta ronda!` : `¡Acierto de ${jugador}! La correcta es ${p.opciones[p.correcta]}.`)
+          : `Fallo de ${jugador}. ${eliminadoAhora ? "¡Queda eliminado por quedarse sin puntos!" : `La correcta era ${p.opciones[p.correcta]}.`}`;
         hablarFluido(`${estado.partidaId}-res-${fase}-${ronda}`, pulla ? `${msgBase} ${pulla}` : msgBase, { cancelarAntes: true });
         programarAutoAvance(fase, ronda, lista);
       };
@@ -949,6 +1006,7 @@
               const ahora = Date.now();
               const segs = fase === 3 ? duracionRespuestaF3(ronda) : DURACION_RESPUESTA_BUZZ_S;
               const turnoId = `${fase}-${ronda}-${ahora}`;
+              ultimoTickTurno = null;
               sonar("buzz");
               guardarEstado({ bloqueadoPor: quien, turnoId, turnoFinMs: ahora + segs * 1000 });
               hablarFluido(`turno-${keyEv}`, `Turno de ${quien}, ${segs} segundos.`, { cancelarAntes: true });
@@ -994,6 +1052,7 @@
           document.getElementById("btn-empezar-fase").onclick = () => {
             const f = estado.briefingFase;
             const mapaNext = asegurarPreguntaRonda(estado, f, 0);
+            ultimoTickRonda = null; ultimoTickTurno = null;
             if (f === 1) guardarEstado({ briefingFase: null, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", preguntasRonda: mapaNext.nuevoMapa, preguntasUsadas: mapaNext.nuevasUsadas, finRondaMs: Date.now() + DURACION_RONDA_S * 1000 });
             else {
               guardarEstado({ briefingFase: null, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "", preguntasRonda: mapaNext.nuevoMapa, preguntasUsadas: mapaNext.nuevasUsadas });
@@ -1022,16 +1081,16 @@
         } else {
           grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden");
           const fase = estado.fase || 1, ronda = estado.ronda || 0;
-          const { pregunta: p, nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, fase, ronda);
-          if (estado.preguntasRonda?.[`${fase}-${ronda}`] === undefined) {
-            estado = { ...estado, preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas };
-            if (db && fbOps) fbOps.update(fbOps.ref(db, `salas/${sala}/estado`), { preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas }).catch(() => {});
+          const { pregunta: p, nuevoMapa, nuevasUsadas, asignada } = asegurarPreguntaRonda(estado, fase, ronda);
+          if (asignada) {
+            queueMicrotask(() => guardarEstado({ preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas }));
           }
           if (fase === 1) {
             const restante = calcularRestante(estado);
             ctrl.innerHTML = `<button class="primary" id="btn-sig">Pasar</button><button class="secondary" id="btn-rev">Revelar</button>`;
             document.getElementById("btn-sig").onclick = () => {
               clearTimeout(autoAvanceTimer);
+              ultimoTickRonda = null;
               const sig = ronda + 1;
               const mapaNext = asegurarPreguntaRonda(estado, 1, sig);
               guardarEstado({ ronda: sig, revelada: false, resuelta: false, preguntasRonda: mapaNext.nuevoMapa, preguntasUsadas: mapaNext.nuevasUsadas, finRondaMs: Date.now() + DURACION_RONDA_S * 1000 });
@@ -1052,9 +1111,13 @@
             const aj = estado.ajustes?.[`res-${estado.partidaId}-${fase}-${ronda}`];
             const segsF3 = duracionRespuestaF3(ronda);
             ctrl.innerHTML = `<button class="secondary" id="btn-lib">Liberar</button><button class="primary" id="btn-sig">Siguiente</button>`;
-            document.getElementById("btn-lib").onclick = () => { guardarEstado({ bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, buzzListoMs: randomDelayBuzzMs() }); };
+            document.getElementById("btn-lib").onclick = () => {
+              ultimoTickTurno = null;
+              guardarEstado({ bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, buzzListoMs: randomDelayBuzzMs() });
+            };
             document.getElementById("btn-sig").onclick = () => {
               clearTimeout(autoAvanceTimer);
+              ultimoTickTurno = null;
               const sig = ronda + 1;
               const mapaNext = asegurarPreguntaRonda(estado, fase, sig);
               guardarEstado({ ronda: sig, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "", preguntasRonda: mapaNext.nuevoMapa, preguntasUsadas: mapaNext.nuevasUsadas });
@@ -1102,19 +1165,19 @@
       };
 
       document.getElementById("btn-iniciar").onclick = () => {
-        clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1;
+        clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1; ultimoTickRonda = null; ultimoTickTurno = null;
         const nuevoEstado = { iniciada: true, fase: 1, ronda: 0, briefingFase: 1, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {}, preguntasRonda: {}, preguntasUsadas: [], partidaId: Date.now(), chisteUltimo: elegirChisteAleatorio(), pullaUltima: "" };
         estado = nuevoEstado;
         render();
         if (db && fbOps) fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), nuevoEstado).catch(() => {});
       };
-      document.getElementById("btn-lobby").onclick = () => guardarEstado({ iniciada: false, briefingFase: null, bloqueadoPor: null, turnoId: "", chisteUltimo: elegirChisteAleatorio() });
-      document.getElementById("fase-1").onclick = () => guardarEstado({ fase: 1, briefingFase: 1, ronda: 0 });
-      document.getElementById("fase-2").onclick = () => guardarEstado({ fase: 2, briefingFase: 2, ronda: 0 });
+      document.getElementById("btn-lobby").onclick = () => { clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: false, briefingFase: null, bloqueadoPor: null, turnoId: "", chisteUltimo: elegirChisteAleatorio() }); };
+      document.getElementById("fase-1").onclick = () => { clearTimeout(autoAvanceTimer); guardarEstado({ fase: 1, briefingFase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "" }); };
+      document.getElementById("fase-2").onclick = () => { clearTimeout(autoAvanceTimer); guardarEstado({ fase: 2, briefingFase: 2, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "" }); };
       document.getElementById("fase-3").onclick = () => prepararSupervivenciaF3(Object.entries(eventos).map(([id, v]) => ({ id, ...v })));
       document.getElementById("voz").onclick = (e) => { vozActiva = !vozActiva; e.target.textContent = `Voz ES: ${vozActiva ? "ON" : "OFF"}`; if (!vozActiva && "speechSynthesis" in window) window.speechSynthesis.cancel(); };
       document.getElementById("reset").onclick = async () => {
-        clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1;
+        clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1; ultimoTickRonda = null; ultimoTickTurno = null;
         if (await cargarFirebase()) await fbOps.remove(fbOps.ref(db, `salas/${sala}/eventos`)).catch(() => {});
         const nuevoEstado = { iniciada: false, fase: 1, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {}, preguntasRonda: {}, preguntasUsadas: [], partidaId: Date.now(), chisteUltimo: elegirChisteAleatorio(), pullaUltima: "" };
         estado = nuevoEstado;
