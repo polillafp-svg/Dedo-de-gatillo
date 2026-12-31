@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Dedo de Gatillo — Plató v4.2</title>
+  <title>Dedo de Gatillo — Plató v4.3</title>
   <style>
     :root {
       --bg: #070b19;
@@ -261,7 +261,10 @@
       "Madre mía, {nombre}, has fallado con tanta convicción que casi me da pena corregirte.",
       "¡Buf, {nombre}! Eso no es un fallo, es un acto de rebeldía contra la cultura general.",
       "Oye {nombre}, ¿has pulsado ese color con los ojos cerrados o directamente con el codo?",
-      "Qué barbaridad, {nombre}: hasta el semáforo en rojo tenía más criterio que tú hoy."
+      "Qué barbaridad, {nombre}: hasta el semáforo en rojo tenía más criterio que tú hoy.",
+      "Solo contestabas tú, {nombre}, tenías todo el plató a favor… y aun así has elegido el suicidio.",
+      "Vaya robo al revés, {nombre}: has pulsado el botón como un campeón para regalarnos una obra maestra del error.",
+      "Si el ridículo pagara impuestos, {nombre}, hoy estarías declarando en Suiza."
     ];
 
     const BASE_PREGUNTAS = [
@@ -275,19 +278,57 @@
       { texto: "¿Qué instrumento musical tiene 88 teclas?", opciones: { ROJO: "Órgano", AZUL: "Clave", VERDE: "Acordeón", AMARILLO: "Piano" }, correcta: "AMARILLO", dif: 1 },
       { texto: "¿Qué país ganó el Mundial de fútbol de 2010?", opciones: { ROJO: "Países Bajos", AZUL: "España", VERDE: "Alemania", AMARILLO: "Brasil" }, correcta: "AZUL", dif: 1 },
       { texto: "¿Cuál es el océano más grande del planeta?", opciones: { ROJO: "Atlántico", AZUL: "Índico", VERDE: "Pacífico", AMARILLO: "Ártico" }, correcta: "VERDE", dif: 1 },
+      { texto: "¿Cuántos lados tiene un hexágono?", opciones: { ROJO: "6", AZUL: "5", VERDE: "8", AMARILLO: "7" }, correcta: "ROJO", dif: 1 },
+      { texto: "¿En qué continente está Egipto?", opciones: { ROJO: "Asia", AZUL: "Europa", VERDE: "África", AMARILLO: "Oceanía" }, correcta: "VERDE", dif: 1 },
+      { texto: "¿Qué elemento químico tiene el símbolo O?", opciones: { ROJO: "Oro", AZUL: "Osmio", VERDE: "Oganesón", AMARILLO: "Oxígeno" }, correcta: "AMARILLO", dif: 1 },
+      { texto: "¿Quién escribió Don Quijote de la Mancha?", opciones: { ROJO: "Lope de Vega", AZUL: "Cervantes", VERDE: "Quevedo", AMARILLO: "Calderón" }, correcta: "AZUL", dif: 1 },
+      { texto: "¿Cuál es la capital de Japón?", opciones: { ROJO: "Kioto", AZUL: "Osaka", VERDE: "Tokio", AMARILLO: "Seúl" }, correcta: "VERDE", dif: 1 },
+      { texto: "¿Cuánto es 12 × 12?", opciones: { ROJO: "144", AZUL: "124", VERDE: "132", AMARILLO: "148" }, correcta: "ROJO", dif: 1 },
+      { texto: "¿Qué idioma tiene más hablantes nativos?", opciones: { ROJO: "Inglés", AZUL: "Español", VERDE: "Hindi", AMARILLO: "Chino mandarín" }, correcta: "AMARILLO", dif: 1 },
+      { texto: "¿Qué metal es líquido a temperatura ambiente?", opciones: { ROJO: "Galio", AZUL: "Mercurio", VERDE: "Plomo", AMARILLO: "Estaño" }, correcta: "AZUL", dif: 1 },
+      { texto: "¿En qué país está la Torre Eiffel?", opciones: { ROJO: "Italia", AZUL: "Bélgica", VERDE: "Francia", AMARILLO: "Suiza" }, correcta: "VERDE", dif: 1 },
+      { texto: "¿Cuántos huesos tiene un adulto humano?", opciones: { ROJO: "206", AZUL: "186", VERDE: "256", AMARILLO: "156" }, correcta: "ROJO", dif: 1 },
+      { texto: "¿Qué planeta tiene los anillos más visibles?", opciones: { ROJO: "Urano", AZUL: "Neptuno", VERDE: "Júpiter", AMARILLO: "Saturno" }, correcta: "AMARILLO", dif: 1 },
+      { texto: "¿Cuál es la moneda de Reino Unido?", opciones: { ROJO: "Euro", AZUL: "Libra esterlina", VERDE: "Franco", AMARILLO: "Corona" }, correcta: "AZUL", dif: 1 },
+      { texto: "¿En qué mar desemboca el río Nilo?", opciones: { ROJO: "Mar Rojo", AZUL: "Mar Caspio", VERDE: "Mediterráneo", AMARILLO: "Mar Negro" }, correcta: "VERDE", dif: 1 },
+      { texto: "¿Cuánto es la raíz cuadrada de 81?", opciones: { ROJO: "9", AZUL: "7", VERDE: "8", AMARILLO: "11" }, correcta: "ROJO", dif: 1 },
+      { texto: "¿Qué metal tiene el símbolo químico Au?", opciones: { ROJO: "Plata", AZUL: "Oro", VERDE: "Aluminio", AMARILLO: "Cobre" }, correcta: "AZUL", dif: 1 },
+      { texto: "¿Cuál es la capital de Portugal?", opciones: { ROJO: "Oporto", AZUL: "Faro", VERDE: "Lisboa", AMARILLO: "Coímbra" }, correcta: "VERDE", dif: 1 },
+      { texto: "¿En qué deporte se usan «ace» y «deuce»?", opciones: { ROJO: "Golf", AZUL: "Remo", VERDE: "Bádminton", AMARILLO: "Tenis" }, correcta: "AMARILLO", dif: 1 },
+      { texto: "¿Cuántos minutos tiene un día entero?", opciones: { ROJO: "1200", AZUL: "1440", VERDE: "1080", AMARILLO: "1600" }, correcta: "AZUL", dif: 1 },
+      { texto: "¿Qué órgano bombea la sangre?", opciones: { ROJO: "El corazón", AZUL: "El hígado", VERDE: "El bazo", AMARILLO: "El estómago" }, correcta: "ROJO", dif: 1 },
+      { texto: "¿En qué ciudad nació Pablo Picasso?", opciones: { ROJO: "Madrid", AZUL: "Barcelona", VERDE: "Bilbao", AMARILLO: "Málaga" }, correcta: "AMARILLO", dif: 1 },
+      { texto: "¿Qué partícula subatómica no tiene carga eléctrica?", opciones: { ROJO: "Protón", AZUL: "Electrón", VERDE: "Neutrón", AMARILLO: "Positrón" }, correcta: "VERDE", dif: 2 },
+      { texto: "¿Qué estrecho separa Europa de África en su punto más angosto?", opciones: { ROJO: "Bósforo", AZUL: "Gibraltar", VERDE: "Ormuz", AMARILLO: "Magallanes" }, correcta: "AZUL", dif: 2 },
       { texto: "¿Qué elemento químico tiene el número atómico 79?", opciones: { ROJO: "Plata", AZUL: "Platino", VERDE: "Oro", AMARILLO: "Mercurio" }, correcta: "VERDE", dif: 3 },
       { texto: "¿Cuál es la capital de Kazajistán?", opciones: { ROJO: "Almaty", AZUL: "Astaná", VERDE: "Taskent", AMARILLO: "Biskek" }, correcta: "AZUL", dif: 3 },
       { texto: "¿Quién escribió La montaña mágica?", opciones: { ROJO: "Franz Kafka", AZUL: "Hermann Hesse", VERDE: "Thomas Mann", AMARILLO: "Robert Musil" }, correcta: "VERDE", dif: 3 },
       { texto: "¿Qué tratado puso fin a la Guerra de los Treinta Años?", opciones: { ROJO: "Utrecht", AZUL: "Westfalia", VERDE: "Versalles", AMARILLO: "Tordesillas" }, correcta: "AZUL", dif: 3 },
       { texto: "¿Cuál es el hueso más pequeño del cuerpo humano?", opciones: { ROJO: "Yunque", AZUL: "Martillo", VERDE: "Estribo", AMARILLO: "Pisiforme" }, correcta: "VERDE", dif: 3 },
       { texto: "¿En qué año cayó Constantinopla?", opciones: { ROJO: "1492", AZUL: "1453", VERDE: "1389", AMARILLO: "1517" }, correcta: "AZUL", dif: 3 },
-      { texto: "¿Qué partícula subatómica no tiene carga eléctrica?", opciones: { ROJO: "Protón", AZUL: "Electrón", VERDE: "Neutrón", AMARILLO: "Positrón" }, correcta: "VERDE", dif: 2 },
-      { texto: "¿Qué estrecho separa Europa de África en su punto más angosto?", opciones: { ROJO: "Bósforo", AZUL: "Gibraltar", VERDE: "Ormuz", AMARILLO: "Magallanes" }, correcta: "AZUL", dif: 2 },
       { texto: "¿Cuántos elementos tiene la tabla periódica oficialmente reconocidos?", opciones: { ROJO: "108", AZUL: "118", VERDE: "112", AMARILLO: "124" }, correcta: "AZUL", dif: 3 },
-      { texto: "¿Qué filósofo escribió Crítica de la razón pura?", opciones: { ROJO: "Hegel", AZUL: "Nietzsche", VERDE: "Kant", AMARILLO: "Spinoza" }, correcta: "VERDE", dif: 3 }
+      { texto: "¿Qué filósofo escribió Crítica de la razón pura?", opciones: { ROJO: "Hegel", AZUL: "Nietzsche", VERDE: "Kant", AMARILLO: "Spinoza" }, correcta: "VERDE", dif: 3 },
+      { texto: "¿Qué país tiene más islas en el mundo?", opciones: { ROJO: "Noruega", AZUL: "Indonesia", VERDE: "Filipinas", AMARILLO: "Suecia" }, correcta: "AMARILLO", dif: 2 },
+      { texto: "¿Cuál es la capital de Irlanda?", opciones: { ROJO: "Cork", AZUL: "Dublín", VERDE: "Galway", AMARILLO: "Belfast" }, correcta: "AZUL", dif: 1 },
+      { texto: "¿Qué órgano produce la insulina?", opciones: { ROJO: "Hígado", AZUL: "Riñón", VERDE: "Páncreas", AMARILLO: "Bazo" }, correcta: "VERDE", dif: 2 },
+      { texto: "¿Qué ciudad es conocida como la Ciudad Eterna?", opciones: { ROJO: "Atenas", AZUL: "Jerusalén", VERDE: "El Cairo", AMARILLO: "Roma" }, correcta: "AMARILLO", dif: 1 },
+      { texto: "¿Cuál es el símbolo químico del potasio?", opciones: { ROJO: "Po", AZUL: "K", VERDE: "P", AMARILLO: "Pt" }, correcta: "AZUL", dif: 2 },
+      { texto: "¿En qué océano están las Islas Canarias?", opciones: { ROJO: "Índico", AZUL: "Pacífico", VERDE: "Atlántico", AMARILLO: "Ártico" }, correcta: "VERDE", dif: 1 },
+      { texto: "¿Qué pintor español fundó el cubismo junto a Braque?", opciones: { ROJO: "Miró", AZUL: "Dalí", VERDE: "Picasso", AMARILLO: "Goya" }, correcta: "VERDE", dif: 2 },
+      { texto: "¿Qué planeta es el más frío del sistema solar?", opciones: { ROJO: "Marte", AZUL: "Saturno", VERDE: "Urano", AMARILLO: "Júpiter" }, correcta: "VERDE", dif: 2 },
+      { texto: "¿Qué científico propuso la selección natural?", opciones: { ROJO: "Mendel", AZUL: "Pasteur", VERDE: "Darwin", AMARILLO: "Newton" }, correcta: "VERDE", dif: 1 },
+      { texto: "¿Qué mineral es el principal componente de la sal?", opciones: { ROJO: "Potasio", AZUL: "Calcio", VERDE: "Sodio", AMARILLO: "Hierro" }, correcta: "VERDE", dif: 1 },
+      { texto: "¿En qué país está el Monte Fuji?", opciones: { ROJO: "China", AZUL: "Corea del Sur", VERDE: "Tailandia", AMARILLO: "Japón" }, correcta: "AMARILLO", dif: 1 },
+      { texto: "¿Cuál es el símbolo químico del nitrógeno?", opciones: { ROJO: "Ni", AZUL: "N", VERDE: "Na", AMARILLO: "Ne" }, correcta: "AZUL", dif: 1 },
+      { texto: "¿Qué ciudad española tiene el Acueducto romano?", opciones: { ROJO: "Ávila", AZUL: "Cuenca", VERDE: "Segovia", AMARILLO: "Soria" }, correcta: "VERDE", dif: 1 },
+      { texto: "¿Qué escritor creó a Sherlock Holmes?", opciones: { ROJO: "Agatha Christie", AZUL: "Edgar Allan Poe", VERDE: "Julio Verne", AMARILLO: "Arthur Conan Doyle" }, correcta: "AMARILLO", dif: 2 },
+      { texto: "¿Cuál es el símbolo químico del magnesio?", opciones: { ROJO: "Ma", AZUL: "Mg", VERDE: "Mn", AMARILLO: "Mo" }, correcta: "AZUL", dif: 2 },
+      { texto: "¿Qué planeta tiene la Gran Mancha Roja?", opciones: { ROJO: "Saturno", AZUL: "Urano", VERDE: "Neptuno", AMARILLO: "Júpiter" }, correcta: "AMARILLO", dif: 1 },
+      { texto: "¿Cuál es el símbolo químico del zinc?", opciones: { ROJO: "Zi", AZUL: "Zn", VERDE: "Zc", AMARILLO: "Zr" }, correcta: "AZUL", dif: 2 },
+      { texto: "¿En qué océano está Madagascar?", opciones: { ROJO: "Atlántico", AZUL: "Pacífico", VERDE: "Índico", AMARILLO: "Antártico" }, correcta: "VERDE", dif: 2 },
+      { texto: "¿Qué país tiene la bandera con una hoja de arce?", opciones: { ROJO: "EE. UU.", AZUL: "Suiza", VERDE: "Austria", AMARILLO: "Canadá" }, correcta: "AMARILLO", dif: 1 },
+      { texto: "¿Qué músculo es el más potente de la mandíbula?", opciones: { ROJO: "Masetero", AZUL: "Bíceps", VERDE: "Deltoides", AMARILLO: "Trapecio" }, correcta: "ROJO", dif: 3 }
     ];
-
-    const BANCO_200 = Array.from({ length: 200 }, (_, i) => BASE_PREGUNTAS[i % BASE_PREGUNTAS.length]);
 
     const barajar = (n) => {
       const arr = Array.from({ length: n }, (_, i) => i);
@@ -303,17 +344,37 @@
     const segsRespuestaBuzz = (st) => (!st?.turnoFinMs ? 0 : Math.max(0, Math.ceil((st.turnoFinMs - Date.now()) / 1000)));
     const duracionRespuestaF3 = (ronda) => (ronda >= 6 ? 5 : (ronda >= 3 ? 6 : DURACION_RESPUESTA_BUZZ_S));
 
-    const obtenerPregunta = (st, fase, ronda) => {
-      const total = BANCO_200.length;
-      const orden = Array.isArray(st?.orden) && st.orden.length === total ? st.orden : null;
-      const offset = fase === 1 ? 0 : (fase === 2 ? PREGUNTAS_F1 : PREGUNTAS_F1 + PREGUNTAS_F2);
-      let idx = orden ? orden[(offset + ronda) % total] : (offset + ronda) % total;
-      if (fase === 3 && ronda >= 2) {
-        const duras = BANCO_200.map((q, i) => ({ q, i })).filter(x => x.q.dif >= 3);
-        if (duras.length) idx = duras[(ronda + (orden?.[ronda] || 0)) % duras.length].i;
+    const obtenerPreguntaPorIndice = (idx) => {
+      const p = BASE_PREGUNTAS[idx % BASE_PREGUNTAS.length];
+      return { ...p, idx: idx % BASE_PREGUNTAS.length, texto: limpiarTextoPregunta(p.texto) };
+    };
+
+    const asegurarPreguntaRonda = (st, fase, ronda, guardarSiFalta = false) => {
+      const key = `${fase}-${ronda}`;
+      const mapa = st?.preguntasRonda || {};
+      if (typeof mapa[key] === "number" && BASE_PREGUNTAS[mapa[key]]) {
+        return { pregunta: obtenerPreguntaPorIndice(mapa[key]), nuevoMapa: mapa, nuevasUsadas: st?.preguntasUsadas || [] };
       }
-      const p = BANCO_200[idx];
-      return { ...p, texto: limpiarTextoPregunta(p.texto) };
+      const usadas = Array.isArray(st?.preguntasUsadas) ? [...st.preguntasUsadas] : [];
+      const usadasSet = new Set(usadas);
+      const disponibles = BASE_PREGUNTAS.map((_, i) => i).filter(i => !usadasSet.has(i));
+      const pool = disponibles.length ? disponibles : BASE_PREGUNTAS.map((_, i) => i);
+
+      let elegida = pool[0];
+      if (fase === 3 && ronda >= 1) {
+        const duras = pool.filter(i => BASE_PREGUNTAS[i].dif >= 3);
+        const candidatas = duras.length ? duras : pool;
+        elegida = candidatas[Math.floor(Math.random() * candidatas.length)];
+      } else {
+        elegida = pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      const nuevoMapa = { ...mapa, [key]: elegida };
+      const nuevasUsadas = disponibles.length ? [...usadas, elegida] : [elegida];
+      if (guardarSiFalta && typeof guardarEstado === "function") {
+        guardarEstado({ preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas });
+      }
+      return { pregunta: obtenerPreguntaPorIndice(elegida), nuevoMapa, nuevasUsadas };
     };
 
     let audioCtx = null, audioHabilitado = false;
@@ -384,11 +445,12 @@
       let estadoSala = {
         iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false,
         bloqueadoPor: null, turnoId: "", finRondaMs: 0, buzzListoMs: 0, turnoFinMs: 0,
-        orden: [], anuladosBuzz: {}, eliminadosF3: {}, briefingFase: null
+        preguntasRonda: {}, anuladosBuzz: {}, eliminadosF3: {}, briefingFase: null
       };
       let elegidoRonda = "";
       let nombreConfirmado = "";
       let entradoEnSala = false;
+      let buzzEnviadoTurno = "";
       const inputNombre = document.getElementById("nombre");
       const btnEntrar = document.getElementById("btn-entrar");
 
@@ -447,7 +509,7 @@
 
         const keyN = nombreConfirmado.toLowerCase();
         const restante = calcularRestante(estadoSala);
-        const pregActual = obtenerPregunta(estadoSala, estadoSala.fase || 1, estadoSala.ronda || 0);
+        const { pregunta: pregActual } = asegurarPreguntaRonda(estadoSala, estadoSala.fase || 1, estadoSala.ronda || 0, false);
         const eliminado = estadoSala.fase === 3 && Boolean(estadoSala.eliminadosF3?.[keyN]);
 
         optBtns.forEach(b => {
@@ -460,7 +522,7 @@
           document.getElementById("estado").textContent = "💀 Estás eliminado en Supervivencia.";
           return;
         }
-        if (!estadoSala.iniciada || estadoSala.briefingFase || estadoSala.fase === 4 || estadoSala.fase === 5 || estadoSala.fase === 6) {
+        if (!estadoSala.iniciada || estadoSala.briefingFase || estadoSala.fase >= 4) {
           optBtns.forEach(b => b.disabled = true); btnBuzz.disabled = true;
           document.getElementById("estado").textContent = `Dentro como ${nombreConfirmado}. Mira la TV...`;
           return;
@@ -472,14 +534,17 @@
             ? (elegidoRonda === pregActual.correcta ? "¡CORRECTO!" : `Correcta: ${pregActual.correcta}`)
             : `Elige color (${restante} s)`;
         } else {
+          const marcaRonda = `${estadoSala.fase}-${estadoSala.ronda}`;
           const esMiTurno = String(estadoSala.bloqueadoPor || "").trim().toLowerCase() === keyN;
-          const anulado = Boolean(estadoSala.anuladosBuzz?.[`${estadoSala.fase}-${estadoSala.ronda}-${keyN}`]);
-          const puedeBuzz = !anulado && !estadoSala.bloqueadoPor && !estadoSala.resuelta;
+          const anulado = Boolean(estadoSala.anuladosBuzz?.[`${marcaRonda}-${keyN}`]);
+          const yaPulse = buzzEnviadoTurno === marcaRonda;
+          const puedeBuzz = !anulado && !estadoSala.bloqueadoPor && !estadoSala.resuelta && !yaPulse;
           const segTurno = segsRespuestaBuzz(estadoSala);
           btnBuzz.disabled = !puedeBuzz;
           btnBuzz.classList.toggle("listo", puedeBuzz && semaforoVerde(estadoSala));
           optBtns.forEach(b => b.disabled = !esMiTurno || estadoSala.resuelta || segTurno <= 0);
           if (anulado) document.getElementById("estado").textContent = "Anulado por pulsar en rojo.";
+          else if (yaPulse && !estadoSala.bloqueadoPor && !estadoSala.resuelta) document.getElementById("estado").textContent = "BUZZ enviado, comprobando turno...";
           else if (puedeBuzz) document.getElementById("estado").textContent = semaforoVerde(estadoSala) ? "¡PULSA BUZZ EN VERDE!" : "Espera a que el locutor termine y pase a VERDE.";
           else if (esMiTurno) document.getElementById("estado").textContent = estadoSala.resuelta ? (elegidoRonda === pregActual.correcta ? "¡ACIERTO!" : "Resuelto") : `¡Responde! (${segTurno} s)`;
           else document.getElementById("estado").textContent = `Turno de ${estadoSala.bloqueadoPor || "otro"}`;
@@ -492,13 +557,18 @@
           return;
         }
         habilitarAudio();
+        const faseAct = estadoSala.fase || 1;
+        const rondaAct = estadoSala.ronda || 0;
         if (tipo === "respuesta") elegidoRonda = normalizarColor(valor);
-        if (tipo === "buzzer") sonar("buzz");
+        if (tipo === "buzzer") {
+          buzzEnviadoTurno = `${faseAct}-${rondaAct}`;
+          sonar("buzz");
+        }
         refrescarMando();
         if (!(await cargarFirebase())) return;
-        await fbOps.push(fbOps.ref(db, `salas/${sala}/eventos`), {
+        fbOps.push(fbOps.ref(db, `salas/${sala}/eventos`), {
           nombre: nombreConfirmado, tipo, valor: normalizarColor(valor),
-          fase: estadoSala.fase || 1, ronda: estadoSala.ronda || 0,
+          fase: faseAct, ronda: rondaAct,
           turnoId: estadoSala.turnoId || "", t: Date.now()
         }).catch(() => {});
       };
@@ -515,7 +585,7 @@
       document.querySelectorAll("[data-opt]").forEach(btn => btn.onclick = () => sendEvent("respuesta", btn.dataset.opt));
       document.getElementById("buzzer").onclick = () => sendEvent("buzzer", "PULSADO");
       refrescarMando();
-      setInterval(refrescarMando, 200);
+      setInterval(refrescarMando, 120);
 
       if (await cargarFirebase()) {
         fbOps.onValue(fbOps.ref(db, `salas/${sala}/estado`), (snap) => {
@@ -524,9 +594,13 @@
           estadoSala = {
             iniciada: Boolean(raw.iniciada), fase: raw.fase || 1, ronda: raw.ronda || 0, revelada: Boolean(raw.revelada), resuelta: Boolean(raw.resuelta),
             bloqueadoPor: raw.bloqueadoPor || null, turnoId: raw.turnoId || "", finRondaMs: raw.finRondaMs || 0, buzzListoMs: raw.buzzListoMs || 0, turnoFinMs: raw.turnoFinMs || 0,
-            orden: raw.orden || [], anuladosBuzz: raw.anuladosBuzz || {}, eliminadosF3: raw.eliminadosF3 || {}, briefingFase: raw.briefingFase || null
+            preguntasRonda: raw.preguntasRonda || {}, anuladosBuzz: raw.anuladosBuzz || {}, eliminadosF3: raw.eliminadosF3 || {}, briefingFase: raw.briefingFase || null
           };
-          if (`${estadoSala.fase}-${estadoSala.ronda}-${estadoSala.turnoId}` !== prev) elegidoRonda = "";
+          const actual = `${estadoSala.fase}-${estadoSala.ronda}-${estadoSala.turnoId}`;
+          if (actual !== prev) {
+            elegidoRonda = "";
+            if (!estadoSala.bloqueadoPor) buzzEnviadoTurno = "";
+          }
           refrescarMando();
         });
       }
@@ -542,7 +616,7 @@
         <div class="tv-top">
           <div>
             <h1 class="logo-title">Dedo de Gatillo</h1>
-            <p style="margin:4px 0 0;font-size:16px;">Sala <code>${sala}</code> · Banco: <strong>200 preguntas</strong> · Mando: <code>${urlMando}</code></p>
+            <p style="margin:4px 0 0;font-size:16px;">Sala <code>${sala}</code> · Banco: <strong>${BASE_PREGUNTAS.length} preguntas sin repetir</strong> · Mando: <code>${urlMando}</code></p>
             <div class="row" style="margin-top:8px;">
               <button class="start-btn" id="btn-iniciar">▶ INICIAR PARTIDA</button>
               <button class="secondary" id="btn-chiste">🎙️ Presentar / Chiste</button>
@@ -621,20 +695,31 @@
         iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false,
         bloqueadoPor: null, turnoId: "", finRondaMs: 0, buzzListoMs: 0, turnoFinMs: 0,
         briefingFase: null, ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {},
-        orden: barajar(BANCO_200.length), partidaId: Date.now(), chisteUltimo: "", pullaUltima: ""
+        preguntasRonda: {}, preguntasUsadas: [],
+        partidaId: Date.now(), chisteUltimo: "", pullaUltima: ""
       };
       let eventos = {}, jugadoresSala = {}, eventosProcesados = new Set(), ultimoTickRonda = null, ultimoTickTurno = null, autoAvanceTimer = null;
 
       const guardarEstado = async (patch) => {
         estado = { ...estado, ...patch };
         render();
-        if (await cargarFirebase()) await fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
+        if (await cargarFirebase()) fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
+      };
+
+      const construirRepasoOrdinarios = (ordenados, titulo) => {
+        if (!ordenados.length) return `${titulo}. Sin jugadores registrados.`;
+        const partes = ordenados.map(([n, pts], i) => `${aOrdinal(i)}, ${n}, con ${pts} puntos`);
+        return `${titulo}: ${partes.join(". ")}.`;
       };
 
       const iniciarLecturaBuzz = (fase, ronda) => {
         const clave = `${estado.partidaId}-buzz-preg-${fase}-${ronda}`;
         if (hablados.has(clave)) return;
-        const p = obtenerPregunta(estado, fase, ronda);
+        const { pregunta: p, nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, fase, ronda, false);
+        if (estado.preguntasRonda?.[`${fase}-${ronda}`] === undefined) {
+          estado = { ...estado, preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas };
+          if (db && fbOps) fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
+        }
         hablarFluido(clave, p.texto, {
           cancelarAntes: true,
           alTerminar: () => {
@@ -644,15 +729,15 @@
         });
       };
 
-      const calcularRanking = (lista) => {
+      const calcularRanking = (lista, ajustesOverride = null, estadoBase = estado) => {
         const mapaNombres = new Map();
         for (const j of Object.values(jugadoresSala)) if (j?.nombre) mapaNombres.set(j.nombre.trim().toLowerCase(), j.nombre.trim());
         const jugadores = Array.from(mapaNombres.keys());
         const puntos = {}, racha = {};
         for (const k of jugadores) { puntos[k] = 0; racha[k] = 0; }
-        for (const r of Object.keys(estado.reveladasF1 || {}).map(Number).sort((a, b) => a - b)) {
-          if (!estado.reveladasF1[r]) continue;
-          const preg = obtenerPregunta(estado, 1, r);
+        for (const r of Object.keys(estadoBase.reveladasF1 || {}).map(Number).sort((a, b) => a - b)) {
+          if (!estadoBase.reveladasF1[r]) continue;
+          const { pregunta: preg } = asegurarPreguntaRonda(estadoBase, 1, r, false);
           const ultima = {};
           for (const ev of lista) if (ev.fase === 1 && ev.ronda === r && ev.tipo === "respuesta") ultima[String(ev.nombre || "").trim().toLowerCase()] = normalizarColor(ev.valor);
           for (const k of jugadores) {
@@ -660,7 +745,8 @@
             if (ultima[k] === preg.correcta) { puntos[k] += 100; racha[k] += 1; if (racha[k] % 3 === 0) puntos[k] += 50; } else racha[k] = 0;
           }
         }
-        for (const aj of Object.values(estado.ajustes || {})) {
+        const ajFuente = ajustesOverride || estadoBase.ajustes || {};
+        for (const aj of Object.values(ajFuente)) {
           if (!aj?.jugador) continue;
           const k = String(aj.jugador).trim().toLowerCase();
           if (!mapaNombres.has(k)) mapaNombres.set(k, aj.jugador.trim());
@@ -674,17 +760,17 @@
       };
 
       const prepararSupervivenciaF3 = (lista) => {
-        const { ordenados } = calcularRanking(lista);
+        const rankActual = calcularRanking(lista);
         const ajustes = { ...(estado.ajustes || {}) };
-        for (const [nombre] of ordenados) {
+        for (const [nombre] of rankActual.ordenados) {
           const k = nombre.trim().toLowerCase();
           const baseKey = `f3-init-${estado.partidaId}-${k}`;
           if (ajustes[baseKey]) continue;
-          const actual = calcularRanking(lista).porClave[k] || 0;
+          const actual = rankActual.porClave[k] || 0;
           const piso = Math.max(0, PUNTOS_INICIALES_F3 - actual);
           if (piso > 0) ajustes[baseKey] = { jugador: nombre, puntos: piso, motivo: "bolsa-f3" };
         }
-        guardarEstado({ fase: 3, briefingFase: 3, ronda: 0, ajustes, eliminadosF3: {}, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, buzzListoMs: 0, turnoFinMs: 0 });
+        guardarEstado({ fase: 3, briefingFase: 3, ronda: 0, ajustes, eliminadosF3: {}, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, buzzListoMs: 0, turnoFinMs: 0, pullaUltima: "" });
       };
 
       const programarAutoAvance = (fase, ronda, lista) => {
@@ -697,16 +783,23 @@
               const ultimo = ordenados.length ? ordenados[ordenados.length - 1][0] : "el último";
               const chiste = CHISTES_ULTIMO[Math.floor(Math.random() * CHISTES_ULTIMO.length)].replace("{nombre}", ultimo);
               guardarEstado({ fase: 4, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", chisteUltimo: chiste });
-            } else guardarEstado({ ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", finRondaMs: Date.now() + DURACION_RONDA_S * 1000 });
+              hablarFluido(`${estado.partidaId}-repaso-f1`, construirRepasoOrdinarios(ordenados, "Fin de la Fase 1. Repaso de posiciones"), { forzar: true, cancelarAntes: true });
+            } else {
+              const sig = ronda + 1;
+              const { nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, 1, sig, false);
+              guardarEstado({ ronda: sig, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas, finRondaMs: Date.now() + DURACION_RONDA_S * 1000 });
+            }
           } else if (fase === 2) {
             if (ronda + 1 >= PREGUNTAS_F2) {
               const { ordenados } = calcularRanking(lista);
               const ultimo = ordenados.length ? ordenados[ordenados.length - 1][0] : "el último";
               const chiste = CHISTES_ULTIMO[Math.floor(Math.random() * CHISTES_ULTIMO.length)].replace("{nombre}", ultimo);
               guardarEstado({ fase: 5, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", chisteUltimo: chiste });
+              hablarFluido(`${estado.partidaId}-repaso-f2`, construirRepasoOrdinarios(ordenados, "Fin de la Fase 2. Repaso de posiciones"), { forzar: true, cancelarAntes: true });
             } else {
               const sig = ronda + 1;
-              guardarEstado({ ronda: sig, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "" });
+              const { nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, 2, sig, false);
+              guardarEstado({ ronda: sig, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "", preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas });
               iniciarLecturaBuzz(2, sig);
             }
           } else {
@@ -715,11 +808,12 @@
             if (vivos.length <= 1) {
               const ganador = vivos[0]?.[0] || ordenados[0]?.[0] || "Nadie";
               guardarEstado({ fase: 6, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", chisteUltimo: `¡Campeón de Supervivencia: ${ganador}!` });
-              hablarFluido(`${estado.partidaId}-campeon`, `¡Se acabó! El último en pie y campeón de Dedo de Gatillo es ${ganador}.`, { forzar: true, cancelarAntes: true });
+              hablarFluido(`${estado.partidaId}-repaso-f3`, `${construirRepasoOrdinarios(ordenados, "Fin de Supervivencia. Clasificación final")}. ¡Campeón: ${ganador}!`, { forzar: true, cancelarAntes: true });
               return;
             }
             const sig = ronda + 1;
-            guardarEstado({ ronda: sig, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "" });
+            const { nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, 3, sig, false);
+            guardarEstado({ ronda: sig, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "", preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas });
             iniciarLecturaBuzz(3, sig);
           }
         }, SEGUNDOS_AVANCE_AUTO * 1000);
@@ -736,15 +830,14 @@
 
         let eliminadosF3 = { ...(estado.eliminadosF3 || {}) };
         let pulla = "";
-        if (!acerto && Math.random() < 0.45) {
+        const probPulla = fase === 1 ? 0.45 : 0.72;
+        if (!acerto && Math.random() < probPulla) {
           const tpl = PULLAS_FALLO[Math.floor(Math.random() * PULLAS_FALLO.length)];
           pulla = tpl.replace("{nombre}", jugador);
         }
 
-        const prevEstado = estado;
-        estado = { ...estado, ajustes };
-        const saldoActual = calcularRanking(lista).porClave[jugador.trim().toLowerCase()] || 0;
-        estado = prevEstado;
+        const rankPost = calcularRanking(lista, ajustes, estado);
+        const saldoActual = rankPost.porClave[jugador.trim().toLowerCase()] || 0;
         let eliminadoAhora = false;
         if (fase === 3 && saldoActual <= 0) {
           eliminadosF3[jugador.trim().toLowerCase()] = true;
@@ -763,10 +856,12 @@
       const procesarBuzzYRespuestas = (lista) => {
         const fase = estado.fase || 1, ronda = estado.ronda || 0;
         if ((fase !== 2 && fase !== 3) || estado.briefingFase || estado.resuelta) return;
-        const p = obtenerPregunta(estado, fase, ronda);
+        const { pregunta: p } = asegurarPreguntaRonda(estado, fase, ronda, false);
 
         if (!estado.bloqueadoPor) {
-          const buzzs = lista.filter(e => e.tipo === "buzzer" && Number(e.fase) === fase && Number(e.ronda) === ronda).sort((a, b) => Number(a.t || 0) - Number(b.t || 0));
+          const buzzs = lista
+            .filter(e => e.tipo === "buzzer" && Number(e.fase) === fase && Number(e.ronda) === ronda)
+            .sort((a, b) => Number(a.t || 0) - Number(b.t || 0));
           for (const ev of buzzs) {
             const keyEv = `${estado.partidaId}-${ev.id}`;
             if (eventosProcesados.has(keyEv)) continue;
@@ -780,8 +875,9 @@
             } else {
               const ahora = Date.now();
               const segs = fase === 3 ? duracionRespuestaF3(ronda) : DURACION_RESPUESTA_BUZZ_S;
+              const turnoId = `${fase}-${ronda}-${ahora}`;
               sonar("buzz");
-              guardarEstado({ bloqueadoPor: quien, turnoId: `${fase}-${ronda}-${ahora}`, turnoFinMs: ahora + segs * 1000 });
+              guardarEstado({ bloqueadoPor: quien, turnoId, turnoFinMs: ahora + segs * 1000 });
               hablarFluido(`turno-${keyEv}`, `Turno de ${quien}, ${segs} segundos.`, { cancelarAntes: true });
               break;
             }
@@ -789,7 +885,13 @@
         } else {
           const objetivo = estado.bloqueadoPor.trim().toLowerCase();
           const resp = lista
-            .filter(e => e.tipo === "respuesta" && String(e.nombre || "").trim().toLowerCase() === objetivo && Number(e.fase) === fase && Number(e.ronda) === ronda)
+            .filter(e =>
+              e.tipo === "respuesta" &&
+              String(e.nombre || "").trim().toLowerCase() === objetivo &&
+              Number(e.fase) === fase &&
+              Number(e.ronda) === ronda &&
+              (!e.turnoId || e.turnoId === estado.turnoId)
+            )
             .sort((a, b) => Number(b.t || 0) - Number(a.t || 0))[0];
           if (resp && resp.valor) {
             const elegido = normalizarColor(resp.valor);
@@ -824,9 +926,10 @@
           slide.innerHTML = `<div class="briefing-box"><h2>${info.titulo}</h2><ul class="briefing-list">${info.puntos.map(pt => `<li>${pt}</li>`).join("")}</ul><button class="start-btn" id="btn-empezar-fase">▶ EMPEZAR FASE</button></div>`;
           document.getElementById("btn-empezar-fase").onclick = () => {
             const f = estado.briefingFase;
-            if (f === 1) guardarEstado({ briefingFase: null, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", finRondaMs: Date.now() + DURACION_RONDA_S * 1000 });
+            const { nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, f, 0, false);
+            if (f === 1) guardarEstado({ briefingFase: null, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas, finRondaMs: Date.now() + DURACION_RONDA_S * 1000 });
             else {
-              guardarEstado({ briefingFase: null, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "" });
+              guardarEstado({ briefingFase: null, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "", preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas });
               iniciarLecturaBuzz(f, 0);
             }
           };
@@ -852,11 +955,20 @@
         } else {
           grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden");
           const fase = estado.fase || 1, ronda = estado.ronda || 0;
-          const p = obtenerPregunta(estado, fase, ronda);
+          const { pregunta: p, nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, fase, ronda, false);
+          if (estado.preguntasRonda?.[`${fase}-${ronda}`] === undefined) {
+            estado = { ...estado, preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas };
+            if (db && fbOps) fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
+          }
           if (fase === 1) {
             const restante = calcularRestante(estado);
             ctrl.innerHTML = `<button class="primary" id="btn-sig">Pasar ya</button><button class="secondary" id="btn-rev">Revelar</button>`;
-            document.getElementById("btn-sig").onclick = () => { clearTimeout(autoAvanceTimer); guardarEstado({ ronda: ronda + 1, revelada: false, resuelta: false, finRondaMs: Date.now() + DURACION_RONDA_S * 1000 }); };
+            document.getElementById("btn-sig").onclick = () => {
+              clearTimeout(autoAvanceTimer);
+              const sig = ronda + 1;
+              const mapaNext = asegurarPreguntaRonda(estado, 1, sig, false);
+              guardarEstado({ ronda: sig, revelada: false, resuelta: false, preguntasRonda: mapaNext.nuevoMapa, preguntasUsadas: mapaNext.nuevasUsadas, finRondaMs: Date.now() + DURACION_RONDA_S * 1000 });
+            };
             document.getElementById("btn-rev").onclick = () => {
               const reveladasF1 = { ...(estado.reveladasF1 || {}), [ronda]: true };
               guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
@@ -877,7 +989,8 @@
             document.getElementById("btn-sig").onclick = () => {
               clearTimeout(autoAvanceTimer);
               const sig = ronda + 1;
-              guardarEstado({ ronda: sig, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "" });
+              const mapaNext = asegurarPreguntaRonda(estado, fase, sig, false);
+              guardarEstado({ ronda: sig, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "", preguntasRonda: mapaNext.nuevoMapa, preguntasUsadas: mapaNext.nuevasUsadas });
               iniciarLecturaBuzz(fase, sig);
             };
             const semHtml = estado.revelada
@@ -925,7 +1038,7 @@
 
       document.getElementById("btn-iniciar").onclick = () => {
         clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1;
-        guardarEstado({ iniciada: true, fase: 1, ronda: 0, briefingFase: 1, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {}, orden: barajar(BANCO_200.length), partidaId: Date.now(), pullaUltima: "" });
+        guardarEstado({ iniciada: true, fase: 1, ronda: 0, briefingFase: 1, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {}, preguntasRonda: {}, preguntasUsadas: [], partidaId: Date.now(), pullaUltima: "" });
       };
       document.getElementById("btn-lobby").onclick = () => guardarEstado({ iniciada: false, briefingFase: null, bloqueadoPor: null, turnoId: "" });
       document.getElementById("fase-1").onclick = () => guardarEstado({ fase: 1, briefingFase: 1, ronda: 0 });
@@ -935,7 +1048,7 @@
       document.getElementById("reset").onclick = async () => {
         clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1;
         if (await cargarFirebase()) await fbOps.remove(fbOps.ref(db, `salas/${sala}/eventos`)).catch(() => {});
-        guardarEstado({ iniciada: false, fase: 1, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {}, orden: barajar(BANCO_200.length), partidaId: Date.now(), pullaUltima: "" });
+        guardarEstado({ iniciada: false, fase: 1, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {}, preguntasRonda: {}, preguntasUsadas: [], partidaId: Date.now(), pullaUltima: "" });
       };
 
       setInterval(() => {
@@ -959,16 +1072,21 @@
             const seg = segsRespuestaBuzz(estado);
             const elT = document.getElementById("buzz-turno");
             if (elT) { elT.textContent = `🎯 TURNO DE ${estado.bloqueadoPor.toUpperCase()} · ${seg} s`; if (seg > 0 && seg !== ultimoTickTurno) { ultimoTickTurno = seg; sonar("tick"); } }
-            if (seg <= 0) resolverRondaBuzz(estado.fase, estado.ronda, estado.bloqueadoPor, false, obtenerPregunta(estado, estado.fase, estado.ronda), lista, "");
+            if (seg <= 0) resolverRondaBuzz(estado.fase, estado.ronda, estado.bloqueadoPor, false, asegurarPreguntaRonda(estado, estado.fase, estado.ronda, false).pregunta, lista, "");
           }
         }
-      }, 150);
+      }, 60);
 
       if (await cargarFirebase()) {
         fbOps.onValue(fbOps.ref(db, `salas/${sala}/jugadores`), (s) => { jugadoresSala = s.val() || {}; render(); });
         fbOps.onValue(fbOps.ref(db, `salas/${sala}/estado`), (s) => {
           const raw = s.val(); if (!raw) return;
-          estado = { ...estado, ...raw, ajustes: raw.ajustes || {}, reveladasF1: raw.reveladasF1 || {}, anuladosBuzz: raw.anuladosBuzz || {}, eliminadosF3: raw.eliminadosF3 || {} };
+          estado = {
+            ...estado, ...raw,
+            ajustes: raw.ajustes || {}, reveladasF1: raw.reveladasF1 || {},
+            anuladosBuzz: raw.anuladosBuzz || {}, eliminadosF3: raw.eliminadosF3 || {},
+            preguntasRonda: raw.preguntasRonda || {}, preguntasUsadas: raw.preguntasUsadas || []
+          };
           render();
         });
         fbOps.onValue(fbOps.ref(db, `salas/${sala}/eventos`), (s) => {
