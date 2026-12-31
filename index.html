@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Dedo de Gatillo — Plató v3.3</title>
+  <title>Dedo de Gatillo — Plató v3.4</title>
   <style>
     :root {
       --bg: #070b19;
@@ -116,10 +116,24 @@
     }
     @keyframes pulso { from { transform: scale(1); } to { transform: scale(1.03); } }
 
-    .buzz-banner { padding: 12px 18px; border-radius: 16px; font-size: 23px; font-weight: 900; text-align: center; margin: 6px 0 12px; }
-    .buzz-banner.espera { background: rgba(148, 163, 184, 0.18); border: 3px solid #94a3b8; color: #e2e8f0; }
-    .buzz-banner.abierto { background: rgba(239, 68, 68, 0.22); border: 3px solid #f87171; color: #fecaca; }
-    .buzz-banner.turno { background: rgba(250, 204, 21, 0.22); border: 3px solid var(--oro); color: var(--oro); }
+    .semaforo-box {
+      display: flex; align-items: center; justify-content: center; gap: 18px;
+      padding: 12px 18px; border-radius: 18px; margin: 6px 0 12px;
+      background: rgba(15, 23, 42, 0.9); border: 2px solid rgba(255, 255, 255, 0.16);
+    }
+    .luz {
+      width: 48px; height: 48px; border-radius: 999px;
+      border: 4px solid rgba(255, 255, 255, 0.25); opacity: 0.22;
+      transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+    }
+    .luz.roja { background: #ef4444; }
+    .luz.verde { background: #22c55e; }
+    .luz.activa.roja { opacity: 1; box-shadow: 0 0 28px rgba(239, 68, 68, 0.9); transform: scale(1.08); }
+    .luz.activa.verde { opacity: 1; box-shadow: 0 0 32px rgba(34, 197, 94, 0.95); transform: scale(1.12); }
+    .semaforo-texto { font-size: 24px; font-weight: 900; letter-spacing: 0.5px; }
+    .semaforo-texto.rojo { color: #fca5a5; }
+    .semaforo-texto.verde { color: #86efac; }
+    .semaforo-texto.turno { color: var(--oro); }
 
     .briefing-box {
       background: rgba(15, 23, 42, 0.85);
@@ -184,12 +198,17 @@
     const DURACION_RONDA_S = 10;
     const PREGUNTAS_F1 = 10;
     const PREGUNTAS_F2 = 10;
-    const CUENTA_ATRAS_BUZZ_S = 5;
+    const SEMAFORO_MIN_S = 5;
+    const SEMAFORO_MAX_S = 10;
     const DURACION_RESPUESTA_BUZZ_S = 5;
     const SEGUNDOS_AVANCE_AUTO = 4;
 
     const ORDINALES = ["primero", "segundo", "tercero", "cuarto", "quinto", "sexto", "séptimo", "octavo", "noveno", "décimo"];
     const aOrdinal = (i) => ORDINALES[i] || `en el puesto ${i + 1}`;
+    const randomDelayBuzzMs = () => {
+      const segs = SEMAFORO_MIN_S + Math.random() * (SEMAFORO_MAX_S - SEMAFORO_MIN_S);
+      return Date.now() + Math.round(segs * 1000);
+    };
 
     const BRIEFING_FASES = {
       1: {
@@ -201,18 +220,18 @@
         ]
       },
       2: {
-        titulo: "FASE 2 · ROBO CON BUZZ",
+        titulo: "FASE 2 · ROBO CON SEMÁFORO",
         puntos: [
-          "Se lee la pregunta y la TV hace una cuenta atrás de 5 segundos.",
-          "Quien pulse BUZZ antes de tiempo queda anulado en esa ronda.",
+          "El botón BUZZ está siempre listo: si pulsas en ROJO, quedas anulado en esa ronda.",
+          "Espera a que la luz pase a VERDE (entre 5 y 10 segundos aleatorios) y el locutor diga «¡Yaaa!».",
           "El más rápido tiene 5 segundos para elegir color (+200 / -150)."
         ]
       },
       3: {
-        titulo: "FINAL ×2 · TODO O NADA",
+        titulo: "FINAL ×2 · SEMÁFORO DOBLE",
         puntos: [
-          "Misma mecánica de BUZZ con cuenta atrás de 5 segundos en la TV.",
-          "Al pulsar BUZZ, solo 5 segundos para responder.",
+          "Misma mecánica de semáforo aleatorio (5 a 10 s) en la TV.",
+          "Al pulsar en VERDE, 5 segundos para responder.",
           "Puntuación doble: +400 por acierto y -300 por fallo."
         ]
       }
@@ -223,7 +242,7 @@
       "Bienvenidos a Dedo de Gatillo: el único concurso donde el sofá es el plató y el dedo más rápido manda.",
       "Arrancamos motores en Dedo de Gatillo. Avisad al cuñado: hoy no vale decir yo la sabía después de ver el color.",
       "Sala de espera de Dedo de Gatillo. Id afinando reflejos, que el botón rojo huele el miedo a kilómetros.",
-      "En Dedo de Gatillo la memoria es importante, pero el reflejo de no pulsar antes de tiempo lo es aún más."
+      "En Dedo de Gatillo la memoria es importante, pero el reflejo de no pulsar en rojo lo es aún más."
     ];
 
     const CHISTES_ULTIMO = [
@@ -347,8 +366,7 @@
     };
 
     const calcularRestante = (st) => (!st?.finRondaMs ? 0 : Math.max(0, Math.ceil((st.finRondaMs - Date.now()) / 1000)));
-    const buzzAbierto = (st) => Boolean(st?.buzzListoMs && Date.now() >= st.buzzListoMs);
-    const segsParaBuzz = (st) => (!st?.buzzListoMs ? 0 : Math.max(0, Math.ceil((st.buzzListoMs - Date.now()) / 1000)));
+    const semaforoVerde = (st) => Boolean(st?.buzzListoMs && Date.now() >= st.buzzListoMs);
     const segsRespuestaBuzz = (st) => (!st?.turnoFinMs ? 0 : Math.max(0, Math.ceil((st.turnoFinMs - Date.now()) / 1000)));
 
     const obtenerPregunta = (st, fase, ronda) => {
@@ -447,14 +465,9 @@
         });
         btnBuzz.classList.remove("listo");
 
-        if (!estadoSala.iniciada) {
+        if (!estadoSala.iniciada || estadoSala.briefingFase || estadoSala.fase === 4) {
           optBtns.forEach(b => b.disabled = true); btnBuzz.disabled = true;
-          document.getElementById("estado").textContent = "Sala de espera: mira la TV.";
-          return;
-        }
-        if (estadoSala.briefingFase) {
-          optBtns.forEach(b => b.disabled = true); btnBuzz.disabled = true;
-          document.getElementById("estado").textContent = "Lee las reglas en la TV...";
+          document.getElementById("estado").textContent = !estadoSala.iniciada ? "Sala de espera: mira la TV." : "Mira la TV...";
           return;
         }
         if (estadoSala.fase === 1) {
@@ -464,25 +477,21 @@
           document.getElementById("estado").textContent = estadoSala.revelada
             ? (elegidoRonda === pregActual.correcta ? "¡CORRECTO!" : `Correcta: ${pregActual.correcta}`)
             : (elegidoRonda ? `Marcado (${restante} s)` : `Elige color (${restante} s)`);
-        } else if (estadoSala.fase === 4) {
-          optBtns.forEach(b => b.disabled = true); btnBuzz.disabled = true;
-          document.getElementById("estado").textContent = "Repaso de puntuación en TV...";
         } else {
+          // En Fase 2 y 3 el botón BUZZ queda siempre listo (sin cuenta atrás en el mando)
           const esMiTurno = estadoSala.bloqueadoPor === nombre;
           const anulado = Boolean(estadoSala.anuladosBuzz?.[`${estadoSala.fase}-${estadoSala.ronda}-${nombre}`]);
-          const abierto = buzzAbierto(estadoSala);
-          const puedeBuzz = abierto && !anulado && !estadoSala.bloqueadoPor && !estadoSala.resuelta;
+          const puedeBuzz = !anulado && !estadoSala.bloqueadoPor && !estadoSala.resuelta;
           const segTurno = segsRespuestaBuzz(estadoSala);
 
           btnBuzz.disabled = !puedeBuzz;
-          btnBuzz.classList.toggle("listo", puedeBuzz);
+          btnBuzz.classList.toggle("listo", puedeBuzz && semaforoVerde(estadoSala));
           optBtns.forEach(b => b.disabled = !esMiTurno || estadoSala.resuelta || segTurno <= 0);
 
-          if (anulado) document.getElementById("estado").textContent = "Anulado por pulsar antes de tiempo.";
-          else if (puedeBuzz) document.getElementById("estado").textContent = estadoSala.fase === 3 ? "¡FINAL ×2! ¡PULSA BUZZ!" : "¡PULSA BUZZ!";
+          if (anulado) document.getElementById("estado").textContent = "Anulado en esta ronda por pulsar en rojo.";
+          else if (puedeBuzz) document.getElementById("estado").textContent = estadoSala.fase === 3 ? "¡FINAL ×2! ¡PULSA EN VERDE!" : "¡PULSA BUZZ EN VERDE!";
           else if (esMiTurno) document.getElementById("estado").textContent = estadoSala.resuelta ? "Validado" : `¡Responde! (${segTurno} s)`;
-          else if (estadoSala.bloqueadoPor) document.getElementById("estado").textContent = `Turno de ${estadoSala.bloqueadoPor}`;
-          else document.getElementById("estado").textContent = "Espera la cuenta atrás en la TV...";
+          else document.getElementById("estado").textContent = `Turno de ${estadoSala.bloqueadoPor || "otro"}`;
         }
       };
 
@@ -630,7 +639,7 @@
       let eventos = {};
       let jugadoresSala = {};
       let eventosProcesados = new Set();
-      let ultimoTickBuzz = null, ultimoTickRonda = null, ultimoTickTurno = null;
+      let ultimoTickRonda = null, ultimoTickTurno = null;
       let autoAvanceTimer = null;
 
       const guardarEstado = async (patch) => {
@@ -678,10 +687,10 @@
           const p = obtenerPregunta(estado, 1, 0);
           hablarFluido(`${estado.partidaId}-preg-1-0`, p.texto);
         } else {
-          const buzzListoMs = Date.now() + CUENTA_ATRAS_BUZZ_S * 1000;
+          const buzzListoMs = randomDelayBuzzMs();
           guardarEstado({ iniciada: true, fase: faseNum, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs });
           const p = obtenerPregunta(estado, faseNum, 0);
-          hablarFluido(`${estado.partidaId}-buzz-preg-${faseNum}-0`, `${p.texto}. Cuenta atrás de cinco segundos en la tele.`);
+          hablarFluido(`${estado.partidaId}-buzz-preg-${faseNum}-0`, p.texto);
         }
       };
 
@@ -768,13 +777,13 @@
               const keyEv = `${estado.partidaId}-${ev.id}`;
               if (eventosProcesados.has(keyEv)) continue;
               eventosProcesados.add(keyEv);
-              if (!buzzAbierto(estado)) {
-                const anulados = { ...(estado.anuladosBuzz || {}), [`${fase}-${ronda}-${ev.nombre}`]: true };
+              const quien = ev.nombre || "Jugador";
+              if (!semaforoVerde(estado)) {
+                const anulados = { ...(estado.anuladosBuzz || {}), [`${fase}-${ronda}-${quien}`]: true };
                 sonar("fail");
                 guardarEstado({ anuladosBuzz: anulados });
-                hablarFluido(`anulado-${keyEv}`, `Anulado ${ev.nombre} por pulsar antes de tiempo.`, { forzar: true });
+                hablarFluido(`anulado-${keyEv}`, `Falsa salida de ${quien}. Queda anulado.`, { forzar: true });
               } else if (!estado.bloqueadoPor && !estado.resuelta) {
-                const quien = ev.nombre || "Jugador";
                 sonar("buzz");
                 guardarEstado({ bloqueadoPor: quien, turnoFinMs: Date.now() + DURACION_RESPUESTA_BUZZ_S * 1000 });
                 hablarFluido(`turno-${keyEv}`, `Turno de ${quien}, cinco segundos.`);
@@ -827,7 +836,7 @@
             `;
             if (!estado.revelada) hablarFluido(`${estado.partidaId}-preg-1-${ronda}`, p.texto);
           } else {
-            const abierto = buzzAbierto(estado), segsBuzz = segsParaBuzz(estado), segsTurno = segsRespuestaBuzz(estado);
+            const verde = semaforoVerde(estado), segsTurno = segsRespuestaBuzz(estado);
             const respJugador = [...lista].reverse().find(e => e.tipo === "respuesta" && e.fase === fase && e.ronda === ronda && e.nombre === estado.bloqueadoPor);
             ctrl.innerHTML = `
               <button class="ok" id="btn-acierto" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Acierto (+${200 * mult})</button>
@@ -847,26 +856,28 @@
               guardarEstado({ ajustes, resuelta: true, revelada: true, turnoFinMs: 0 });
               hablarFluido(`${estado.partidaId}-fail-${fase}-${ronda}`, `Fallo de ${estado.bloqueadoPor}. Era ${p.opciones[p.correcta]}.`);
             });
-            document.getElementById("btn-liberar")?.addEventListener("click", () => guardarEstado({ bloqueadoPor: null, resuelta: false, revelada: false, turnoFinMs: 0, buzzListoMs: Date.now() + CUENTA_ATRAS_BUZZ_S * 1000 }));
+            document.getElementById("btn-liberar")?.addEventListener("click", () => guardarEstado({ bloqueadoPor: null, resuelta: false, revelada: false, turnoFinMs: 0, buzzListoMs: randomDelayBuzzMs() }));
             document.getElementById("btn-sig")?.addEventListener("click", () => {
-              const sig = ronda + 1, buzzListoMs = Date.now() + CUENTA_ATRAS_BUZZ_S * 1000;
+              const sig = ronda + 1, buzzListoMs = randomDelayBuzzMs();
               guardarEstado({ ronda: sig, bloqueadoPor: null, resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs });
               const np = obtenerPregunta(estado, fase, sig);
-              hablarFluido(`${estado.partidaId}-buzz-preg-${fase}-${sig}`, `${np.texto}. Cuenta atrás de cinco segundos.`);
+              hablarFluido(`${estado.partidaId}-buzz-preg-${fase}-${sig}`, np.texto);
             });
 
-            const banner = estado.bloqueadoPor
-              ? `<div class="buzz-banner turno" id="buzz-turno">🎯 TURNO DE ${estado.bloqueadoPor.toUpperCase()} · Tiempo para responder: ${segsTurno} s${respJugador ? ` (marcó ${respJugador.valor})` : ""}</div>`
-              : (abierto
-                ? `<div class="buzz-banner abierto">🚨 ¡YA SE PUEDE PULSAR BUZZ! El más rápido responde</div>`
-                : `<div class="buzz-banner espera" id="buzz-cuenta">⏳ NO PULSES AÚN · Cuenta atrás: ${segsBuzz} s</div>`);
+            const semaforoHtml = estado.bloqueadoPor
+              ? `<div class="semaforo-box"><div class="luz verde activa"></div><div class="semaforo-texto turno" id="buzz-turno">🎯 TURNO DE ${estado.bloqueadoPor.toUpperCase()} · ${segsTurno} s${respJugador ? ` (${respJugador.valor})` : ""}</div></div>`
+              : `<div class="semaforo-box" id="semaforo-box">
+                  <div class="luz roja ${!verde ? "activa" : ""}"></div>
+                  <div class="luz verde ${verde ? "activa" : ""}"></div>
+                  <div class="semaforo-texto ${verde ? "verde" : "rojo"}">${verde ? "¡VERDE! ¡PULSA BUZZ!" : "ROJO · NO PULSES AÚN"}</div>
+                </div>`;
 
             slide.innerHTML = `
-              <div class="presentador-bar"><span class="avatar">🔥</span><span>Fase ${fase} (×${mult}) tipo test · Quien pulse antes de tiempo queda anulado</span></div>
+              <div class="presentador-bar"><span class="avatar">🚦</span><span>Fase ${fase} (×${mult}) · Si pulsas en rojo, quedas anulado</span></div>
               <div>
-                <div class="slide-meta">PREGUNTA ${ronda + 1} · ${mult === 2 ? "FINAL ×2" : "FASE 2 BUZZ"}</div>
+                <div class="slide-meta">PREGUNTA ${ronda + 1} · ${mult === 2 ? "FINAL ×2" : "FASE 2 SEMÁFORO"}</div>
                 <div class="pregunta-texto">${p.texto}</div>
-                ${banner}
+                ${semaforoHtml}
               </div>
               <div class="opts">
                 ${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => {
@@ -915,15 +926,12 @@
           }
         } else if ((fase === 2 || fase === 3) && !estado.resuelta) {
           if (!estado.bloqueadoPor && estado.buzzListoMs) {
-            const segs = segsParaBuzz(estado);
-            const cuentaEl = document.getElementById("buzz-cuenta");
-            if (segs > 0) {
-              if (cuentaEl) cuentaEl.textContent = `⏳ NO PULSES AÚN · Cuenta atrás: ${segs} s`;
-              if (segs !== ultimoTickBuzz) { ultimoTickBuzz = segs; sonar("tick"); }
-            } else if (cuentaEl) {
+            const verde = semaforoVerde(estado);
+            const claveVerde = `${estado.partidaId}-verde-${fase}-${ronda}`;
+            if (verde && !hablados.has(claveVerde)) {
               render();
               sonar("start");
-              hablarFluido(`${estado.partidaId}-ya-buzz-${fase}-${ronda}`, "¡Ya! Pulsad.");
+              hablarFluido(claveVerde, "¡Yaaa!", { forzar: true, rapido: true });
             }
           } else if (estado.bloqueadoPor && estado.turnoFinMs) {
             const segTurno = segsRespuestaBuzz(estado);
@@ -931,7 +939,7 @@
             const lista = Object.entries(eventos).map(([id, v]) => ({ id, ...v }));
             const respJugador = [...lista].reverse().find(e => e.tipo === "respuesta" && e.fase === fase && e.ronda === ronda && e.nombre === estado.bloqueadoPor);
             if (turnoEl) {
-              turnoEl.textContent = `🎯 TURNO DE ${estado.bloqueadoPor.toUpperCase()} · Tiempo para responder: ${segTurno} s${respJugador ? ` (marcó ${respJugador.valor})` : ""}`;
+              turnoEl.textContent = `🎯 TURNO DE ${estado.bloqueadoPor.toUpperCase()} · ${segTurno} s${respJugador ? ` (${respJugador.valor})` : ""}`;
               if (segTurno > 0 && segTurno !== ultimoTickTurno) { ultimoTickTurno = segTurno; sonar("tick"); }
             }
             if (segTurno <= 0) {
@@ -942,7 +950,7 @@
             }
           }
         }
-      }, 200);
+      }, 150);
 
       document.getElementById("btn-chiste").onclick = () => {
         habilitarAudio();
