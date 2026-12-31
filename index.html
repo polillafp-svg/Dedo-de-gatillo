@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Dedo de Gatillo — Plató v3.2</title>
+  <title>Dedo de Gatillo — Plató v3.3</title>
   <style>
     :root {
       --bg: #070b19;
@@ -125,10 +125,10 @@
       background: rgba(15, 23, 42, 0.85);
       border: 2px solid rgba(125, 211, 252, 0.35);
       border-radius: 18px;
-      padding: 22px 24px;
+      padding: 26px 28px;
     }
-    .briefing-box h2 { margin: 0 0 12px; font-size: clamp(28px, 3.8vw, 40px); color: var(--oro); }
-    .briefing-list { margin: 0; padding-left: 22px; font-size: 22px; line-height: 1.55; color: #f1f5f9; }
+    .briefing-box h2 { margin: 0 0 14px; font-size: clamp(28px, 3.8vw, 42px); color: var(--oro); }
+    .briefing-list { margin: 0 0 22px; padding-left: 24px; font-size: 23px; line-height: 1.6; color: #f1f5f9; }
 
     .timer-wrap { margin: 10px 0 14px; }
     .timer-head { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
@@ -188,6 +188,9 @@
     const DURACION_RESPUESTA_BUZZ_S = 5;
     const SEGUNDOS_AVANCE_AUTO = 4;
 
+    const ORDINALES = ["primero", "segundo", "tercero", "cuarto", "quinto", "sexto", "séptimo", "octavo", "noveno", "décimo"];
+    const aOrdinal = (i) => ORDINALES[i] || `en el puesto ${i + 1}`;
+
     const BRIEFING_FASES = {
       1: {
         titulo: "FASE 1 · COLORES RÁPIDOS",
@@ -195,8 +198,7 @@
           "10 preguntas tipo test con 4 opciones de color.",
           "Tenéis 10 segundos para elegir color en el mando.",
           "Acierto: +100 puntos (y +50 extra cada 3 aciertos seguidos)."
-        ],
-        locutor: "Fase 1, colores rápidos. Tenéis 10 segundos por pregunta para elegir color en el mando. ¡A por los puntos!"
+        ]
       },
       2: {
         titulo: "FASE 2 · ROBO CON BUZZ",
@@ -204,8 +206,7 @@
           "Se lee la pregunta y la TV hace una cuenta atrás de 5 segundos.",
           "Quien pulse BUZZ antes de tiempo queda anulado en esa ronda.",
           "El más rápido tiene 5 segundos para elegir color (+200 / -150)."
-        ],
-        locutor: "Fase 2, robo con buzz. Esperad la cuenta atrás de 5 segundos en la tele, no pulséis antes, y al disparar tendréis 5 segundos para responder."
+        ]
       },
       3: {
         titulo: "FINAL ×2 · TODO O NADA",
@@ -213,8 +214,7 @@
           "Misma mecánica de BUZZ con cuenta atrás de 5 segundos en la TV.",
           "Al pulsar BUZZ, solo 5 segundos para responder.",
           "Puntuación doble: +400 por acierto y -300 por fallo."
-        ],
-        locutor: "Final por dos. Cuenta atrás de 5 segundos en la tele, 5 segundos para responder tras pulsar buzz, y los puntos valen el doble."
+        ]
       }
     };
 
@@ -454,7 +454,7 @@
         }
         if (estadoSala.briefingFase) {
           optBtns.forEach(b => b.disabled = true); btnBuzz.disabled = true;
-          document.getElementById("estado").textContent = "Explicación de fase en la TV...";
+          document.getElementById("estado").textContent = "Lee las reglas en la TV...";
           return;
         }
         if (estadoSala.fase === 1) {
@@ -596,22 +596,21 @@
         };
       }
 
-      const hablarFluido = (clave, texto, forzar = false) => {
+      const hablarFluido = (clave, texto, opciones = {}) => {
+        const { forzar = false, rapido = false } = opciones;
         if (!vozActiva || !("speechSynthesis" in window)) return;
         if (!forzar && (hablados.has(clave) || locucionEnCursoClave === clave)) return;
         hablados.add(clave);
         locucionEnCursoClave = clave;
         try {
           const voz = seleccionarVoz();
-          const frases = String(texto).split(/(?<=[.!?…])\s+/).map(s => s.trim()).filter(Boolean);
-          const listaFrases = frases.length ? frases : [texto];
-          listaFrases.forEach((frase, idx) => {
-            const u = new SpeechSynthesisUtterance(frase);
-            if (voz) { u.voice = voz; u.lang = voz.lang; } else { u.lang = "es-ES"; }
-            u.rate = 1.04; u.pitch = 1.02;
-            if (idx === listaFrases.length - 1) u.onend = () => { if (locucionEnCursoClave === clave) locucionEnCursoClave = ""; };
-            window.speechSynthesis.speak(u);
-          });
+          const u = new SpeechSynthesisUtterance(String(texto).trim());
+          if (voz) { u.voice = voz; u.lang = voz.lang; } else { u.lang = "es-ES"; }
+          u.rate = rapido ? 1.18 : 1.06;
+          u.pitch = 1.0;
+          u.onend = () => { if (locucionEnCursoClave === clave) locucionEnCursoClave = ""; };
+          u.onerror = () => { if (locucionEnCursoClave === clave) locucionEnCursoClave = ""; };
+          window.speechSynthesis.speak(u);
         } catch (_) { locucionEnCursoClave = ""; }
       };
 
@@ -662,16 +661,18 @@
 
       const mostrarBriefingFase = (faseNum) => {
         clearTimeout(autoAvanceTimer);
-        const info = BRIEFING_FASES[faseNum] || BRIEFING_FASES[1];
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        locucionEnCursoClave = "";
         guardarEstado({
           iniciada: true, fase: faseNum, ronda: 0, briefingFase: faseNum,
           revelada: false, resuelta: false, bloqueadoPor: null,
-          buzzListoMs: 0, turnoFinMs: 0, anuladosBuzz: {}
+          finRondaMs: 0, buzzListoMs: 0, turnoFinMs: 0, anuladosBuzz: {}
         });
-        hablarFluido(`${estado.partidaId}-briefing-${faseNum}`, info.locutor, true);
       };
 
       const arrancarFaseDesdeBriefing = (faseNum) => {
+        habilitarAudio();
+        sonar("start");
         if (faseNum === 1) {
           guardarEstado({ iniciada: true, fase: 1, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
           const p = obtenerPregunta(estado, 1, 0);
@@ -680,7 +681,7 @@
           const buzzListoMs = Date.now() + CUENTA_ATRAS_BUZZ_S * 1000;
           guardarEstado({ iniciada: true, fase: faseNum, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs });
           const p = obtenerPregunta(estado, faseNum, 0);
-          hablarFluido(`${estado.partidaId}-buzz-preg-${faseNum}-0`, `${p.texto} Espera la cuenta atrás de 5 segundos en la tele.`);
+          hablarFluido(`${estado.partidaId}-buzz-preg-${faseNum}-0`, `${p.texto}. Cuenta atrás de cinco segundos en la tele.`);
         }
       };
 
@@ -689,15 +690,17 @@
         const { ordenados } = calcularRanking(lista);
         const ultimo = ordenados.length ? ordenados[ordenados.length - 1][0] : "el último jugador";
         const chisteUltimo = chisteAleatorio(CHISTES_ULTIMO).replace("{nombre}", ultimo);
-        guardarEstado({ iniciada: true, fase: 4, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, buzzListoMs: 0, turnoFinMs: 0, chisteUltimo });
-        const resumen = ordenados.length ? ordenados.map(([n, p], i) => `${i + 1}. ${n}, ${p} puntos`).join(". ") : "Sin puntuaciones registradas.";
-        hablarFluido(`${estado.partidaId}-repaso-f1`, `Fin de la Fase 1. ${resumen}. ${chisteUltimo}`);
+        guardarEstado({ iniciada: true, fase: 4, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0, buzzListoMs: 0, turnoFinMs: 0, chisteUltimo });
+        const resumen = ordenados.length
+          ? ordenados.map(([n, p], i) => `${aOrdinal(i)} ${n} con ${p} puntos`).join(", ")
+          : "sin puntuaciones registradas";
+        hablarFluido(`${estado.partidaId}-repaso-f1`, `Fin de la fase uno. Clasificación: ${resumen}. ${chisteUltimo}`, { rapido: true });
       };
 
       const programarAutoAvance = (fase, ronda, lista) => {
         clearTimeout(autoAvanceTimer);
         autoAvanceTimer = setTimeout(() => {
-          if (!estado.iniciada || estado.fase !== 1 || estado.ronda !== ronda || !estado.revelada) return;
+          if (!estado.iniciada || estado.briefingFase || estado.fase !== 1 || estado.ronda !== ronda || !estado.revelada) return;
           if (ronda + 1 >= PREGUNTAS_F1) entrarRepasoFase1(lista);
           else guardarEstado({ ronda: ronda + 1, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
         }, SEGUNDOS_AVANCE_AUTO * 1000);
@@ -726,34 +729,33 @@
           `;
           if (conectadas.length !== ultimoConteoLobby) {
             const prev = ultimoConteoLobby; ultimoConteoLobby = conectadas.length;
-            if (prev !== -1 && conectadas.length > prev) hablarFluido(`join-${conectadas.length}`, `¡Ojo, que entra ${conectadas[conectadas.length - 1]}! Ya somos ${conectadas.length} en Dedo de Gatillo.`, true);
+            if (prev !== -1 && conectadas.length > prev) hablarFluido(`join-${conectadas.length}`, `Entra ${conectadas[conectadas.length - 1]}. Ya somos ${conectadas.length}.`, { forzar: true });
           }
         } else if (estado.briefingFase) {
           grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden");
           const fBrief = estado.briefingFase;
           const info = BRIEFING_FASES[fBrief] || BRIEFING_FASES[1];
-          ctrl.innerHTML = `<button class="start-btn" id="btn-empezar-fase">▶ EMPEZAR ${info.titulo}</button>`;
-          document.getElementById("btn-empezar-fase").onclick = () => { habilitarAudio(); arrancarFaseDesdeBriefing(fBrief); };
+          ctrl.innerHTML = "";
           slide.innerHTML = `
-            <div class="presentador-bar"><span class="avatar">📋</span><span>Explicación rápida antes de empezar</span></div>
             <div class="briefing-box">
               <h2>${info.titulo}</h2>
               <ul class="briefing-list">${info.puntos.map(pt => `<li>${pt}</li>`).join("")}</ul>
+              <button class="start-btn" id="btn-empezar-fase">▶ EMPEZAR FASE</button>
             </div>
-            <div style="font-size:18px;color:#7dd3fc;">Pulsa <strong>▶ EMPEZAR</strong> cuando estéis listos.</div>
           `;
+          document.getElementById("btn-empezar-fase").onclick = () => arrancarFaseDesdeBriefing(fBrief);
         } else if (estado.fase === 4) {
           grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden");
-          ctrl.innerHTML = `<button class="warn" id="btn-ir-f2">Pasar a explicación de Fase 2</button>`;
+          ctrl.innerHTML = `<button class="warn" id="btn-ir-f2">Ver reglas de Fase 2</button>`;
           document.getElementById("btn-ir-f2").onclick = () => mostrarBriefingFase(2);
           const { ordenados } = calcularRanking(lista);
           slide.innerHTML = `
             <div class="presentador-bar"><span class="avatar">📊</span><span>Repaso de Fase 1 · «${estado.chisteUltimo || ""}»</span></div>
             <div>
               <h2 style="font-size:34px;color:var(--oro);margin:0 0 12px;">CLASIFICACIÓN TRAS FASE 1</h2>
-              <div class="lobby-players">${ordenados.map(([n, p], i) => `<span class="chip">#${i + 1} ${n}: ${p} pts</span>`).join("")}</div>
+              <div class="lobby-players">${ordenados.map(([n, p], i) => `<span class="chip">${aOrdinal(i)} · ${n}: ${p} pts</span>`).join("")}</div>
             </div>
-            <div style="font-size:20px;color:#7dd3fc;">Listos para la explicación de Fase 2 (BUZZ).</div>
+            <div style="font-size:20px;color:#7dd3fc;">Pulsa <strong>Ver reglas de Fase 2</strong> cuando estéis listos.</div>
           `;
         } else {
           grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden");
@@ -770,12 +772,12 @@
                 const anulados = { ...(estado.anuladosBuzz || {}), [`${fase}-${ronda}-${ev.nombre}`]: true };
                 sonar("fail");
                 guardarEstado({ anuladosBuzz: anulados });
-                hablarFluido(`anulado-${keyEv}`, `¡Anulado! ${ev.nombre} ha pulsado antes de tiempo.`, true);
+                hablarFluido(`anulado-${keyEv}`, `Anulado ${ev.nombre} por pulsar antes de tiempo.`, { forzar: true });
               } else if (!estado.bloqueadoPor && !estado.resuelta) {
                 const quien = ev.nombre || "Jugador";
                 sonar("buzz");
                 guardarEstado({ bloqueadoPor: quien, turnoFinMs: Date.now() + DURACION_RESPUESTA_BUZZ_S * 1000 });
-                hablarFluido(`turno-${keyEv}`, `Turno de ${quien}. ¡5 segundos para responder!`);
+                hablarFluido(`turno-${keyEv}`, `Turno de ${quien}, cinco segundos.`);
                 break;
               }
             }
@@ -837,20 +839,20 @@
               const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: 200 * mult } };
               sonar("ok");
               guardarEstado({ ajustes, resuelta: true, revelada: true, turnoFinMs: 0 });
-              hablarFluido(`${estado.partidaId}-ok-${fase}-${ronda}`, `¡Acierto de ${estado.bloqueadoPor}!`);
+              hablarFluido(`${estado.partidaId}-ok-${fase}-${ronda}`, `Acierto de ${estado.bloqueadoPor}.`);
             });
             document.getElementById("btn-fallo")?.addEventListener("click", () => {
               const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: -150 * mult } };
               sonar("fail");
               guardarEstado({ ajustes, resuelta: true, revelada: true, turnoFinMs: 0 });
-              hablarFluido(`${estado.partidaId}-fail-${fase}-${ronda}`, `Fallo de ${estado.bloqueadoPor}. La correcta era ${p.opciones[p.correcta]}.`);
+              hablarFluido(`${estado.partidaId}-fail-${fase}-${ronda}`, `Fallo de ${estado.bloqueadoPor}. Era ${p.opciones[p.correcta]}.`);
             });
             document.getElementById("btn-liberar")?.addEventListener("click", () => guardarEstado({ bloqueadoPor: null, resuelta: false, revelada: false, turnoFinMs: 0, buzzListoMs: Date.now() + CUENTA_ATRAS_BUZZ_S * 1000 }));
             document.getElementById("btn-sig")?.addEventListener("click", () => {
               const sig = ronda + 1, buzzListoMs = Date.now() + CUENTA_ATRAS_BUZZ_S * 1000;
               guardarEstado({ ronda: sig, bloqueadoPor: null, resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs });
               const np = obtenerPregunta(estado, fase, sig);
-              hablarFluido(`${estado.partidaId}-buzz-preg-${fase}-${sig}`, `${np.texto} Espera 5 segundos para pulsar.`);
+              hablarFluido(`${estado.partidaId}-buzz-preg-${fase}-${sig}`, `${np.texto}. Cuenta atrás de cinco segundos.`);
             });
 
             const banner = estado.bloqueadoPor
@@ -887,13 +889,13 @@
 
       document.getElementById("btn-desbloquear-plato").onclick = () => {
         habilitarAudio(); seleccionarVoz(); sonar("start"); overlay.remove();
-        hablarFluido(`bienvenida-${Date.now()}`, chisteAleatorio(CHISTES_ESPERA), true);
+        hablarFluido(`bienvenida-${Date.now()}`, chisteAleatorio(CHISTES_ESPERA), { forzar: true });
       };
 
       setInterval(() => {
         if (!estado.iniciada || estado.briefingFase) return;
         const fase = estado.fase || 1, ronda = estado.ronda || 0, mult = fase === 3 ? 2 : 1;
-        if (fase === 1 && !estado.revelada) {
+        if (fase === 1 && !estado.revelada && estado.finRondaMs) {
           const restante = calcularRestante(estado);
           const numEl = document.getElementById("timer-num"), barEl = document.getElementById("bar-fill");
           if (numEl && barEl) {
@@ -908,11 +910,11 @@
             const lista = Object.entries(eventos).map(([id, v]) => ({ id, ...v }));
             sonar("ok");
             guardarEstado({ revelada: true, resuelta: true, reveladasF1 });
-            hablarFluido(`${estado.partidaId}-rev-1-${ronda}`, `¡Tiempo! La correcta era ${p.opciones[p.correcta]}.`);
+            hablarFluido(`${estado.partidaId}-rev-1-${ronda}`, `Tiempo. La correcta era ${p.opciones[p.correcta]}.`);
             programarAutoAvance(1, ronda, lista);
           }
         } else if ((fase === 2 || fase === 3) && !estado.resuelta) {
-          if (!estado.bloqueadoPor) {
+          if (!estado.bloqueadoPor && estado.buzzListoMs) {
             const segs = segsParaBuzz(estado);
             const cuentaEl = document.getElementById("buzz-cuenta");
             if (segs > 0) {
@@ -921,9 +923,9 @@
             } else if (cuentaEl) {
               render();
               sonar("start");
-              hablarFluido(`${estado.partidaId}-ya-buzz-${fase}-${ronda}`, "¡Ya! Podéis pulsar BUZZ.");
+              hablarFluido(`${estado.partidaId}-ya-buzz-${fase}-${ronda}`, "¡Ya! Pulsad.");
             }
-          } else {
+          } else if (estado.bloqueadoPor && estado.turnoFinMs) {
             const segTurno = segsRespuestaBuzz(estado);
             const turnoEl = document.getElementById("buzz-turno");
             const lista = Object.entries(eventos).map(([id, v]) => ({ id, ...v }));
@@ -932,11 +934,11 @@
               turnoEl.textContent = `🎯 TURNO DE ${estado.bloqueadoPor.toUpperCase()} · Tiempo para responder: ${segTurno} s${respJugador ? ` (marcó ${respJugador.valor})` : ""}`;
               if (segTurno > 0 && segTurno !== ultimoTickTurno) { ultimoTickTurno = segTurno; sonar("tick"); }
             }
-            if (estado.turnoFinMs && segTurno <= 0) {
+            if (segTurno <= 0) {
               const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: -150 * mult } };
               sonar("fail");
               guardarEstado({ ajustes, resuelta: true, revelada: true, turnoFinMs: 0 });
-              hablarFluido(`${estado.partidaId}-timeout-${fase}-${ronda}`, `¡Tiempo agotado para ${estado.bloqueadoPor}!`);
+              hablarFluido(`${estado.partidaId}-timeout-${fase}-${ronda}`, `Tiempo agotado para ${estado.bloqueadoPor}.`);
             }
           }
         }
@@ -947,11 +949,13 @@
         const frase = chisteAleatorio(CHISTES_ESPERA);
         estado = { ...estado, chisteUltimo: frase };
         render();
-        hablarFluido(`chiste-${Date.now()}`, frase, true);
+        hablarFluido(`chiste-${Date.now()}`, frase, { forzar: true });
       };
       document.getElementById("btn-iniciar").onclick = async () => {
-        habilitarAudio(); seleccionarVoz(); sonar("start");
+        habilitarAudio(); seleccionarVoz();
         clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        locucionEnCursoClave = "";
         const partidaId = Date.now(), orden = barajar(100);
         estado = {
           iniciada: true, fase: 1, ronda: 0, briefingFase: 1, revelada: false, resuelta: false,
@@ -960,18 +964,19 @@
         };
         render();
         if (await cargarFirebase()) await fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
-        hablarFluido(`${partidaId}-briefing-1`, BRIEFING_FASES[1].locutor, true);
       };
-      document.getElementById("btn-lobby").onclick = () => { clearTimeout(autoAvanceTimer); ultimoConteoLobby = -1; guardarEstado({ iniciada: false, briefingFase: null, bloqueadoPor: null, buzzListoMs: 0, turnoFinMs: 0 }); };
-      document.getElementById("fase-1").onclick = () => { habilitarAudio(); mostrarBriefingFase(1); };
-      document.getElementById("fase-2").onclick = () => { habilitarAudio(); mostrarBriefingFase(2); };
-      document.getElementById("fase-3").onclick = () => { habilitarAudio(); mostrarBriefingFase(3); };
+      document.getElementById("btn-lobby").onclick = () => { clearTimeout(autoAvanceTimer); ultimoConteoLobby = -1; guardarEstado({ iniciada: false, briefingFase: null, bloqueadoPor: null, finRondaMs: 0, buzzListoMs: 0, turnoFinMs: 0 }); };
+      document.getElementById("fase-1").onclick = () => mostrarBriefingFase(1);
+      document.getElementById("fase-2").onclick = () => mostrarBriefingFase(2);
+      document.getElementById("fase-3").onclick = () => mostrarBriefingFase(3);
       document.getElementById("voz").onclick = (e) => {
         habilitarAudio(); vozActiva = !vozActiva; e.target.textContent = `Voz ES: ${vozActiva ? "ON" : "OFF"}`;
         if (!vozActiva && "speechSynthesis" in window) window.speechSynthesis.cancel();
       };
       document.getElementById("reset").onclick = async () => {
         clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1;
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        locucionEnCursoClave = "";
         if (await cargarFirebase()) await fbOps.remove(fbOps.ref(db, `salas/${sala}/eventos`)).catch(() => {});
         await guardarEstado({
           iniciada: false, fase: 1, ronda: 0, briefingFase: null, revelada: false, resuelta: false,
