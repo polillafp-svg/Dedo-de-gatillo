@@ -1,14 +1,3 @@
-¡De lujo! Esos tres ajustes van a hacer que la partida tenga muchísimo más ritmo y cero confusión en los móviles.
-
-### Qué cambia en esta versión (v3.2)
-
-* **Cuenta atrás de 5 s solo en la TV (Fase 2 y Final ×2):** se sube `CUENTA_ATRAS_BUZZ_S` de 3 a **5 segundos**. En los mandos se elimina por completo cualquier cuenta atrás o aviso largo de espera: si ya se puede pulsar, se activa `BUZZ` directamente; si aún no ha terminado la cuenta atrás en la TV, el mando muestra un mensaje corto (`Espera a la TV...`) y si alguien pulsa antes de tiempo queda anulado igual.
-* **Cuenta atrás de 5 s para responder en Fase 2 y Final ×2:** cuando un jugador bloquea el `BUZZ`, arranca un reloj de **5 segundos** (`DURACION_RESPUESTA_BUZZ_S = 5`) tanto en la TV como en el mando del jugador en turno. Si se agota el tiempo sin responder o el presentador marca **Fallo**, se resuelve como fallo.
-* **Breve explicación antes de cada fase (TV + locutor):** antes de arrancar la Fase 1, la Fase 2 y la Final ×2 se muestra una diapositiva de briefing corto con las reglas de esa fase y el locutor lo lee en voz alta (con botón para pasar ya a la primera pregunta si no queréis esperar).
-
-### Código completo — `index.html` (v3.2)
-
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1015,5 +1004,3 @@
   </script>
 </body>
 </html>
-
-```
