@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Dedo de Gatillo — Plató v4.6</title>
+  <title>Dedo de Gatillo — Plató v4.7</title>
   <style>
     :root {
       --bg: #070b19;
@@ -337,8 +337,8 @@
     const randomDelayBuzzMs = () => Date.now() + Math.round((SEMAFORO_MIN_S + Math.random() * (SEMAFORO_MAX_S - SEMAFORO_MIN_S)) * 1000);
     const limpiarTextoPregunta = (t) =>
       String(t || "")
-        .replace(/^\[[^\]]+\]\s*/g, "")
-        .replace(/\s*\([^)]*#\d+[^)]*\)/g, "")
+        .replace(/^(?:reto\s*\d+\s*:\s*|\[[^\]]+\]\s*)/i, "")
+        .replace(/\s*\([^)]*(?:#\d+|geografía|historia|ciencia|arte|deporte|literatura|cultura)[^)]*\)/gi, "")
         .trim();
 
     const BRIEFING_FASES = {
@@ -458,26 +458,25 @@
     ];
 
     const TEMAS_EXTRA = [
-      { tema: "Geografía", p: "capital de Canadá", r: "Ottawa", a: ["Toronto", "Vancouver", "Montreal"], col: "AZUL", dif: 2 },
-      { tema: "Historia", p: "año de la Revolución Francesa", r: "1789", a: ["1776", "1815", "1848"], col: "ROJO", dif: 2 },
-      { tema: "Ciencia", p: "planeta con más lunas confirmadas", r: "Saturno", a: ["Júpiter", "Urano", "Neptuno"], col: "AMARILLO", dif: 2 },
-      { tema: "Arte", p: "autor de La noche estrellada", r: "Van Gogh", a: ["Monet", "Cézanne", "Gauguin"], col: "VERDE", dif: 1 },
-      { tema: "Deporte", p: "duración reglamentaria de un partido de fútbol", r: "90 minutos", a: ["80 minutos", "100 minutos", "70 minutos"], col: "AZUL", dif: 1 },
-      { tema: "Literatura", p: "autor de Cien años de soledad", r: "Gabriel García Márquez", a: ["Mario Vargas Llosa", "Jorge Luis Borges", "Julio Cortázar"], col: "VERDE", dif: 2 },
-      { tema: "Ciencia", p: "unidad SI de resistencia eléctrica", r: "Ohmio", a: ["Voltio", "Amperio", "Vatio"], col: "AMARILLO", dif: 2 },
-      { tema: "Historia", p: "imperio que construyó Machu Picchu", r: "Inca", a: ["Azteca", "Maya", "Olmeca"], col: "ROJO", dif: 1 },
-      { tema: "Geografía", p: "país más grande del mundo por superficie", r: "Rusia", a: ["Canadá", "China", "Brasil"], col: "AZUL", dif: 1 },
-      { tema: "Ciencia", p: "elemento químico más abundante del universo", r: "Hidrógeno", a: ["Helio", "Oxígeno", "Carbono"], col: "VERDE", dif: 2 },
-      { tema: "Cultura", p: "idioma oficial de Brasil", r: "Portugués", a: ["Español", "Inglés", "Francés"], col: "AMARILLO", dif: 1 },
-      { tema: "Ciencia", p: "capa atmosférica donde ocurre el clima", r: "Troposfera", a: ["Estratosfera", "Mesosfera", "Termosfera"], col: "ROJO", dif: 3 },
-      { tema: "Historia", p: "filósofo que enseñó a Alejandro Magno", r: "Aristóteles", a: ["Sócrates", "Platón", "Epicuro"], col: "AZUL", dif: 3 },
-      { tema: "Geografía", p: "río que atraviesa París", r: "Sena", a: ["Loira", "Ródano", "Rin"], col: "VERDE", dif: 1 }
+      { p: "la capital de Canadá", r: "Ottawa", a: ["Toronto", "Vancouver", "Montreal"], col: "AZUL", dif: 2 },
+      { p: "el año de la Revolución Francesa", r: "1789", a: ["1776", "1815", "1848"], col: "ROJO", dif: 2 },
+      { p: "el planeta con más lunas confirmadas", r: "Saturno", a: ["Júpiter", "Urano", "Neptuno"], col: "AMARILLO", dif: 2 },
+      { p: "el autor de La noche estrellada", r: "Van Gogh", a: ["Monet", "Cézanne", "Gauguin"], col: "VERDE", dif: 1 },
+      { p: "la duración reglamentaria de un partido de fútbol", r: "90 minutos", a: ["80 minutos", "100 minutos", "70 minutos"], col: "AZUL", dif: 1 },
+      { p: "el autor de Cien años de soledad", r: "Gabriel García Márquez", a: ["Mario Vargas Llosa", "Jorge Luis Borges", "Julio Cortázar"], col: "VERDE", dif: 2 },
+      { p: "la unidad SI de resistencia eléctrica", r: "Ohmio", a: ["Voltio", "Amperio", "Vatio"], col: "AMARILLO", dif: 2 },
+      { p: "el imperio que construyó Machu Picchu", r: "Inca", a: ["Azteca", "Maya", "Olmeca"], col: "ROJO", dif: 1 },
+      { p: "el país más grande del mundo por superficie", r: "Rusia", a: ["Canadá", "China", "Brasil"], col: "AZUL", dif: 1 },
+      { p: "el elemento químico más abundante del universo", r: "Hidrógeno", a: ["Helio", "Oxígeno", "Carbono"], col: "VERDE", dif: 2 },
+      { p: "el idioma oficial de Brasil", r: "Portugués", a: ["Español", "Inglés", "Francés"], col: "AMARILLO", dif: 1 },
+      { p: "la capa atmosférica donde ocurre el clima", r: "Troposfera", a: ["Estratosfera", "Mesosfera", "Termosfera"], col: "ROJO", dif: 3 },
+      { p: "el filósofo que enseñó a Alejandro Magno", r: "Aristóteles", a: ["Sócrates", "Platón", "Epicuro"], col: "AZUL", dif: 3 },
+      { p: "el río que atraviesa París", r: "Sena", a: ["Loira", "Ródano", "Rin"], col: "VERDE", dif: 1 }
     ];
 
     const COLORES_ORDEN = ["ROJO", "AZUL", "VERDE", "AMARILLO"];
     const PREGUNTAS_200 = (() => {
       const lista = [...BASE_PREGUNTAS];
-      let n = 1;
       while (lista.length < 200) {
         const base = TEMAS_EXTRA[(lista.length - BASE_PREGUNTAS.length) % TEMAS_EXTRA.length];
         const correcta = COLORES_ORDEN[lista.length % COLORES_ORDEN.length];
@@ -487,12 +486,11 @@
           opciones[col] = col === correcta ? base.r : distractores.shift();
         }
         lista.push({
-          texto: `Reto ${n}: ¿Cuál corresponde a ${base.p} (${base.tema})?`,
+          texto: `¿Cuál es ${base.p}?`,
           opciones,
           correcta,
           dif: base.dif
         });
-        n += 1;
       }
       return lista;
     })();
@@ -964,7 +962,6 @@
         const claveRes = `res-${estado.partidaId}-${fase}-${ronda}`;
         if (estado.ajustes?.[claveRes] || estado.resuelta) return;
         const escalaF3 = 1 + Math.floor(ronda / 3) * 0.5;
-        // En Fase 3 (Supervivencia), acertar suma 0 puntos; solo los fallos penalizan
         const puntos = fase === 3 ? (acerto ? 0 : -Math.round(220 * escalaF3)) : (acerto ? 200 : -150);
         const ajustes = { ...(estado.ajustes || {}), [claveRes]: { jugador, puntos, color: elegido, acerto } };
         const eliminadosF3 = { ...(estado.eliminadosF3 || {}) };
