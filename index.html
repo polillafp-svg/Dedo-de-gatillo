@@ -1,3 +1,14 @@
+¡De lujo! Esos tres ajustes van a hacer que la partida tenga muchísimo más ritmo y cero confusión en los móviles.
+
+### Qué cambia en esta versión (v3.2)
+
+* **Cuenta atrás de 5 s solo en la TV (Fase 2 y Final ×2):** se sube `CUENTA_ATRAS_BUZZ_S` de 3 a **5 segundos**. En los mandos se elimina por completo cualquier cuenta atrás o aviso largo de espera: si ya se puede pulsar, se activa `BUZZ` directamente; si aún no ha terminado la cuenta atrás en la TV, el mando muestra un mensaje corto (`Espera a la TV...`) y si alguien pulsa antes de tiempo queda anulado igual.
+* **Cuenta atrás de 5 s para responder en Fase 2 y Final ×2:** cuando un jugador bloquea el `BUZZ`, arranca un reloj de **5 segundos** (`DURACION_RESPUESTA_BUZZ_S = 5`) tanto en la TV como en el mando del jugador en turno. Si se agota el tiempo sin responder o el presentador marca **Fallo**, se resuelve como fallo.
+* **Breve explicación antes de cada fase (TV + locutor):** antes de arrancar la Fase 1, la Fase 2 y la Final ×2 se muestra una diapositiva de briefing corto con las reglas de esa fase y el locutor lo lee en voz alta (con botón para pasar ya a la primera pregunta si no queréis esperar).
+
+### Código completo — `index.html` (v3.2)
+
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -6,7 +17,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Dedo de Gatillo — Plató v3.1</title>
+  <title>Dedo de Gatillo — Plató v3.2</title>
   <style>
     :root {
       --bg: #070b19;
@@ -121,6 +132,15 @@
     .buzz-banner.abierto { background: rgba(239, 68, 68, 0.22); border: 3px solid #f87171; color: #fecaca; }
     .buzz-banner.turno { background: rgba(250, 204, 21, 0.22); border: 3px solid var(--oro); color: var(--oro); }
 
+    .briefing-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid rgba(125, 211, 252, 0.35);
+      border-radius: 18px;
+      padding: 22px 24px;
+    }
+    .briefing-box h2 { margin: 0 0 12px; font-size: clamp(28px, 3.8vw, 40px); color: var(--oro); }
+    .briefing-list { margin: 0; padding-left: 22px; font-size: 22px; line-height: 1.55; color: #f1f5f9; }
+
     .timer-wrap { margin: 10px 0 14px; }
     .timer-head { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
     .timer-num { font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--oro); }
@@ -175,27 +195,54 @@
     const DURACION_RONDA_S = 10;
     const PREGUNTAS_F1 = 10;
     const PREGUNTAS_F2 = 10;
-    const CUENTA_ATRAS_BUZZ_S = 3;
+    const CUENTA_ATRAS_BUZZ_S = 5;
+    const DURACION_RESPUESTA_BUZZ_S = 5;
     const SEGUNDOS_AVANCE_AUTO = 4;
+
+    const BRIEFING_FASES = {
+      1: {
+        titulo: "FASE 1 · COLORES RÁPIDOS",
+        puntos: [
+          "10 preguntas tipo test con 4 opciones de color.",
+          "Tenéis 10 segundos para elegir color en el mando.",
+          "Acierto: +100 puntos (y +50 extra cada 3 aciertos seguidos)."
+        ],
+        locutor: "Fase 1, colores rápidos. Tenéis 10 segundos por pregunta para elegir color en el mando. ¡A por los puntos!"
+      },
+      2: {
+        titulo: "FASE 2 · ROBO CON BUZZ",
+        puntos: [
+          "Se lee la pregunta y la TV hace una cuenta atrás de 5 segundos.",
+          "Quien pulse BUZZ antes de tiempo queda anulado en esa ronda.",
+          "El más rápido tiene 5 segundos para elegir color (+200 / -150)."
+        ],
+        locutor: "Fase 2, robo con buzz. Esperad la cuenta atrás de 5 segundos en la tele, no pulséis antes, y al disparar tendréis 5 segundos para responder."
+      },
+      3: {
+        titulo: "FINAL ×2 · TODO O NADA",
+        puntos: [
+          "Misma mecánica de BUZZ con cuenta atrás de 5 segundos en la TV.",
+          "Al pulsar BUZZ, solo 5 segundos para responder.",
+          "Puntuación doble: +400 por acierto y -300 por fallo."
+        ],
+        locutor: "Final por dos. Cuenta atrás de 5 segundos en la tele, 5 segundos para responder tras pulsar buzz, y los puntos valen el doble."
+      }
+    };
 
     const CHISTES_ESPERA = [
       "Bienvenidos a Dedo de Gatillo. Aquí el gatillo no dispara balas, pero sí deja mudos a los que dudan.",
       "Bienvenidos a Dedo de Gatillo: el único concurso donde el sofá es el plató y el dedo más rápido manda.",
       "Arrancamos motores en Dedo de Gatillo. Avisad al cuñado: hoy no vale decir yo la sabía después de ver el color.",
       "Sala de espera de Dedo de Gatillo. Id afinando reflejos, que el botón rojo huele el miedo a kilómetros.",
-      "En Dedo de Gatillo la memoria es importante, pero el reflejo de no pulsar antes de tiempo lo es aún más.",
-      "Calentando cámaras en Dedo de Gatillo: si vuestro apodo es 'Jugador 1', ya empezáis perdiendo estilo.",
-      "Atención al plató de Dedo de Gatillo: quien pestañee en la Fase 1, se queda mirando el marcador ajeno."
+      "En Dedo de Gatillo la memoria es importante, pero el reflejo de no pulsar antes de tiempo lo es aún más."
     ];
 
     const CHISTES_ULTIMO = [
       "Un aplauso de consolación para {nombre}, que va último… pero con una técnica de camuflaje espectacular.",
       "Tranquilo {nombre}, en Dedo de Gatillo el último puesto también tiene mérito: hace que el resto parezca genio.",
-      "Ánimo {nombre}, vas cerrando la tabla, pero al menos no has gastado energía celebrando antes de tiempo.",
-      "Oye {nombre}, si das la vuelta al marcador en Fase 2 te hacemos estatua en el sofá."
+      "Ánimo {nombre}, vas cerrando la tabla, pero al menos no has gastado energía celebrando antes de tiempo."
     ];
 
-    // 100 preguntas base + generación limpia sin duplicados para garantizar 100 únicas
     const BASE_PREGUNTAS = [
       { texto: "¿Qué planeta está más cerca del Sol?", opciones: { ROJO: "Venus", AZUL: "Mercurio", VERDE: "Marte", AMARILLO: "Júpiter" }, correcta: "AZUL" },
       { texto: "¿En qué ciudad española está la Mezquita-Catedral?", opciones: { ROJO: "Sevilla", AZUL: "Granada", VERDE: "Córdoba", AMARILLO: "Toledo" }, correcta: "VERDE" },
@@ -313,6 +360,7 @@
     const calcularRestante = (st) => (!st?.finRondaMs ? 0 : Math.max(0, Math.ceil((st.finRondaMs - Date.now()) / 1000)));
     const buzzAbierto = (st) => Boolean(st?.buzzListoMs && Date.now() >= st.buzzListoMs);
     const segsParaBuzz = (st) => (!st?.buzzListoMs ? 0 : Math.max(0, Math.ceil((st.buzzListoMs - Date.now()) / 1000)));
+    const segsRespuestaBuzz = (st) => (!st?.turnoFinMs ? 0 : Math.max(0, Math.ceil((st.turnoFinMs - Date.now()) / 1000)));
 
     const obtenerPregunta = (st, fase, ronda) => {
       const orden = Array.isArray(st?.orden) && st.orden.length === 100 ? st.orden : null;
@@ -389,7 +437,11 @@
         <div class="estado-mando" id="estado">Conectando...</div>
       `;
 
-      let estadoSala = { iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: 0, buzzListoMs: 0, orden: [], anuladosBuzz: {} };
+      let estadoSala = {
+        iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false,
+        bloqueadoPor: null, finRondaMs: 0, buzzListoMs: 0, turnoFinMs: 0,
+        orden: [], anuladosBuzz: {}, briefingFase: null
+      };
       let elegidoRonda = "";
       const inputNombre = document.getElementById("nombre");
 
@@ -408,7 +460,12 @@
 
         if (!estadoSala.iniciada) {
           optBtns.forEach(b => b.disabled = true); btnBuzz.disabled = true;
-          document.getElementById("estado").textContent = "Sala de espera: espera al presentador.";
+          document.getElementById("estado").textContent = "Sala de espera: mira la TV.";
+          return;
+        }
+        if (estadoSala.briefingFase) {
+          optBtns.forEach(b => b.disabled = true); btnBuzz.disabled = true;
+          document.getElementById("estado").textContent = "Explicación de fase en la TV...";
           return;
         }
         if (estadoSala.fase === 1) {
@@ -424,18 +481,19 @@
         } else {
           const esMiTurno = estadoSala.bloqueadoPor === nombre;
           const anulado = Boolean(estadoSala.anuladosBuzz?.[`${estadoSala.fase}-${estadoSala.ronda}-${nombre}`]);
-          const segsEspera = segsParaBuzz(estadoSala);
           const abierto = buzzAbierto(estadoSala);
           const puedeBuzz = abierto && !anulado && !estadoSala.bloqueadoPor && !estadoSala.resuelta;
+          const segTurno = segsRespuestaBuzz(estadoSala);
+
           btnBuzz.disabled = !puedeBuzz;
           btnBuzz.classList.toggle("listo", puedeBuzz);
-          optBtns.forEach(b => b.disabled = !esMiTurno || estadoSala.resuelta);
+          optBtns.forEach(b => b.disabled = !esMiTurno || estadoSala.resuelta || segTurno <= 0);
 
           if (anulado) document.getElementById("estado").textContent = "Anulado por pulsar antes de tiempo.";
-          else if (!abierto && !estadoSala.bloqueadoPor) document.getElementById("estado").textContent = `Espera ${segsEspera} s... no pulses aún`;
-          else if (puedeBuzz) document.getElementById("estado").textContent = estadoSala.fase === 3 ? "¡FINAL ×2! ¡YA PUEDES PULSAR!" : "¡YA PUEDES PULSAR BUZZ!";
-          else if (esMiTurno) document.getElementById("estado").textContent = estadoSala.resuelta ? "Validado" : "¡TE TOCA RESPONDER!";
-          else document.getElementById("estado").textContent = `Turno de ${estadoSala.bloqueadoPor || "otro"}`;
+          else if (puedeBuzz) document.getElementById("estado").textContent = estadoSala.fase === 3 ? "¡FINAL ×2! ¡PULSA BUZZ!" : "¡PULSA BUZZ!";
+          else if (esMiTurno) document.getElementById("estado").textContent = estadoSala.resuelta ? "Validado" : `¡Responde! (${segTurno} s)`;
+          else if (estadoSala.bloqueadoPor) document.getElementById("estado").textContent = `Turno de ${estadoSala.bloqueadoPor}`;
+          else document.getElementById("estado").textContent = "Espera la cuenta atrás en la TV...";
         }
       };
 
@@ -458,26 +516,27 @@
         if (!(await cargarFirebase())) return;
         await anunciarPresencia();
         await fbOps.push(fbOps.ref(db, `salas/${sala}/eventos`), {
-          nombre, tipo, valor, fase: estadoSala.fase || 1, ronda: estadoSala.ronda || 0,
-          antesDeTiempo: tipo === "buzzer" && !buzzAbierto(estadoSala), t: fbOps.serverTimestamp()
+          nombre, tipo, valor, fase: estadoSala.fase || 1, ronda: estadoSala.ronda || 0, t: fbOps.serverTimestamp()
         }).catch(() => {});
       };
 
       document.querySelectorAll("[data-opt]").forEach(btn => btn.onclick = () => sendEvent("respuesta", btn.dataset.opt));
       document.getElementById("buzzer").onclick = () => sendEvent("buzzer", "PULSADO");
-      setInterval(refrescarMando, 250);
+      setInterval(refrescarMando, 200);
 
       if (await cargarFirebase()) {
         fbOps.onValue(fbOps.ref(db, `salas/${sala}/estado`), (snap) => {
-          const prev = `${estadoSala.fase}-${estadoSala.ronda}`;
+          const prev = `${estadoSala.fase}-${estadoSala.ronda}-${estadoSala.bloqueadoPor || ""}`;
           const raw = snap.val();
           estadoSala = {
             iniciada: Boolean(raw?.iniciada), fase: raw?.fase || 1, ronda: raw?.ronda || 0,
             revelada: Boolean(raw?.revelada), resuelta: Boolean(raw?.resuelta),
             bloqueadoPor: raw?.bloqueadoPor || null, finRondaMs: raw?.finRondaMs || 0,
-            buzzListoMs: raw?.buzzListoMs || 0, orden: raw?.orden || [], anuladosBuzz: raw?.anuladosBuzz || {}
+            buzzListoMs: raw?.buzzListoMs || 0, turnoFinMs: raw?.turnoFinMs || 0,
+            orden: raw?.orden || [], anuladosBuzz: raw?.anuladosBuzz || {},
+            briefingFase: raw?.briefingFase || null
           };
-          if (`${estadoSala.fase}-${estadoSala.ronda}` !== prev) elegidoRonda = "";
+          if (`${estadoSala.fase}-${estadoSala.ronda}-${estadoSala.bloqueadoPor || ""}` !== prev) elegidoRonda = "";
           refrescarMando();
         });
       }
@@ -560,11 +619,8 @@
           listaFrases.forEach((frase, idx) => {
             const u = new SpeechSynthesisUtterance(frase);
             if (voz) { u.voice = voz; u.lang = voz.lang; } else { u.lang = "es-ES"; }
-            u.rate = 1.04;
-            u.pitch = 1.02;
-            if (idx === listaFrases.length - 1) {
-              u.onend = () => { if (locucionEnCursoClave === clave) locucionEnCursoClave = ""; };
-            }
+            u.rate = 1.04; u.pitch = 1.02;
+            if (idx === listaFrases.length - 1) u.onend = () => { if (locucionEnCursoClave === clave) locucionEnCursoClave = ""; };
             window.speechSynthesis.speak(u);
           });
         } catch (_) { locucionEnCursoClave = ""; }
@@ -579,13 +635,14 @@
 
       let estado = {
         iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false,
-        bloqueadoPor: null, finRondaMs: 0, buzzListoMs: 0, ajustes: {}, reveladasF1: {},
-        anuladosBuzz: {}, orden: barajar(100), partidaId: Date.now(), chisteUltimo: ""
+        bloqueadoPor: null, finRondaMs: 0, buzzListoMs: 0, turnoFinMs: 0,
+        briefingFase: null, ajustes: {}, reveladasF1: {}, anuladosBuzz: {},
+        orden: barajar(100), partidaId: Date.now(), chisteUltimo: ""
       };
       let eventos = {};
       let jugadoresSala = {};
       let eventosProcesados = new Set();
-      let ultimoTickBuzz = null, ultimoTickRonda = null;
+      let ultimoTickBuzz = null, ultimoTickRonda = null, ultimoTickTurno = null;
       let autoAvanceTimer = null;
 
       const guardarEstado = async (patch) => {
@@ -614,25 +671,38 @@
         return { ordenados: Object.entries(puntos).sort((a, b) => b[1] - a[1]), racha };
       };
 
+      const mostrarBriefingFase = (faseNum) => {
+        clearTimeout(autoAvanceTimer);
+        const info = BRIEFING_FASES[faseNum] || BRIEFING_FASES[1];
+        guardarEstado({
+          iniciada: true, fase: faseNum, ronda: 0, briefingFase: faseNum,
+          revelada: false, resuelta: false, bloqueadoPor: null,
+          buzzListoMs: 0, turnoFinMs: 0, anuladosBuzz: {}
+        });
+        hablarFluido(`${estado.partidaId}-briefing-${faseNum}`, info.locutor, true);
+      };
+
+      const arrancarFaseDesdeBriefing = (faseNum) => {
+        if (faseNum === 1) {
+          guardarEstado({ iniciada: true, fase: 1, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, finRondaMs: nuevoFinRonda() });
+          const p = obtenerPregunta(estado, 1, 0);
+          hablarFluido(`${estado.partidaId}-preg-1-0`, p.texto);
+        } else {
+          const buzzListoMs = Date.now() + CUENTA_ATRAS_BUZZ_S * 1000;
+          guardarEstado({ iniciada: true, fase: faseNum, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs });
+          const p = obtenerPregunta(estado, faseNum, 0);
+          hablarFluido(`${estado.partidaId}-buzz-preg-${faseNum}-0`, `${p.texto} Espera la cuenta atrás de 5 segundos en la tele.`);
+        }
+      };
+
       const entrarRepasoFase1 = (lista) => {
         clearTimeout(autoAvanceTimer);
         const { ordenados } = calcularRanking(lista);
         const ultimo = ordenados.length ? ordenados[ordenados.length - 1][0] : "el último jugador";
-        const plantilla = chisteAleatorio(CHISTES_ULTIMO);
-        const chisteUltimo = plantilla.replace("{nombre}", ultimo);
-        guardarEstado({ iniciada: true, fase: 4, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, buzzListoMs: 0, chisteUltimo });
-        const resumen = ordenados.length
-          ? ordenados.map(([n, p], i) => `${i + 1}. ${n}, ${p} puntos`).join(". ")
-          : "Sin puntuaciones registradas.";
-        hablarFluido(`${estado.partidaId}-repaso-f1`, `Fin de la Fase 1. Repaso de puntuación: ${resumen}. ${chisteUltimo}`);
-      };
-
-      const entrarFaseBuzz = (faseNum) => {
-        clearTimeout(autoAvanceTimer);
-        const buzzListoMs = Date.now() + CUENTA_ATRAS_BUZZ_S * 1000;
-        guardarEstado({ iniciada: true, fase: faseNum, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, anuladosBuzz: {}, buzzListoMs });
-        const p = obtenerPregunta(estado, faseNum, 0);
-        hablarFluido(`${estado.partidaId}-buzz-preg-${faseNum}-0`, `${p.texto} Espera la cuenta atrás de 3 segundos para pulsar.`);
+        const chisteUltimo = chisteAleatorio(CHISTES_ULTIMO).replace("{nombre}", ultimo);
+        guardarEstado({ iniciada: true, fase: 4, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, buzzListoMs: 0, turnoFinMs: 0, chisteUltimo });
+        const resumen = ordenados.length ? ordenados.map(([n, p], i) => `${i + 1}. ${n}, ${p} puntos`).join(". ") : "Sin puntuaciones registradas.";
+        hablarFluido(`${estado.partidaId}-repaso-f1`, `Fin de la Fase 1. ${resumen}. ${chisteUltimo}`);
       };
 
       const programarAutoAvance = (fase, ronda, lista) => {
@@ -669,10 +739,24 @@
             const prev = ultimoConteoLobby; ultimoConteoLobby = conectadas.length;
             if (prev !== -1 && conectadas.length > prev) hablarFluido(`join-${conectadas.length}`, `¡Ojo, que entra ${conectadas[conectadas.length - 1]}! Ya somos ${conectadas.length} en Dedo de Gatillo.`, true);
           }
+        } else if (estado.briefingFase) {
+          grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden");
+          const fBrief = estado.briefingFase;
+          const info = BRIEFING_FASES[fBrief] || BRIEFING_FASES[1];
+          ctrl.innerHTML = `<button class="start-btn" id="btn-empezar-fase">▶ EMPEZAR ${info.titulo}</button>`;
+          document.getElementById("btn-empezar-fase").onclick = () => { habilitarAudio(); arrancarFaseDesdeBriefing(fBrief); };
+          slide.innerHTML = `
+            <div class="presentador-bar"><span class="avatar">📋</span><span>Explicación rápida antes de empezar</span></div>
+            <div class="briefing-box">
+              <h2>${info.titulo}</h2>
+              <ul class="briefing-list">${info.puntos.map(pt => `<li>${pt}</li>`).join("")}</ul>
+            </div>
+            <div style="font-size:18px;color:#7dd3fc;">Pulsa <strong>▶ EMPEZAR</strong> cuando estéis listos.</div>
+          `;
         } else if (estado.fase === 4) {
           grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden");
-          ctrl.innerHTML = `<button class="warn" id="btn-ir-f2">Pasar ya a Fase 2 (BUZZ)</button>`;
-          document.getElementById("btn-ir-f2").onclick = () => entrarFaseBuzz(2);
+          ctrl.innerHTML = `<button class="warn" id="btn-ir-f2">Pasar a explicación de Fase 2</button>`;
+          document.getElementById("btn-ir-f2").onclick = () => mostrarBriefingFase(2);
           const { ordenados } = calcularRanking(lista);
           slide.innerHTML = `
             <div class="presentador-bar"><span class="avatar">📊</span><span>Repaso de Fase 1 · «${estado.chisteUltimo || ""}»</span></div>
@@ -680,7 +764,7 @@
               <h2 style="font-size:34px;color:var(--oro);margin:0 0 12px;">CLASIFICACIÓN TRAS FASE 1</h2>
               <div class="lobby-players">${ordenados.map(([n, p], i) => `<span class="chip">#${i + 1} ${n}: ${p} pts</span>`).join("")}</div>
             </div>
-            <div style="font-size:20px;color:#7dd3fc;">Preparando Fase 2 tipo test con cuenta atrás de 3 segundos...</div>
+            <div style="font-size:20px;color:#7dd3fc;">Listos para la explicación de Fase 2 (BUZZ).</div>
           `;
         } else {
           grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden");
@@ -699,9 +783,10 @@
                 guardarEstado({ anuladosBuzz: anulados });
                 hablarFluido(`anulado-${keyEv}`, `¡Anulado! ${ev.nombre} ha pulsado antes de tiempo.`, true);
               } else if (!estado.bloqueadoPor && !estado.resuelta) {
+                const quien = ev.nombre || "Jugador";
                 sonar("buzz");
-                guardarEstado({ bloqueadoPor: ev.nombre || "Jugador" });
-                hablarFluido(`turno-${keyEv}`, `Turno de ${ev.nombre || "Jugador"}. Responde ${ev.nombre || "Jugador"}.`);
+                guardarEstado({ bloqueadoPor: quien, turnoFinMs: Date.now() + DURACION_RESPUESTA_BUZZ_S * 1000 });
+                hablarFluido(`turno-${keyEv}`, `Turno de ${quien}. ¡5 segundos para responder!`);
                 break;
               }
             }
@@ -751,7 +836,7 @@
             `;
             if (!estado.revelada) hablarFluido(`${estado.partidaId}-preg-1-${ronda}`, p.texto);
           } else {
-            const abierto = buzzAbierto(estado), segs = segsParaBuzz(estado);
+            const abierto = buzzAbierto(estado), segsBuzz = segsParaBuzz(estado), segsTurno = segsRespuestaBuzz(estado);
             const respJugador = [...lista].reverse().find(e => e.tipo === "respuesta" && e.fase === fase && e.ronda === ronda && e.nombre === estado.bloqueadoPor);
             ctrl.innerHTML = `
               <button class="ok" id="btn-acierto" ${!estado.bloqueadoPor || estado.resuelta ? "disabled" : ""}>Acierto (+${200 * mult})</button>
@@ -762,31 +847,31 @@
             document.getElementById("btn-acierto")?.addEventListener("click", () => {
               const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: 200 * mult } };
               sonar("ok");
-              guardarEstado({ ajustes, resuelta: true, revelada: true });
+              guardarEstado({ ajustes, resuelta: true, revelada: true, turnoFinMs: 0 });
               hablarFluido(`${estado.partidaId}-ok-${fase}-${ronda}`, `¡Acierto de ${estado.bloqueadoPor}!`);
             });
             document.getElementById("btn-fallo")?.addEventListener("click", () => {
               const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: -150 * mult } };
               sonar("fail");
-              guardarEstado({ ajustes, resuelta: true, revelada: true });
+              guardarEstado({ ajustes, resuelta: true, revelada: true, turnoFinMs: 0 });
               hablarFluido(`${estado.partidaId}-fail-${fase}-${ronda}`, `Fallo de ${estado.bloqueadoPor}. La correcta era ${p.opciones[p.correcta]}.`);
             });
-            document.getElementById("btn-liberar")?.addEventListener("click", () => guardarEstado({ bloqueadoPor: null, resuelta: false, revelada: false, buzzListoMs: Date.now() + CUENTA_ATRAS_BUZZ_S * 1000 }));
+            document.getElementById("btn-liberar")?.addEventListener("click", () => guardarEstado({ bloqueadoPor: null, resuelta: false, revelada: false, turnoFinMs: 0, buzzListoMs: Date.now() + CUENTA_ATRAS_BUZZ_S * 1000 }));
             document.getElementById("btn-sig")?.addEventListener("click", () => {
               const sig = ronda + 1, buzzListoMs = Date.now() + CUENTA_ATRAS_BUZZ_S * 1000;
-              guardarEstado({ ronda: sig, bloqueadoPor: null, resuelta: false, revelada: false, anuladosBuzz: {}, buzzListoMs });
+              guardarEstado({ ronda: sig, bloqueadoPor: null, resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs });
               const np = obtenerPregunta(estado, fase, sig);
-              hablarFluido(`${estado.partidaId}-buzz-preg-${fase}-${sig}`, `${np.texto} Espera 3 segundos para pulsar.`);
+              hablarFluido(`${estado.partidaId}-buzz-preg-${fase}-${sig}`, `${np.texto} Espera 5 segundos para pulsar.`);
             });
 
             const banner = estado.bloqueadoPor
-              ? `<div class="buzz-banner turno">🎯 TURNO DE ${estado.bloqueadoPor.toUpperCase()} — Responde ${estado.bloqueadoPor}${respJugador ? ` (marcó ${respJugador.valor})` : ""}</div>`
+              ? `<div class="buzz-banner turno" id="buzz-turno">🎯 TURNO DE ${estado.bloqueadoPor.toUpperCase()} · Tiempo para responder: ${segsTurno} s${respJugador ? ` (marcó ${respJugador.valor})` : ""}</div>`
               : (abierto
                 ? `<div class="buzz-banner abierto">🚨 ¡YA SE PUEDE PULSAR BUZZ! El más rápido responde</div>`
-                : `<div class="buzz-banner espera" id="buzz-cuenta">⏳ NO PULSES AÚN · Cuenta atrás: ${segs} s</div>`);
+                : `<div class="buzz-banner espera" id="buzz-cuenta">⏳ NO PULSES AÚN · Cuenta atrás: ${segsBuzz} s</div>`);
 
             slide.innerHTML = `
-              <div class="presentador-bar"><span class="avatar">🔥</span><span>Fase ${fase} (×${mult}) tipo test · Quien pulse antes de la cuenta atrás queda anulado</span></div>
+              <div class="presentador-bar"><span class="avatar">🔥</span><span>Fase ${fase} (×${mult}) tipo test · Quien pulse antes de tiempo queda anulado</span></div>
               <div>
                 <div class="slide-meta">PREGUNTA ${ronda + 1} · ${mult === 2 ? "FINAL ×2" : "FASE 2 BUZZ"}</div>
                 <div class="pregunta-texto">${p.texto}</div>
@@ -817,8 +902,8 @@
       };
 
       setInterval(() => {
-        if (!estado.iniciada) return;
-        const fase = estado.fase || 1, ronda = estado.ronda || 0;
+        if (!estado.iniciada || estado.briefingFase) return;
+        const fase = estado.fase || 1, ronda = estado.ronda || 0, mult = fase === 3 ? 2 : 1;
         if (fase === 1 && !estado.revelada) {
           const restante = calcularRestante(estado);
           const numEl = document.getElementById("timer-num"), barEl = document.getElementById("bar-fill");
@@ -837,19 +922,36 @@
             hablarFluido(`${estado.partidaId}-rev-1-${ronda}`, `¡Tiempo! La correcta era ${p.opciones[p.correcta]}.`);
             programarAutoAvance(1, ronda, lista);
           }
-        } else if ((fase === 2 || fase === 3) && !estado.bloqueadoPor && !estado.resuelta) {
-          const segs = segsParaBuzz(estado);
-          const cuentaEl = document.getElementById("buzz-cuenta");
-          if (segs > 0) {
-            if (cuentaEl) cuentaEl.textContent = `⏳ NO PULSES AÚN · Cuenta atrás: ${segs} s`;
-            if (segs !== ultimoTickBuzz) { ultimoTickBuzz = segs; sonar("tick"); }
-          } else if (cuentaEl) {
-            render();
-            sonar("start");
-            hablarFluido(`${estado.partidaId}-ya-buzz-${fase}-${ronda}`, "¡Ya! Podéis pulsar BUZZ.");
+        } else if ((fase === 2 || fase === 3) && !estado.resuelta) {
+          if (!estado.bloqueadoPor) {
+            const segs = segsParaBuzz(estado);
+            const cuentaEl = document.getElementById("buzz-cuenta");
+            if (segs > 0) {
+              if (cuentaEl) cuentaEl.textContent = `⏳ NO PULSES AÚN · Cuenta atrás: ${segs} s`;
+              if (segs !== ultimoTickBuzz) { ultimoTickBuzz = segs; sonar("tick"); }
+            } else if (cuentaEl) {
+              render();
+              sonar("start");
+              hablarFluido(`${estado.partidaId}-ya-buzz-${fase}-${ronda}`, "¡Ya! Podéis pulsar BUZZ.");
+            }
+          } else {
+            const segTurno = segsRespuestaBuzz(estado);
+            const turnoEl = document.getElementById("buzz-turno");
+            const lista = Object.entries(eventos).map(([id, v]) => ({ id, ...v }));
+            const respJugador = [...lista].reverse().find(e => e.tipo === "respuesta" && e.fase === fase && e.ronda === ronda && e.nombre === estado.bloqueadoPor);
+            if (turnoEl) {
+              turnoEl.textContent = `🎯 TURNO DE ${estado.bloqueadoPor.toUpperCase()} · Tiempo para responder: ${segTurno} s${respJugador ? ` (marcó ${respJugador.valor})` : ""}`;
+              if (segTurno > 0 && segTurno !== ultimoTickTurno) { ultimoTickTurno = segTurno; sonar("tick"); }
+            }
+            if (estado.turnoFinMs && segTurno <= 0) {
+              const ajustes = { ...(estado.ajustes || {}), [`res-${fase}-${ronda}`]: { jugador: estado.bloqueadoPor, puntos: -150 * mult } };
+              sonar("fail");
+              guardarEstado({ ajustes, resuelta: true, revelada: true, turnoFinMs: 0 });
+              hablarFluido(`${estado.partidaId}-timeout-${fase}-${ronda}`, `¡Tiempo agotado para ${estado.bloqueadoPor}!`);
+            }
           }
         }
-      }, 250);
+      }, 200);
 
       document.getElementById("btn-chiste").onclick = () => {
         habilitarAudio();
@@ -862,18 +964,19 @@
         habilitarAudio(); seleccionarVoz(); sonar("start");
         clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear();
         const partidaId = Date.now(), orden = barajar(100);
-        await guardarEstado({
-          iniciada: true, fase: 1, ronda: 0, revelada: false, resuelta: false,
-          bloqueadoPor: null, buzzListoMs: 0, ajustes: {}, reveladasF1: {}, anuladosBuzz: {},
-          finRondaMs: nuevoFinRonda(), orden, partidaId, chisteUltimo: ""
-        });
-        const primera = BANCO_100[orden[0]];
-        hablarFluido(`${partidaId}-preg-1-0`, `Arranca Dedo de Gatillo. ${primera.texto}`);
+        estado = {
+          iniciada: true, fase: 1, ronda: 0, briefingFase: 1, revelada: false, resuelta: false,
+          bloqueadoPor: null, buzzListoMs: 0, turnoFinMs: 0, ajustes: {}, reveladasF1: {}, anuladosBuzz: {},
+          finRondaMs: 0, orden, partidaId, chisteUltimo: ""
+        };
+        render();
+        if (await cargarFirebase()) await fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
+        hablarFluido(`${partidaId}-briefing-1`, BRIEFING_FASES[1].locutor, true);
       };
-      document.getElementById("btn-lobby").onclick = () => { clearTimeout(autoAvanceTimer); ultimoConteoLobby = -1; guardarEstado({ iniciada: false, bloqueadoPor: null, buzzListoMs: 0 }); };
-      document.getElementById("fase-1").onclick = () => { habilitarAudio(); clearTimeout(autoAvanceTimer); guardarEstado({ iniciada: true, fase: 1, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, buzzListoMs: 0, finRondaMs: nuevoFinRonda() }); };
-      document.getElementById("fase-2").onclick = () => { habilitarAudio(); entrarFaseBuzz(2); };
-      document.getElementById("fase-3").onclick = () => { habilitarAudio(); entrarFaseBuzz(3); };
+      document.getElementById("btn-lobby").onclick = () => { clearTimeout(autoAvanceTimer); ultimoConteoLobby = -1; guardarEstado({ iniciada: false, briefingFase: null, bloqueadoPor: null, buzzListoMs: 0, turnoFinMs: 0 }); };
+      document.getElementById("fase-1").onclick = () => { habilitarAudio(); mostrarBriefingFase(1); };
+      document.getElementById("fase-2").onclick = () => { habilitarAudio(); mostrarBriefingFase(2); };
+      document.getElementById("fase-3").onclick = () => { habilitarAudio(); mostrarBriefingFase(3); };
       document.getElementById("voz").onclick = (e) => {
         habilitarAudio(); vozActiva = !vozActiva; e.target.textContent = `Voz ES: ${vozActiva ? "ON" : "OFF"}`;
         if (!vozActiva && "speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -882,8 +985,8 @@
         clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1;
         if (await cargarFirebase()) await fbOps.remove(fbOps.ref(db, `salas/${sala}/eventos`)).catch(() => {});
         await guardarEstado({
-          iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false,
-          bloqueadoPor: null, buzzListoMs: 0, ajustes: {}, reveladasF1: {}, anuladosBuzz: {},
+          iniciada: false, fase: 1, ronda: 0, briefingFase: null, revelada: false, resuelta: false,
+          bloqueadoPor: null, buzzListoMs: 0, turnoFinMs: 0, ajustes: {}, reveladasF1: {}, anuladosBuzz: {},
           finRondaMs: 0, orden: barajar(100), partidaId: Date.now(), chisteUltimo: ""
         });
       };
@@ -896,10 +999,10 @@
           estado = {
             ...estado,
             iniciada: Boolean(raw?.iniciada), fase: raw?.fase || 1, ronda: raw?.ronda || 0,
-            revelada: Boolean(raw?.revelada), resuelta: Boolean(raw?.resuelta),
+            briefingFase: raw?.briefingFase || null, revelada: Boolean(raw?.revelada), resuelta: Boolean(raw?.resuelta),
             bloqueadoPor: raw?.bloqueadoPor || null, finRondaMs: raw?.finRondaMs || 0,
-            buzzListoMs: raw?.buzzListoMs || 0, ajustes: raw?.ajustes || {}, reveladasF1: raw?.reveladasF1 || {},
-            anuladosBuzz: raw?.anuladosBuzz || {},
+            buzzListoMs: raw?.buzzListoMs || 0, turnoFinMs: raw?.turnoFinMs || 0,
+            ajustes: raw?.ajustes || {}, reveladasF1: raw?.reveladasF1 || {}, anuladosBuzz: raw?.anuladosBuzz || {},
             orden: Array.isArray(raw?.orden) && raw.orden.length === 100 ? raw.orden : estado.orden,
             partidaId: raw?.partidaId || estado.partidaId, chisteUltimo: raw?.chisteUltimo || ""
           };
@@ -912,3 +1015,5 @@
   </script>
 </body>
 </html>
+
+```
