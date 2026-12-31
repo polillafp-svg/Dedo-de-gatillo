@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Dedo de Gatillo — Plató v4.3</title>
+  <title>Dedo de Gatillo — Plató v4.4</title>
   <style>
     :root {
       --bg: #070b19;
@@ -21,7 +21,12 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    body {
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
       font-family: "Trebuchet MS", system-ui, -apple-system, sans-serif;
       background:
         radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.22), transparent 52%),
@@ -29,50 +34,122 @@
         radial-gradient(circle at 85% 25%, rgba(250, 204, 21, 0.14), transparent 40%),
         var(--bg);
       color: var(--text);
-      margin: 0;
-      padding: 14px;
-      min-height: 100vh;
     }
 
     .card {
-      max-width: 1040px;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1280px;
       margin: 0 auto;
       background: linear-gradient(180deg, rgba(26, 37, 71, 0.96), rgba(14, 21, 43, 0.98));
-      padding: 20px 24px;
-      border-radius: 24px;
+      padding: 12px 18px;
+      border-radius: 18px;
       border: 2px solid rgba(56, 189, 248, 0.35);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
     }
 
-    .mando-card { max-width: 520px; padding: 16px; border-radius: 28px; border-color: rgba(251, 191, 36, 0.45); }
-    .mando-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .mando-header h2 { margin: 0; font-size: 22px; }
-    .apodo-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    /* MANDO: todo visible en una pantalla móvil sin corte lateral */
+    .mando-card {
+      max-width: 520px;
+      padding: 12px;
+      border-radius: 22px;
+      border-color: rgba(251, 191, 36, 0.45);
+      gap: 10px;
+    }
+    .mando-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+    .mando-header h2 { margin: 0; font-size: 19px; letter-spacing: 0.5px; }
+    .apodo-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+      flex: 0 0 auto;
+    }
     .apodo-input {
-      flex: 1; padding: 14px 16px; border-radius: 16px;
-      border: 2px solid rgba(255, 255, 255, 0.18); background: #0b1124;
-      color: #fff; font-size: 19px; font-weight: 700;
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      background: #0b1124;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
     }
-    .color-stack { display: flex; flex-direction: column; gap: 12px; }
+    #btn-entrar {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      margin: 0;
+      padding: 11px 14px;
+      font-size: 15px;
+    }
+    .color-stack {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
     .color-bar {
-      width: 100%; height: 74px; border: 3px solid rgba(255, 255, 255, 0.25);
-      border-radius: 20px; cursor: pointer; box-shadow: 0 8px 0 rgba(0, 0, 0, 0.45);
+      width: 100%;
+      height: 100%;
+      min-height: 46px;
+      margin: 0;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      border-radius: 16px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
     }
-    .color-bar:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
-    .color-bar.seleccionado { border-color: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.65), 0 8px 0 rgba(0, 0, 0, 0.45); }
+    .color-bar:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45); }
+    .color-bar.seleccionado { border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.7), 0 5px 0 rgba(0, 0, 0, 0.45); }
     .color-bar.ganadora { animation: pulso 0.65s infinite alternate; border-color: #fff; }
-    .buzz-zona { display: flex; justify-content: center; padding: 20px 0 8px; }
-    .buzz-round {
-      width: 184px; height: 184px; border-radius: 999px; border: 8px solid #fecaca;
-      background: radial-gradient(circle at 35% 30%, #ff6b6b, #dc2626 62%, #7f1d1d 100%);
-      color: #fff; font-size: 28px; font-weight: 900; letter-spacing: 2px; cursor: pointer;
-      box-shadow: 0 14px 0 #5c1111, 0 22px 36px rgba(239, 68, 68, 0.48);
+    .buzz-zona {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: center;
+      padding: 2px 0;
     }
-    .buzz-round:active:not(:disabled) { transform: translateY(10px); box-shadow: 0 4px 0 #5c1111; }
+    .buzz-round {
+      width: 122px;
+      height: 122px;
+      margin: 0;
+      border-radius: 999px;
+      border: 6px solid #fecaca;
+      background: radial-gradient(circle at 35% 30%, #ff6b6b, #dc2626 62%, #7f1d1d 100%);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 9px 0 #5c1111, 0 12px 24px rgba(239, 68, 68, 0.45);
+    }
+    .buzz-round:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 3px 0 #5c1111; }
     .buzz-round.listo { animation: pulsoBuzz 0.85s infinite alternate; }
-    @keyframes pulsoBuzz { from { transform: scale(1); } to { transform: scale(1.06); } }
+    @keyframes pulsoBuzz { from { transform: scale(1); } to { transform: scale(1.05); } }
+    .estado-mando {
+      flex: 0 0 auto;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--oro);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-    button { padding: 12px 18px; border: 0; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; margin: 3px; }
+    button { padding: 8px 13px; border: 0; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; margin: 2px; touch-action: manipulation; }
     button:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.35); }
     .rojo { background: var(--rojo); color: #fff; }
     .azul { background: var(--azul); color: #fff; }
@@ -81,56 +158,90 @@
     .secondary { background: #334155; color: #f8fafc; }
     .primary { background: #0284c7; color: #fff; }
     .warn { background: #d97706; color: #fff; }
-    .start-btn { background: linear-gradient(180deg, #facc15, #eab308); color: #090d16; font-size: 20px; padding: 14px 26px; box-shadow: 0 6px 0 #854d0e; }
+    .start-btn { background: linear-gradient(180deg, #facc15, #eab308); color: #090d16; font-size: 15px; padding: 9px 16px; box-shadow: 0 4px 0 #854d0e; }
 
-    .tv-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 2px solid rgba(255,255,255,0.12); padding-bottom: 12px; }
-    .logo-title { margin: 0; font-size: clamp(28px, 4vw, 42px); font-weight: 900; text-transform: uppercase; color: var(--oro); text-shadow: 0 4px 0 #78350f; }
-    .qr { background: #fff; padding: 8px; border-radius: 14px; }
-    .qr img { display: block; width: 112px; height: 112px; }
+    /* TV: todo en una sola pantalla sin scroll */
+    .tv-top {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid rgba(255,255,255,0.12);
+      padding-bottom: 8px;
+    }
+    .tv-top-left { min-width: 0; flex: 1; }
+    .logo-title { margin: 0; font-size: clamp(22px, 2.8vw, 32px); font-weight: 900; text-transform: uppercase; color: var(--oro); text-shadow: 0 3px 0 #78350f; line-height: 1.05; }
+    .sala-meta { margin: 2px 0 6px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qr { background: #fff; padding: 5px; border-radius: 10px; flex: 0 0 auto; }
+    .qr img { display: block; width: 72px; height: 72px; }
 
     .slide {
-      min-height: min(62vh, 540px);
-      display: flex; flex-direction: column; justify-content: space-between;
-      background: #090f24; padding: 24px 28px; border-radius: 22px;
-      border: 3px solid rgba(56, 189, 248, 0.35); margin: 14px 0;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #090f24;
+      padding: 16px 22px;
+      border-radius: 18px;
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      overflow: hidden;
     }
     .presentador-bar {
-      display: flex; align-items: center; gap: 14px;
-      background: rgba(251, 191, 36, 0.12); border: 2px solid rgba(251, 191, 36, 0.45);
-      border-radius: 16px; padding: 12px 16px; font-size: 20px; font-weight: 800;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: clamp(14px, 1.6vw, 19px);
+      font-weight: 800;
     }
-    .avatar { font-size: 36px; line-height: 1; }
-    .voz-tag { font-size: 13px; color: var(--muted); margin-top: 4px; }
-    .slide-meta { font-size: 18px; font-weight: 800; color: #7dd3fc; margin-top: 10px; }
-    .pregunta-texto { margin: 10px 0 14px; font-size: clamp(25px, 3.6vw, 42px); line-height: 1.15; font-weight: 900; color: #fff; }
-    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .avatar { font-size: 26px; line-height: 1; flex: 0 0 auto; }
+    .voz-tag { font-size: 11px; color: var(--muted); }
+    .slide-meta { font-size: 14px; font-weight: 800; color: #7dd3fc; margin-top: 6px; }
+    .pregunta-texto { margin: 4px 0 8px; font-size: clamp(22px, 3vw, 36px); line-height: 1.12; font-weight: 900; color: #fff; }
+    .opts {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
     .opt {
-      padding: 20px; border-radius: 16px; font-size: clamp(20px, 2.4vw, 27px); font-weight: 900;
-      border: 3px solid rgba(255, 255, 255, 0.18); transition: all 0.2s ease;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: clamp(17px, 2vw, 24px);
+      font-weight: 900;
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .opt.atenuada { opacity: 0.32; }
     .opt.correcta {
       opacity: 1; border-color: #ffffff;
-      box-shadow: 0 0 0 5px #ffffff, 0 0 36px rgba(255, 255, 255, 0.75);
+      box-shadow: 0 0 0 4px #ffffff, 0 0 28px rgba(255, 255, 255, 0.75);
       animation: pulso 0.6s infinite alternate;
     }
-    @keyframes pulso { from { transform: scale(1); } to { transform: scale(1.03); } }
+    @keyframes pulso { from { transform: scale(1); } to { transform: scale(1.02); } }
 
     .semaforo-box {
-      display: flex; align-items: center; justify-content: center; gap: 18px;
-      padding: 12px 18px; border-radius: 18px; margin: 6px 0 12px;
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      padding: 8px 14px; border-radius: 14px; margin: 4px 0 8px;
       background: rgba(15, 23, 42, 0.9); border: 2px solid rgba(255, 255, 255, 0.16);
     }
     .luz {
-      width: 48px; height: 48px; border-radius: 999px;
-      border: 4px solid rgba(255, 255, 255, 0.25); opacity: 0.22;
-      transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+      width: 34px; height: 34px; border-radius: 999px; flex: 0 0 auto;
+      border: 3px solid rgba(255, 255, 255, 0.25); opacity: 0.22;
     }
     .luz.roja { background: #ef4444; }
     .luz.verde { background: #22c55e; }
-    .luz.activa.roja { opacity: 1; box-shadow: 0 0 28px rgba(239, 68, 68, 0.9); transform: scale(1.08); }
-    .luz.activa.verde { opacity: 1; box-shadow: 0 0 32px rgba(34, 197, 94, 0.95); transform: scale(1.12); }
-    .semaforo-texto { font-size: 23px; font-weight: 900; letter-spacing: 0.5px; }
+    .luz.activa.roja { opacity: 1; box-shadow: 0 0 20px rgba(239, 68, 68, 0.9); }
+    .luz.activa.verde { opacity: 1; box-shadow: 0 0 24px rgba(34, 197, 94, 0.95); }
+    .semaforo-texto { font-size: clamp(15px, 1.8vw, 20px); font-weight: 900; }
     .semaforo-texto.rojo { color: #fca5a5; }
     .semaforo-texto.verde { color: #86efac; }
     .semaforo-texto.turno { color: var(--oro); }
@@ -138,38 +249,46 @@
     .briefing-box {
       background: rgba(15, 23, 42, 0.85);
       border: 2px solid rgba(125, 211, 252, 0.35);
-      border-radius: 18px;
-      padding: 26px 28px;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin: auto 0;
     }
-    .briefing-box h2 { margin: 0 0 14px; font-size: clamp(28px, 3.8vw, 42px); color: var(--oro); }
-    .briefing-list { margin: 0 0 22px; padding-left: 24px; font-size: 23px; line-height: 1.6; color: #f1f5f9; }
+    .briefing-box h2 { margin: 0 0 10px; font-size: clamp(22px, 2.8vw, 32px); color: var(--oro); }
+    .briefing-list { margin: 0 0 16px; padding-left: 22px; font-size: clamp(16px, 1.9vw, 21px); line-height: 1.45; color: #f1f5f9; }
 
-    .timer-wrap { margin: 10px 0 14px; }
-    .timer-head { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
-    .timer-num { font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--oro); }
-    .bar-bg { width: 100%; height: 14px; background: #1e293b; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #fbbf24); transition: width 0.25s linear; }
+    .timer-wrap { margin: 4px 0 8px; }
+    .timer-head { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .timer-num { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--oro); }
+    .bar-bg { width: 100%; height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #fbbf24); transition: width 0.2s linear; }
 
-    .lobby-players { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
-    .chip { background: #172554; border: 2px solid #38bdf8; padding: 10px 16px; border-radius: 999px; font-size: 20px; font-weight: 800; }
+    .lobby-players { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .chip { background: #172554; border: 2px solid #38bdf8; padding: 7px 13px; border-radius: 999px; font-size: 16px; font-weight: 800; }
     .chip.eliminado { background: #450a0a; border-color: #ef4444; color: #fca5a5; text-decoration: line-through; }
 
-    .ranking-compact { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 8px 0 0; }
-    .ranking-compact li { background: #0b132b; border: 1px solid rgba(255,255,255,0.16); padding: 10px 16px; border-radius: 12px; font-size: 19px; font-weight: 800; }
+    .ranking-compact {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .ranking-compact li { background: #0b132b; border: 1px solid rgba(255,255,255,0.16); padding: 6px 12px; border-radius: 10px; font-size: 15px; font-weight: 800; }
     .ranking-compact li:first-child { border-color: var(--oro); color: var(--oro); }
     .ranking-compact li.ko { opacity: 0.55; border-color: #ef4444; }
 
     .overlay-voz {
-      position: fixed; inset: 0; background: rgba(7, 11, 25, 0.92); z-index: 9999;
+      position: fixed; inset: 0; background: rgba(7, 11, 25, 0.94); z-index: 9999;
       display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
     }
-    .overlay-voz h2 { font-size: clamp(32px, 5vw, 52px); color: var(--oro); margin: 0 0 12px; text-transform: uppercase; }
-    .overlay-voz p { font-size: 20px; color: var(--muted); max-width: 600px; margin: 0 0 24px; }
+    .overlay-voz h2 { font-size: clamp(28px, 4.5vw, 48px); color: var(--oro); margin: 0 0 10px; text-transform: uppercase; }
+    .overlay-voz p { font-size: 18px; color: var(--muted); max-width: 560px; margin: 0 0 20px; }
 
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .estado-mando { text-align: center; font-size: 19px; font-weight: 800; color: var(--oro); min-height: 28px; margin-top: 10px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
     .hidden { display: none !important; }
-    code { background: #090f24; padding: 3px 8px; border-radius: 8px; color: #7dd3fc; }
+    code { background: #090f24; padding: 2px 6px; border-radius: 6px; color: #7dd3fc; font-size: 12px; }
   </style>
 </head>
 <body>
@@ -247,7 +366,8 @@
       "Hoy en Dedo de Gatillo tenemos un nivel tan alto que el botón rojo ya ha pedido la baja por estrés.",
       "Aviso a navegantes: en este sofá se mide el gatillo, no las excusas de «yo la sabía pero no me cargaba el dedo».",
       "Bienvenidos al plató donde el que falla en Fase 1 ya huele a eliminatoria en Fase 3.",
-      "Calentad motores: si jugáis como en los ensayos, el presentador se jubila antes de la pregunta 8."
+      "Calentad motores: si jugáis como en los ensayos, el presentador se jubila antes de la pregunta 8.",
+      "Ojo al dato: hoy el premio a la rapidez mental lo va a decidir el que no se duerma con el pulgar."
     ];
 
     const CHISTES_ULTIMO = [
@@ -330,15 +450,6 @@
       { texto: "¿Qué músculo es el más potente de la mandíbula?", opciones: { ROJO: "Masetero", AZUL: "Bíceps", VERDE: "Deltoides", AMARILLO: "Trapecio" }, correcta: "ROJO", dif: 3 }
     ];
 
-    const barajar = (n) => {
-      const arr = Array.from({ length: n }, (_, i) => i);
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    };
-
     const calcularRestante = (st) => (!st?.finRondaMs ? 0 : Math.max(0, Math.ceil((st.finRondaMs - Date.now()) / 1000)));
     const semaforoVerde = (st) => Boolean(st?.buzzListoMs && Date.now() >= st.buzzListoMs);
     const segsRespuestaBuzz = (st) => (!st?.turnoFinMs ? 0 : Math.max(0, Math.ceil((st.turnoFinMs - Date.now()) / 1000)));
@@ -349,7 +460,7 @@
       return { ...p, idx: idx % BASE_PREGUNTAS.length, texto: limpiarTextoPregunta(p.texto) };
     };
 
-    const asegurarPreguntaRonda = (st, fase, ronda, guardarSiFalta = false) => {
+    const asegurarPreguntaRonda = (st, fase, ronda) => {
       const key = `${fase}-${ronda}`;
       const mapa = st?.preguntasRonda || {};
       if (typeof mapa[key] === "number" && BASE_PREGUNTAS[mapa[key]]) {
@@ -371,9 +482,6 @@
 
       const nuevoMapa = { ...mapa, [key]: elegida };
       const nuevasUsadas = disponibles.length ? [...usadas, elegida] : [elegida];
-      if (guardarSiFalta && typeof guardarEstado === "function") {
-        guardarEstado({ preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas });
-      }
       return { pregunta: obtenerPreguntaPorIndice(elegida), nuevoMapa, nuevasUsadas };
     };
 
@@ -408,19 +516,25 @@
       messagingSenderId: "32698380832",
       appId: "1:32698380832:web:e755defba5ffb30a2c0245"
     };
-    let db = null, fbOps = null;
+    let db = null, fbOps = null, cargaFbPromise = null;
     const cargarFirebase = async () => {
       if (db && fbOps) return true;
-      try {
-        const [{ initializeApp }, rtdb] = await Promise.all([
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js")
-        ]);
-        db = rtdb.getDatabase(initializeApp(firebaseConfig));
-        fbOps = rtdb;
-        return true;
-      } catch (_) { return false; }
+      if (!cargaFbPromise) {
+        cargaFbPromise = (async () => {
+          try {
+            const [{ initializeApp }, rtdb] = await Promise.all([
+              import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+              import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js")
+            ]);
+            db = rtdb.getDatabase(initializeApp(firebaseConfig));
+            fbOps = rtdb;
+            return true;
+          } catch (_) { return false; }
+        })();
+      }
+      return cargaFbPromise;
     };
+    cargarFirebase();
 
     if (rol === "mando") {
       const storageKey = `gatillo_apodo_${sala}`;
@@ -447,10 +561,7 @@
         bloqueadoPor: null, turnoId: "", finRondaMs: 0, buzzListoMs: 0, turnoFinMs: 0,
         preguntasRonda: {}, anuladosBuzz: {}, eliminadosF3: {}, briefingFase: null
       };
-      let elegidoRonda = "";
-      let nombreConfirmado = "";
-      let entradoEnSala = false;
-      let buzzEnviadoTurno = "";
+      let elegidoRonda = "", nombreConfirmado = "", entradoEnSala = false, buzzEnviadoTurno = "";
       const inputNombre = document.getElementById("nombre");
       const btnEntrar = document.getElementById("btn-entrar");
 
@@ -471,24 +582,14 @@
       const registrarJugador = async () => {
         const nombre = inputNombre.value.trim();
         localStorage.setItem(storageKey, nombre);
-        if (!nombre) {
-          document.getElementById("estado").textContent = "Escribe tu apodo antes de pulsar Entrar.";
-          return;
-        }
-        if (!(await cargarFirebase())) {
-          document.getElementById("estado").textContent = "Sin conexión con Firebase.";
-          return;
-        }
+        if (!nombre) { document.getElementById("estado").textContent = "Escribe tu apodo antes de pulsar Entrar."; return; }
+        if (!(await cargarFirebase())) { document.getElementById("estado").textContent = "Sin conexión con Firebase."; return; }
         const claveNueva = claveJugador(nombre);
         if (entradoEnSala && nombreConfirmado && claveJugador(nombreConfirmado) !== claveNueva) {
-          await fbOps.remove(fbOps.ref(db, `salas/${sala}/jugadores/${claveJugador(nombreConfirmado)}`)).catch(() => {});
+          fbOps.remove(fbOps.ref(db, `salas/${sala}/jugadores/${claveJugador(nombreConfirmado)}`)).catch(() => {});
         }
-        await fbOps.set(fbOps.ref(db, `salas/${sala}/jugadores/${claveNueva}`), {
-          nombre,
-          visto: fbOps.serverTimestamp()
-        }).catch(() => {});
-        nombreConfirmado = nombre;
-        entradoEnSala = true;
+        await fbOps.set(fbOps.ref(db, `salas/${sala}/jugadores/${claveNueva}`), { nombre, visto: fbOps.serverTimestamp() }).catch(() => {});
+        nombreConfirmado = nombre; entradoEnSala = true;
         actualizarBotonEntrada();
         document.getElementById("estado").textContent = `Dentro como ${nombre}. Mira la TV.`;
         refrescarMando();
@@ -509,7 +610,7 @@
 
         const keyN = nombreConfirmado.toLowerCase();
         const restante = calcularRestante(estadoSala);
-        const { pregunta: pregActual } = asegurarPreguntaRonda(estadoSala, estadoSala.fase || 1, estadoSala.ronda || 0, false);
+        const { pregunta: pregActual } = asegurarPreguntaRonda(estadoSala, estadoSala.fase || 1, estadoSala.ronda || 0);
         const eliminado = estadoSala.fase === 3 && Boolean(estadoSala.eliminadosF3?.[keyN]);
 
         optBtns.forEach(b => {
@@ -530,9 +631,7 @@
         if (estadoSala.fase === 1) {
           btnBuzz.disabled = true;
           optBtns.forEach(b => b.disabled = estadoSala.revelada || restante <= 0);
-          document.getElementById("estado").textContent = estadoSala.revelada
-            ? (elegidoRonda === pregActual.correcta ? "¡CORRECTO!" : `Correcta: ${pregActual.correcta}`)
-            : `Elige color (${restante} s)`;
+          document.getElementById("estado").textContent = estadoSala.revelada ? (elegidoRonda === pregActual.correcta ? "¡CORRECTO!" : `Correcta: ${pregActual.correcta}`) : `Elige color (${restante} s)`;
         } else {
           const marcaRonda = `${estadoSala.fase}-${estadoSala.ronda}`;
           const esMiTurno = String(estadoSala.bloqueadoPor || "").trim().toLowerCase() === keyN;
@@ -544,48 +643,37 @@
           btnBuzz.classList.toggle("listo", puedeBuzz && semaforoVerde(estadoSala));
           optBtns.forEach(b => b.disabled = !esMiTurno || estadoSala.resuelta || segTurno <= 0);
           if (anulado) document.getElementById("estado").textContent = "Anulado por pulsar en rojo.";
-          else if (yaPulse && !estadoSala.bloqueadoPor && !estadoSala.resuelta) document.getElementById("estado").textContent = "BUZZ enviado, comprobando turno...";
+          else if (yaPulse && !estadoSala.bloqueadoPor && !estadoSala.resuelta) document.getElementById("estado").textContent = "BUZZ enviado...";
           else if (puedeBuzz) document.getElementById("estado").textContent = semaforoVerde(estadoSala) ? "¡PULSA BUZZ EN VERDE!" : "Espera a que el locutor termine y pase a VERDE.";
           else if (esMiTurno) document.getElementById("estado").textContent = estadoSala.resuelta ? (elegidoRonda === pregActual.correcta ? "¡ACIERTO!" : "Resuelto") : `¡Responde! (${segTurno} s)`;
           else document.getElementById("estado").textContent = `Turno de ${estadoSala.bloqueadoPor || "otro"}`;
         }
       };
 
-      const sendEvent = async (tipo, valor) => {
-        if (!entradoEnSala || !nombreConfirmado) {
-          document.getElementById("estado").textContent = "Primero pulsa Entrar con tu apodo.";
-          return;
-        }
+      const sendEvent = (tipo, valor) => {
+        if (!entradoEnSala || !nombreConfirmado) { document.getElementById("estado").textContent = "Primero pulsa Entrar con tu apodo."; return; }
         habilitarAudio();
-        const faseAct = estadoSala.fase || 1;
-        const rondaAct = estadoSala.ronda || 0;
+        const faseAct = estadoSala.fase || 1, rondaAct = estadoSala.ronda || 0;
         if (tipo === "respuesta") elegidoRonda = normalizarColor(valor);
-        if (tipo === "buzzer") {
-          buzzEnviadoTurno = `${faseAct}-${rondaAct}`;
-          sonar("buzz");
-        }
+        if (tipo === "buzzer") { buzzEnviadoTurno = `${faseAct}-${rondaAct}`; sonar("buzz"); }
         refrescarMando();
-        if (!(await cargarFirebase())) return;
+        if (!db || !fbOps) { cargarFirebase().then(() => { if (db && fbOps) fbOps.push(fbOps.ref(db, `salas/${sala}/eventos`), { nombre: nombreConfirmado, tipo, valor: normalizarColor(valor), fase: faseAct, ronda: rondaAct, turnoId: estadoSala.turnoId || "", t: Date.now() }).catch(() => {}); }); return; }
         fbOps.push(fbOps.ref(db, `salas/${sala}/eventos`), {
           nombre: nombreConfirmado, tipo, valor: normalizarColor(valor),
-          fase: faseAct, ronda: rondaAct,
-          turnoId: estadoSala.turnoId || "", t: Date.now()
+          fase: faseAct, ronda: rondaAct, turnoId: estadoSala.turnoId || "", t: Date.now()
         }).catch(() => {});
       };
 
-      inputNombre.addEventListener("keydown", (e) => {
-        localStorage.setItem(storageKey, inputNombre.value);
-        if (e.key === "Enter") { e.preventDefault(); habilitarAudio(); registrarJugador(); }
-      });
-      inputNombre.addEventListener("input", () => {
-        localStorage.setItem(storageKey, inputNombre.value);
-        refrescarMando();
-      });
+      inputNombre.addEventListener("keydown", (e) => { localStorage.setItem(storageKey, inputNombre.value); if (e.key === "Enter") { e.preventDefault(); habilitarAudio(); registrarJugador(); } });
+      inputNombre.addEventListener("input", () => { localStorage.setItem(storageKey, inputNombre.value); refrescarMando(); });
       btnEntrar.onclick = () => { habilitarAudio(); registrarJugador(); };
-      document.querySelectorAll("[data-opt]").forEach(btn => btn.onclick = () => sendEvent("respuesta", btn.dataset.opt));
-      document.getElementById("buzzer").onclick = () => sendEvent("buzzer", "PULSADO");
+      document.querySelectorAll("[data-opt]").forEach(btn => {
+        btn.addEventListener("pointerdown", (e) => { if (btn.disabled) return; e.preventDefault(); sendEvent("respuesta", btn.dataset.opt); });
+      });
+      const btnBuzzEl = document.getElementById("buzzer");
+      btnBuzzEl.addEventListener("pointerdown", (e) => { if (btnBuzzEl.disabled) return; e.preventDefault(); sendEvent("buzzer", "PULSADO"); });
       refrescarMando();
-      setInterval(refrescarMando, 120);
+      setInterval(refrescarMando, 150);
 
       if (await cargarFirebase()) {
         fbOps.onValue(fbOps.ref(db, `salas/${sala}/estado`), (snap) => {
@@ -597,10 +685,7 @@
             preguntasRonda: raw.preguntasRonda || {}, anuladosBuzz: raw.anuladosBuzz || {}, eliminadosF3: raw.eliminadosF3 || {}, briefingFase: raw.briefingFase || null
           };
           const actual = `${estadoSala.fase}-${estadoSala.ronda}-${estadoSala.turnoId}`;
-          if (actual !== prev) {
-            elegidoRonda = "";
-            if (!estadoSala.bloqueadoPor) buzzEnviadoTurno = "";
-          }
+          if (actual !== prev) { elegidoRonda = ""; if (!estadoSala.bloqueadoPor) buzzEnviadoTurno = ""; }
           refrescarMando();
         });
       }
@@ -614,22 +699,22 @@
 
       elApp.innerHTML = `
         <div class="tv-top">
-          <div>
+          <div class="tv-top-left">
             <h1 class="logo-title">Dedo de Gatillo</h1>
-            <p style="margin:4px 0 0;font-size:16px;">Sala <code>${sala}</code> · Banco: <strong>${BASE_PREGUNTAS.length} preguntas sin repetir</strong> · Mando: <code>${urlMando}</code></p>
-            <div class="row" style="margin-top:8px;">
-              <button class="start-btn" id="btn-iniciar">▶ INICIAR PARTIDA</button>
-              <button class="secondary" id="btn-chiste">🎙️ Presentar / Chiste</button>
+            <div class="sala-meta">Sala <code>${sala}</code> · <strong>${BASE_PREGUNTAS.length} preguntas</strong> · Mando: <code>${urlMando}</code></div>
+            <div class="row">
+              <button class="start-btn" id="btn-iniciar">▶ INICIAR</button>
+              <button class="secondary" id="btn-chiste">🎙️ Chiste</button>
               <span class="row hidden" id="grupo-fases">
                 <button class="primary" id="fase-1">Fase 1</button>
                 <button class="warn" id="fase-2">Fase 2 (15)</button>
                 <button class="rojo" id="fase-3">Supervivencia</button>
-                <button class="secondary" id="btn-lobby">Sala de espera</button>
+                <button class="secondary" id="btn-lobby">Lobby</button>
               </span>
               <button class="secondary" id="voz">Voz ES: ON</button>
               <button class="secondary" id="reset">Reiniciar</button>
+              <span class="row" id="controles-ronda"></span>
             </div>
-            <div class="row" id="controles-ronda" style="margin-top:6px;"></div>
           </div>
           <div class="qr"><img src="${qrUrl}" alt="QR mando" /></div>
         </div>
@@ -649,15 +734,10 @@
         const pool = es.length ? es : voces;
         const mascRe = /jorge|enrique|diego|alonso|pablo|ra[uú]l|raul|carlos|mateo|alejandro|[aá]lvaro|adri[aá]n|tom[aá]s|sebasti[aá]n|jordi|oriol|pedro|juan|male|hombre|man|masculin/i;
         const femRe = /m[oó]nica|paulina|luc[ií]a|sof[ií]a|elena|mar[ií]a|helena|camila|ximena|conchita|carmen|female|mujer|girl|femenin/i;
-        const score = (v) => (
-          (/es-ES/i.test(v.lang) ? 35 : 0) +
-          (mascRe.test(v.name) ? 90 : 0) +
-          (/natural|neural|online|enhanced|google|microsoft/i.test(v.name) ? 20 : 0) -
-          (femRe.test(v.name) ? 160 : 0)
-        );
+        const score = (v) => ((/es-ES/i.test(v.lang) ? 35 : 0) + (mascRe.test(v.name) ? 90 : 0) + (/natural|neural|online|enhanced|google|microsoft/i.test(v.name) ? 20 : 0) - (femRe.test(v.name) ? 160 : 0));
         const elegida = [...pool].sort((a, b) => score(b) - score(a))[0] || null;
         tieneVozMasculinaReal = Boolean(elegida && mascRe.test(elegida.name) && !femRe.test(elegida.name));
-        vozElegidaNombre = elegida ? `${elegida.name} (${elegida.lang})${tieneVozMasculinaReal ? "" : " · respaldo grave"}` : "Sintetizador del sistema";
+        vozElegidaNombre = elegida ? `${elegida.name} (${elegida.lang})${tieneVozMasculinaReal ? "" : " · grave"}` : "Sistema";
         return elegida;
       };
 
@@ -691,19 +771,27 @@
         };
       }
 
+      const elegirChisteAleatorio = () => {
+        let idx = Math.floor(Math.random() * CHISTES_ESPERA.length);
+        if (CHISTES_ESPERA.length > 1 && idx === ultimoChisteIdx) idx = (idx + 1) % CHISTES_ESPERA.length;
+        ultimoChisteIdx = idx;
+        return CHISTES_ESPERA[idx];
+      };
+
       let estado = {
         iniciada: false, fase: 1, ronda: 0, revelada: false, resuelta: false,
         bloqueadoPor: null, turnoId: "", finRondaMs: 0, buzzListoMs: 0, turnoFinMs: 0,
         briefingFase: null, ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {},
         preguntasRonda: {}, preguntasUsadas: [],
-        partidaId: Date.now(), chisteUltimo: "", pullaUltima: ""
+        partidaId: Date.now(), chisteUltimo: elegirChisteAleatorio(), pullaUltima: ""
       };
       let eventos = {}, jugadoresSala = {}, eventosProcesados = new Set(), ultimoTickRonda = null, ultimoTickTurno = null, autoAvanceTimer = null;
 
-      const guardarEstado = async (patch) => {
+      const guardarEstado = (patch) => {
         estado = { ...estado, ...patch };
         render();
-        if (await cargarFirebase()) fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
+        if (db && fbOps) fbOps.update(fbOps.ref(db, `salas/${sala}/estado`), patch).catch(() => {});
+        else cargarFirebase().then(() => { if (db && fbOps) fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {}); });
       };
 
       const construirRepasoOrdinarios = (ordenados, titulo) => {
@@ -715,10 +803,9 @@
       const iniciarLecturaBuzz = (fase, ronda) => {
         const clave = `${estado.partidaId}-buzz-preg-${fase}-${ronda}`;
         if (hablados.has(clave)) return;
-        const { pregunta: p, nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, fase, ronda, false);
+        const { pregunta: p, nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, fase, ronda);
         if (estado.preguntasRonda?.[`${fase}-${ronda}`] === undefined) {
-          estado = { ...estado, preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas };
-          if (db && fbOps) fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
+          guardarEstado({ preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas });
         }
         hablarFluido(clave, p.texto, {
           cancelarAntes: true,
@@ -737,7 +824,7 @@
         for (const k of jugadores) { puntos[k] = 0; racha[k] = 0; }
         for (const r of Object.keys(estadoBase.reveladasF1 || {}).map(Number).sort((a, b) => a - b)) {
           if (!estadoBase.reveladasF1[r]) continue;
-          const { pregunta: preg } = asegurarPreguntaRonda(estadoBase, 1, r, false);
+          const { pregunta: preg } = asegurarPreguntaRonda(estadoBase, 1, r);
           const ultima = {};
           for (const ev of lista) if (ev.fase === 1 && ev.ronda === r && ev.tipo === "respuesta") ultima[String(ev.nombre || "").trim().toLowerCase()] = normalizarColor(ev.valor);
           for (const k of jugadores) {
@@ -786,8 +873,8 @@
               hablarFluido(`${estado.partidaId}-repaso-f1`, construirRepasoOrdinarios(ordenados, "Fin de la Fase 1. Repaso de posiciones"), { forzar: true, cancelarAntes: true });
             } else {
               const sig = ronda + 1;
-              const { nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, 1, sig, false);
-              guardarEstado({ ronda: sig, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas, finRondaMs: Date.now() + DURACION_RONDA_S * 1000 });
+              const mapaNext = asegurarPreguntaRonda(estado, 1, sig);
+              guardarEstado({ ronda: sig, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", preguntasRonda: mapaNext.nuevoMapa, preguntasUsadas: mapaNext.nuevasUsadas, finRondaMs: Date.now() + DURACION_RONDA_S * 1000 });
             }
           } else if (fase === 2) {
             if (ronda + 1 >= PREGUNTAS_F2) {
@@ -798,8 +885,8 @@
               hablarFluido(`${estado.partidaId}-repaso-f2`, construirRepasoOrdinarios(ordenados, "Fin de la Fase 2. Repaso de posiciones"), { forzar: true, cancelarAntes: true });
             } else {
               const sig = ronda + 1;
-              const { nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, 2, sig, false);
-              guardarEstado({ ronda: sig, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "", preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas });
+              const mapaNext = asegurarPreguntaRonda(estado, 2, sig);
+              guardarEstado({ ronda: sig, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "", preguntasRonda: mapaNext.nuevoMapa, preguntasUsadas: mapaNext.nuevasUsadas });
               iniciarLecturaBuzz(2, sig);
             }
           } else {
@@ -812,8 +899,8 @@
               return;
             }
             const sig = ronda + 1;
-            const { nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, 3, sig, false);
-            guardarEstado({ ronda: sig, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "", preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas });
+            const mapaNext = asegurarPreguntaRonda(estado, 3, sig);
+            guardarEstado({ ronda: sig, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "", preguntasRonda: mapaNext.nuevoMapa, preguntasUsadas: mapaNext.nuevasUsadas });
             iniciarLecturaBuzz(3, sig);
           }
         }, SEGUNDOS_AVANCE_AUTO * 1000);
@@ -823,32 +910,20 @@
         const claveRes = `res-${estado.partidaId}-${fase}-${ronda}`;
         if (estado.ajustes?.[claveRes] || estado.resuelta) return;
         const escalaF3 = 1 + Math.floor(ronda / 3) * 0.5;
-        const puntos = fase === 3
-          ? (acerto ? 150 : -Math.round(220 * escalaF3))
-          : (acerto ? 200 : -150);
+        const puntos = fase === 3 ? (acerto ? 150 : -Math.round(220 * escalaF3)) : (acerto ? 200 : -150);
         const ajustes = { ...(estado.ajustes || {}), [claveRes]: { jugador, puntos, color: elegido, acerto } };
-
-        let eliminadosF3 = { ...(estado.eliminadosF3 || {}) };
+        const eliminadosF3 = { ...(estado.eliminadosF3 || {}) };
         let pulla = "";
-        const probPulla = fase === 1 ? 0.45 : 0.72;
-        if (!acerto && Math.random() < probPulla) {
-          const tpl = PULLAS_FALLO[Math.floor(Math.random() * PULLAS_FALLO.length)];
-          pulla = tpl.replace("{nombre}", jugador);
+        if (!acerto && Math.random() < (fase === 1 ? 0.45 : 0.72)) {
+          pulla = PULLAS_FALLO[Math.floor(Math.random() * PULLAS_FALLO.length)].replace("{nombre}", jugador);
         }
-
         const rankPost = calcularRanking(lista, ajustes, estado);
         const saldoActual = rankPost.porClave[jugador.trim().toLowerCase()] || 0;
         let eliminadoAhora = false;
-        if (fase === 3 && saldoActual <= 0) {
-          eliminadosF3[jugador.trim().toLowerCase()] = true;
-          eliminadoAhora = true;
-        }
-
+        if (fase === 3 && saldoActual <= 0) { eliminadosF3[jugador.trim().toLowerCase()] = true; eliminadoAhora = true; }
         sonar(acerto ? "ok" : "fail");
         guardarEstado({ ajustes, eliminadosF3, resuelta: true, revelada: true, turnoFinMs: 0, pullaUltima: pulla });
-        const msgBase = acerto
-          ? (fase === 3 ? `¡${jugador} aguanta con vida! +${puntos} pts.` : `¡Acierto de ${jugador}! La correcta es ${p.opciones[p.correcta]}.`)
-          : `Fallo de ${jugador}. ${eliminadoAhora ? "¡Queda eliminado por quedarse sin puntos!" : `La correcta era ${p.opciones[p.correcta]}.`}`;
+        const msgBase = acerto ? (fase === 3 ? `¡${jugador} aguanta con vida! +${puntos} pts.` : `¡Acierto de ${jugador}! La correcta es ${p.opciones[p.correcta]}.`) : `Fallo de ${jugador}. ${eliminadoAhora ? "¡Queda eliminado por quedarse sin puntos!" : `La correcta era ${p.opciones[p.correcta]}.`}`;
         hablarFluido(`${estado.partidaId}-res-${fase}-${ronda}`, pulla ? `${msgBase} ${pulla}` : msgBase, { cancelarAntes: true });
         programarAutoAvance(fase, ronda, lista);
       };
@@ -856,12 +931,10 @@
       const procesarBuzzYRespuestas = (lista) => {
         const fase = estado.fase || 1, ronda = estado.ronda || 0;
         if ((fase !== 2 && fase !== 3) || estado.briefingFase || estado.resuelta) return;
-        const { pregunta: p } = asegurarPreguntaRonda(estado, fase, ronda, false);
+        const { pregunta: p } = asegurarPreguntaRonda(estado, fase, ronda);
 
         if (!estado.bloqueadoPor) {
-          const buzzs = lista
-            .filter(e => e.tipo === "buzzer" && Number(e.fase) === fase && Number(e.ronda) === ronda)
-            .sort((a, b) => Number(a.t || 0) - Number(b.t || 0));
+          const buzzs = lista.filter(e => e.tipo === "buzzer" && Number(e.fase) === fase && Number(e.ronda) === ronda).sort((a, b) => Number(a.t || 0) - Number(b.t || 0));
           for (const ev of buzzs) {
             const keyEv = `${estado.partidaId}-${ev.id}`;
             if (eventosProcesados.has(keyEv)) continue;
@@ -885,13 +958,7 @@
         } else {
           const objetivo = estado.bloqueadoPor.trim().toLowerCase();
           const resp = lista
-            .filter(e =>
-              e.tipo === "respuesta" &&
-              String(e.nombre || "").trim().toLowerCase() === objetivo &&
-              Number(e.fase) === fase &&
-              Number(e.ronda) === ronda &&
-              (!e.turnoId || e.turnoId === estado.turnoId)
-            )
+            .filter(e => e.tipo === "respuesta" && String(e.nombre || "").trim().toLowerCase() === objetivo && Number(e.fase) === fase && Number(e.ronda) === ronda && (!e.turnoId || e.turnoId === estado.turnoId))
             .sort((a, b) => Number(b.t || 0) - Number(a.t || 0))[0];
           if (resp && resp.valor) {
             const elegido = normalizarColor(resp.valor);
@@ -913,8 +980,8 @@
           const conectadas = Array.from(new Set(Object.values(jugadoresSala).map(j => j?.nombre?.trim()).filter(Boolean)));
           slide.innerHTML = `
             <div class="presentador-bar"><span class="avatar">🎙️</span><div><div>«${estado.chisteUltimo || CHISTES_ESPERA[0]}»</div><div class="voz-tag" id="voz-tag">Locutor: ${vozElegidaNombre}</div></div></div>
-            <div><h2 style="font-size:36px;color:var(--oro);margin:0 0 8px;">SALA DE ESPERA · DEDO DE GATILLO</h2><div class="lobby-players">${conectadas.length ? conectadas.map(n => `<span class="chip">🎮 ${n}</span>`).join("") : `<span class="chip">Escanea el QR, escribe tu apodo y pulsa Entrar...</span>`}</div></div>
-            <div style="font-size:18px;color:#7dd3fc;">Pulsa <strong>▶ INICIAR PARTIDA</strong>.</div>
+            <div><h2 style="font-size:28px;color:var(--oro);margin:0 0 6px;">SALA DE ESPERA · DEDO DE GATILLO</h2><div class="lobby-players">${conectadas.length ? conectadas.map(n => `<span class="chip">🎮 ${n}</span>`).join("") : `<span class="chip">Escanea el QR, escribe tu apodo y pulsa Entrar...</span>`}</div></div>
+            <div style="font-size:15px;color:#7dd3fc;">Pulsa <strong>▶ INICIAR</strong>.</div>
           `;
           if (conectadas.length !== ultimoConteoLobby) {
             const prev = ultimoConteoLobby; ultimoConteoLobby = conectadas.length;
@@ -926,21 +993,21 @@
           slide.innerHTML = `<div class="briefing-box"><h2>${info.titulo}</h2><ul class="briefing-list">${info.puntos.map(pt => `<li>${pt}</li>`).join("")}</ul><button class="start-btn" id="btn-empezar-fase">▶ EMPEZAR FASE</button></div>`;
           document.getElementById("btn-empezar-fase").onclick = () => {
             const f = estado.briefingFase;
-            const { nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, f, 0, false);
-            if (f === 1) guardarEstado({ briefingFase: null, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas, finRondaMs: Date.now() + DURACION_RONDA_S * 1000 });
+            const mapaNext = asegurarPreguntaRonda(estado, f, 0);
+            if (f === 1) guardarEstado({ briefingFase: null, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", preguntasRonda: mapaNext.nuevoMapa, preguntasUsadas: mapaNext.nuevasUsadas, finRondaMs: Date.now() + DURACION_RONDA_S * 1000 });
             else {
-              guardarEstado({ briefingFase: null, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "", preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas });
+              guardarEstado({ briefingFase: null, ronda: 0, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "", preguntasRonda: mapaNext.nuevoMapa, preguntasUsadas: mapaNext.nuevasUsadas });
               iniciarLecturaBuzz(f, 0);
             }
           };
         } else if (estado.fase === 4 || estado.fase === 5) {
           grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden");
           const esFinF2 = estado.fase === 5;
-          ctrl.innerHTML = `<button class="rojo" id="btn-ir-f3">Entrar a Supervivencia (Fase 3)</button>`;
+          ctrl.innerHTML = `<button class="rojo" id="btn-ir-f3">Ir a Supervivencia</button>`;
           document.getElementById("btn-ir-f3").onclick = () => esFinF2 ? prepararSupervivenciaF3(lista) : guardarEstado({ fase: 2, briefingFase: 2, ronda: 0 });
           const { ordenados } = calcularRanking(lista);
           slide.innerHTML = `
-            <div class="presentador-bar"><span class="avatar">🎙️</span><span>${esFinF2 ? `Fin de Fase 2 (15 preguntas) · «${estado.chisteUltimo}»` : "Clasificación tras Fase 1"}</span></div>
+            <div class="presentador-bar"><span class="avatar">🎙️</span><span>${esFinF2 ? `Fin de Fase 2 (15) · «${estado.chisteUltimo}»` : "Clasificación tras Fase 1"}</span></div>
             <div class="lobby-players">${ordenados.map(([n, p], i) => `<span class="chip">${aOrdinal(i)} · ${n}: ${p} pts</span>`).join("")}</div>
             <div></div>
           `;
@@ -955,18 +1022,18 @@
         } else {
           grupoFases.classList.remove("hidden"); btnIniciar.classList.add("hidden"); btnChiste.classList.add("hidden");
           const fase = estado.fase || 1, ronda = estado.ronda || 0;
-          const { pregunta: p, nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, fase, ronda, false);
+          const { pregunta: p, nuevoMapa, nuevasUsadas } = asegurarPreguntaRonda(estado, fase, ronda);
           if (estado.preguntasRonda?.[`${fase}-${ronda}`] === undefined) {
             estado = { ...estado, preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas };
-            if (db && fbOps) fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), estado).catch(() => {});
+            if (db && fbOps) fbOps.update(fbOps.ref(db, `salas/${sala}/estado`), { preguntasRonda: nuevoMapa, preguntasUsadas: nuevasUsadas }).catch(() => {});
           }
           if (fase === 1) {
             const restante = calcularRestante(estado);
-            ctrl.innerHTML = `<button class="primary" id="btn-sig">Pasar ya</button><button class="secondary" id="btn-rev">Revelar</button>`;
+            ctrl.innerHTML = `<button class="primary" id="btn-sig">Pasar</button><button class="secondary" id="btn-rev">Revelar</button>`;
             document.getElementById("btn-sig").onclick = () => {
               clearTimeout(autoAvanceTimer);
               const sig = ronda + 1;
-              const mapaNext = asegurarPreguntaRonda(estado, 1, sig, false);
+              const mapaNext = asegurarPreguntaRonda(estado, 1, sig);
               guardarEstado({ ronda: sig, revelada: false, resuelta: false, preguntasRonda: mapaNext.nuevoMapa, preguntasUsadas: mapaNext.nuevasUsadas, finRondaMs: Date.now() + DURACION_RONDA_S * 1000 });
             };
             document.getElementById("btn-rev").onclick = () => {
@@ -984,12 +1051,12 @@
             const verde = semaforoVerde(estado), segTurno = segsRespuestaBuzz(estado);
             const aj = estado.ajustes?.[`res-${estado.partidaId}-${fase}-${ronda}`];
             const segsF3 = duracionRespuestaF3(ronda);
-            ctrl.innerHTML = `<button class="secondary" id="btn-lib">Liberar BUZZ</button><button class="primary" id="btn-sig">Siguiente</button>`;
+            ctrl.innerHTML = `<button class="secondary" id="btn-lib">Liberar</button><button class="primary" id="btn-sig">Siguiente</button>`;
             document.getElementById("btn-lib").onclick = () => { guardarEstado({ bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, buzzListoMs: randomDelayBuzzMs() }); };
             document.getElementById("btn-sig").onclick = () => {
               clearTimeout(autoAvanceTimer);
               const sig = ronda + 1;
-              const mapaNext = asegurarPreguntaRonda(estado, fase, sig, false);
+              const mapaNext = asegurarPreguntaRonda(estado, fase, sig);
               guardarEstado({ ronda: sig, bloqueadoPor: null, turnoId: "", resuelta: false, revelada: false, turnoFinMs: 0, anuladosBuzz: {}, buzzListoMs: 0, pullaUltima: "", preguntasRonda: mapaNext.nuevoMapa, preguntasUsadas: mapaNext.nuevasUsadas });
               iniciarLecturaBuzz(fase, sig);
             };
@@ -1002,7 +1069,7 @@
                   : `<div class="semaforo-box"><div class="luz roja ${!verde ? "activa" : ""}"></div><div class="luz verde ${verde ? "activa" : ""}"></div><div class="semaforo-texto ${verde ? "verde" : "rojo"}">${verde ? "¡VERDE! ¡PULSA BUZZ!" : "ROJO · ESPERA"}</div></div>`));
             const metaTxt = fase === 2 ? `PREGUNTA ${ronda + 1}/${PREGUNTAS_F2}` : `SUPERVIVENCIA · RONDA ${ronda + 1} · ${segsF3} s`;
             slide.innerHTML = `
-              <div class="presentador-bar"><span class="avatar">${fase === 3 ? "💀" : "🚦"}</span><span>${fase === 3 ? `Fase 3 · Dificultad escalada (${segsF3} s)` : "Fase 2 · Robo con semáforo (7 s)"}</span></div>
+              <div class="presentador-bar"><span class="avatar">${fase === 3 ? "💀" : "🚦"}</span><span>${fase === 3 ? `Fase 3 · Escalada (${segsF3} s)` : "Fase 2 · Robo con semáforo (7 s)"}</span></div>
               <div><div class="slide-meta">${metaTxt}</div><div class="pregunta-texto">${p.texto}</div>${semHtml}</div>
               <div class="opts">${["ROJO", "AZUL", "VERDE", "AMARILLO"].map(col => `<div class="opt ${col.toLowerCase()} ${estado.revelada ? (p.correcta === col ? "correcta" : "atenuada") : ""}">${p.opciones[col]}</div>`).join("")}</div>
             `;
@@ -1022,25 +1089,26 @@
 
       document.getElementById("btn-desbloquear-plato").onclick = () => {
         habilitarAudio(); seleccionarVozMasculina(); sonar("ok"); overlay.remove();
-        const bienvenida = estado.chisteUltimo || CHISTES_ESPERA[0];
+        const bienvenida = elegirChisteAleatorio();
+        guardarEstado({ chisteUltimo: bienvenida });
         setTimeout(() => hablarFluido(`bienvenida-${Date.now()}`, bienvenida, { forzar: true, cancelarAntes: false }), 120);
       };
 
       document.getElementById("btn-chiste").onclick = () => {
         habilitarAudio();
-        let idx = Math.floor(Math.random() * CHISTES_ESPERA.length);
-        if (CHISTES_ESPERA.length > 1 && idx === ultimoChisteIdx) idx = (idx + 1) % CHISTES_ESPERA.length;
-        ultimoChisteIdx = idx;
-        const f = CHISTES_ESPERA[idx];
+        const f = elegirChisteAleatorio();
         guardarEstado({ chisteUltimo: f });
         hablarFluido(`ch-${Date.now()}`, f, { forzar: true, cancelarAntes: true });
       };
 
       document.getElementById("btn-iniciar").onclick = () => {
         clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1;
-        guardarEstado({ iniciada: true, fase: 1, ronda: 0, briefingFase: 1, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {}, preguntasRonda: {}, preguntasUsadas: [], partidaId: Date.now(), pullaUltima: "" });
+        const nuevoEstado = { iniciada: true, fase: 1, ronda: 0, briefingFase: 1, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {}, preguntasRonda: {}, preguntasUsadas: [], partidaId: Date.now(), chisteUltimo: elegirChisteAleatorio(), pullaUltima: "" };
+        estado = nuevoEstado;
+        render();
+        if (db && fbOps) fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), nuevoEstado).catch(() => {});
       };
-      document.getElementById("btn-lobby").onclick = () => guardarEstado({ iniciada: false, briefingFase: null, bloqueadoPor: null, turnoId: "" });
+      document.getElementById("btn-lobby").onclick = () => guardarEstado({ iniciada: false, briefingFase: null, bloqueadoPor: null, turnoId: "", chisteUltimo: elegirChisteAleatorio() });
       document.getElementById("fase-1").onclick = () => guardarEstado({ fase: 1, briefingFase: 1, ronda: 0 });
       document.getElementById("fase-2").onclick = () => guardarEstado({ fase: 2, briefingFase: 2, ronda: 0 });
       document.getElementById("fase-3").onclick = () => prepararSupervivenciaF3(Object.entries(eventos).map(([id, v]) => ({ id, ...v })));
@@ -1048,7 +1116,10 @@
       document.getElementById("reset").onclick = async () => {
         clearTimeout(autoAvanceTimer); hablados.clear(); eventosProcesados.clear(); ultimoConteoLobby = -1;
         if (await cargarFirebase()) await fbOps.remove(fbOps.ref(db, `salas/${sala}/eventos`)).catch(() => {});
-        guardarEstado({ iniciada: false, fase: 1, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {}, preguntasRonda: {}, preguntasUsadas: [], partidaId: Date.now(), pullaUltima: "" });
+        const nuevoEstado = { iniciada: false, fase: 1, ronda: 0, briefingFase: null, revelada: false, resuelta: false, bloqueadoPor: null, turnoId: "", ajustes: {}, reveladasF1: {}, anuladosBuzz: {}, eliminadosF3: {}, preguntasRonda: {}, preguntasUsadas: [], partidaId: Date.now(), chisteUltimo: elegirChisteAleatorio(), pullaUltima: "" };
+        estado = nuevoEstado;
+        render();
+        if (db && fbOps) fbOps.set(fbOps.ref(db, `salas/${sala}/estado`), nuevoEstado).catch(() => {});
       };
 
       setInterval(() => {
@@ -1072,7 +1143,7 @@
             const seg = segsRespuestaBuzz(estado);
             const elT = document.getElementById("buzz-turno");
             if (elT) { elT.textContent = `🎯 TURNO DE ${estado.bloqueadoPor.toUpperCase()} · ${seg} s`; if (seg > 0 && seg !== ultimoTickTurno) { ultimoTickTurno = seg; sonar("tick"); } }
-            if (seg <= 0) resolverRondaBuzz(estado.fase, estado.ronda, estado.bloqueadoPor, false, asegurarPreguntaRonda(estado, estado.fase, estado.ronda, false).pregunta, lista, "");
+            if (seg <= 0) resolverRondaBuzz(estado.fase, estado.ronda, estado.bloqueadoPor, false, asegurarPreguntaRonda(estado, estado.fase, estado.ronda).pregunta, lista, "");
           }
         }
       }, 60);
